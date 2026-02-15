@@ -1,0 +1,211 @@
+//后台管理系统颜色配置
+@header-bg: #001529;    //后台顶部导航栏背景色
+@header-color-light: #fff;  //后台顶部导航栏文字颜色
+@header-color-dark: rgba(255, 255, 255, 0.7);  //后台顶部导航栏文字颜色
+@sidebar-background-color-dark: #023253;   //菜单栏背景色
+@sidebar-color-text-dark: rgba(255, 255, 255, 0.7);   //菜单栏文字颜色
+
+@header--menu-height: 90px;  //后台顶部导航栏的高度
+@header--title-size: 26px;  //后台顶部导航栏标题大小
+@sidebar-title-size: 20px;  //左侧菜单栏标题大小
+@sidebar-width: 210px;  //左侧菜单栏宽度
+@sidebar--menu-title-size: 15px;  //菜单栏文字大小
+@upload-item-width: 90px;  //上传控件 picture-card 宽度
+@upload-item-height: 90px;  //上传控件 picture-card 高度
+
+// 全局样式
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
+  background-color: #f0f2f5;
+}
+
+// 主容器布局
+.main-layout {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  
+  // 头部导航栏样式
+  .header {
+    height: @header--menu-height;
+    background-color: @header-bg;
+    color: @header-color-light;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+    
+    .header-title {
+      font-size: @header--title-size;
+      font-weight: bold;
+      margin-right: 50px;
+      
+      &:hover {
+        cursor: pointer;
+      }
+    }
+    
+    .header-menu {
+      flex: 1;
+    }
+    
+    .header-user {
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #ccc;
+        margin-left: 20px;
+      }
+    }
+  }
+  
+  // 主体布局
+  .main-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    
+    // 侧边栏
+    .sidebar {
+      width: @sidebar-width;
+      background-color: @sidebar-background-color-dark;
+      color: @sidebar-color-text-dark;
+      transition: all 0.3s ease;
+      overflow-y: auto;
+      
+      .sidebar-logo {
+        height: 64px;
+        line-height: 64px;
+        text-align: center;
+        font-size: @sidebar-title-size;
+        font-weight: bold;
+        color: @header-color-light;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      
+      .sidebar-menu {
+        padding-top: 20px;
+        
+        .menu-item {
+          padding: 12px 20px;
+          font-size: @sidebar--menu-title-size;
+          cursor: pointer;
+          transition: all 0.3s;
+          
+          &:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+          }
+          
+          &.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid #1890ff;
+          }
+        }
+      }
+    }
+    
+    // 内容区域
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background-color: #fff;
+      
+      .page-title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #333;
+      }
+      
+      .content-wrapper {
+        min-height: calc(100vh - 150px);
+      }
+    }
+  }
+}
+
+// Element Plus 自定义主题
+.el-container {
+  height: 100%;
+}
+
+.el-aside {
+  background-color: @sidebar-background-color-dark;
+  color: @sidebar-color-text-dark;
+}
+
+.el-header {
+  background-color: @header-bg;
+  color: @header-color-light;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+}
+
+// 表格样式优化
+.el-table {
+  .el-table__header th {
+    background-color: #fafafa;
+    color: #606266;
+    font-weight: bold;
+  }
+}
+
+// 卡片样式
+.el-card {
+  margin-bottom: 20px;
+  
+  .el-card__header {
+    font-size: @sidebar--menu-title-size;
+    font-weight: bold;
+    background-color: #fafafa;
+  }
+}
+
+// 按钮样式
+.el-button {
+  &.btn-custom {
+    background-color: #409eff;
+    border-color: #409eff;
+    color: white;
+    
+    &:hover {
+      background-color: #66b1ff;
+      border-color: #66b1ff;
+    }
+  }
+}
+
+// 表单样式
+.form-section {
+  margin-bottom: 30px;
+  
+  .form-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .sidebar {
+    width: 64px !important;
+  }
+  
+  .sidebar-collapse {
+    .sidebar {
+      width: 64px !important;
+    }
+    
+    .content-area {
+      margin-left: 64px;
+    }
+  }
+}

@@ -1,0 +1,45 @@
+server:
+  servlet:
+    context-path: /myAPI
+  port: 8081
+
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/demo?characterEncoding=UTF-8&serverTimezone=GMT
+    username: root
+    password: 696903
+    type: com.alibaba.druid.pool.DruidDataSource          # 数据库连接池
+    druid:
+      initial-size: 5                                     # 初始化大小
+      min-idle: 10                                        # 最小连接数
+      max-active: 20                                      # 最大连接数
+      max-wait: 60000                                     # 获取连接时的最大等待时间
+      validation-query: SELECT 1                          # 检测连接是否有效的 SQL 语句，为空时以下三个配置均无效
+      test-on-borrow: true                                # 申请连接时执行validationQuery检测连接是否有效，默认true，开启后会降低性能
+      test-while-idle: true                               # 申请连接时如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否
+      test-on-return: false                               # 归还连接时执行validationQuery检测连接是否有效，默认false，开启后会降低性能
+
+
+
+# springdoc-openapi项目配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.example.demo.controller
+mybatis-plus:
+  configuration:
+    # 开启驼峰命名映射
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 开启SQL日志输出
+  #为MyBatis引用的实体类配置别名包
+  type-aliases-package: com.example.demo.entity
+
