@@ -8,10 +8,7 @@ import { RouterLink, RouterView } from 'vue-router'
       <!-- 移除不存在的 HelloWorld 组件 -->
       <!-- <h1>Vue 项目</h1> -->
       
-      <nav>
-        <!-- <RouterLink to="/welcome">欢迎页</RouterLink> -->
-        <RouterLink to="/index"></RouterLink>
-      </nav>
+      
     </div>
   </header>
 

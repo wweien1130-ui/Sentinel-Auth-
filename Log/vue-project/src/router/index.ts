@@ -3,22 +3,22 @@ import { createRouter, createWebHistory } from 'vue-router'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    //  {
-    //   path: '/',
-    //   name: 'Home',
-    //   redirect: '/welcome'  // 将根路径重定向到 welcome 页面
-    // },
+     {
+      path: '/',
+      // name: 'Home',
+      redirect: '/index'  // 将根路径重定向到 index 页面
+    },
 /* 
 
     {
       path: '/welcome',
       name: 'Welcome',
-      component: () => import('../views/Welcome.vue'),  // 添加根路由
+      component: () => import('../views/Welcome.vue'), 
     }, */
     {
     path: '/index',
     name: 'Index',
-    component: () => import('../views/index.vue'),  // 添加根路由
+    component: () => import('../views/index.vue'),  
 
     children: [
       {
