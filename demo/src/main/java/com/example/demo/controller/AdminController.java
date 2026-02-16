@@ -71,7 +71,7 @@ public class AdminController {
     }
 
     @Operation(summary = "修改管理员信息")
-    @PostMapping("/add/update")
+    @PostMapping("/update")
     @CrossOrigin
     public R<Long> update (@RequestBody Admin admin){
         adminService.updateById(admin);
@@ -80,7 +80,7 @@ public class AdminController {
 
     @Operation(summary = "删除管理员信息")
     @DeleteMapping("/delete/{id}")
-    @CrossOrigin
+    @CrossOrigin(origins = "*", allowedHeaders = "*")
     public R<Void> delete(@PathVariable Long id){
         adminService.removeById(id);
         return R.success();

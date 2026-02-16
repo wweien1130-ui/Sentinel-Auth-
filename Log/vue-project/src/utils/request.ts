@@ -124,3 +124,15 @@ export const post = (url: string, data: {}) => {
     method: 'post',
   });
 };
+
+
+/**
+ * delete请求
+ */
+export const del = (url: string, data: {} = {}) => {
+  return http({
+    data,
+    url,
+    method: 'delete'
+  });
+};

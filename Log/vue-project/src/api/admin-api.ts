@@ -1,4 +1,4 @@
-import {get,post} from '@/utils/request'
+import {get,post,del} from '@/utils/request'
 
 export const adminApi = {
     /**
@@ -25,7 +25,7 @@ export const adminApi = {
      * @returns
      * **/ 
     delete:(id:any)=>{
-        return post('admin/delete?id=' + id,{})
+        return del('admin/delete/' + id,{})
     },
 
     /**

@@ -19,7 +19,20 @@ spring:
       validation-query: SELECT 1                          # 检测连接是否有效的 SQL 语句，为空时以下三个配置均无效
       test-on-borrow: true                                # 申请连接时执行validationQuery检测连接是否有效，默认true，开启后会降低性能
       test-while-idle: true                               # 申请连接时如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否
-      test-on-return: false                               # 归还连接时执行validationQuery检测连接是否有效，默认false，开启后会降低性能
+      test-on-return: false
+
+
+  redis:
+    host: 192.168.115.128
+    port: 6379
+    password: 696903
+    database: 0
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
 
 
 

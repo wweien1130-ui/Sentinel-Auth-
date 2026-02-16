@@ -9,7 +9,8 @@ public enum ResponseCode {
 
     SUCCESS(200,"操作成功"),
     ERROR(500,"操作失败"),
-    USERNAME_EXIST(400,"用户名已存在");
+    USERNAME_EXIST(400,"用户名已存在"),
+    CREATE_CAPTURE_ERROR(1001,"创建验证码失败");
 
 
     /**
