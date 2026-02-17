@@ -66,6 +66,9 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { commonApi } from '@/api/Common-api'
+import {saveLocalStorage} from "@/utils/utils.ts";
+import * as Constants from "node:constants";
+import {loginApi} from '@/api/Login-api.ts'
 
 // 路由实例
 const router = useRouter()
@@ -144,23 +147,36 @@ const handleLogin = async () => {
     loading.value = true
 
     // 模拟登录请求
-    console.log('登录信息:', loginForm)
+    // console.log('登录信息:', loginForm)
 
     // 这里应该是真实的登录API调用
     // const response = await loginApi.login(loginForm)
+    // 调用真实登录API
+    const response = await loginApi.login({
+      username: loginForm.username,
+      userpwd: loginForm.password,  // 注意：后端DTO中字段名为userpwd
+      captureId: loginForm.captchaId,
+      captcha: loginForm.CAPTCHA
+    })
 
     // 模拟登录成功
-    setTimeout(() => {
+    // setTimeout(() => {
+    if (response.code === 200 && response.data) {
+      // 登录成功，保存token
+      saveLocalStorage(Constants.USER_TOKEN, response.data)
+
       loading.value = false
       ElMessage.success('登录成功')
 
       // 跳转到首页
       router.push('/index')
-    }, 1000)
+    } else {
+      throw new Error(response.message || '登录失败')
+    }
   } catch (error) {
     console.error('登录失败:', error)
     loading.value = false
-    ElMessage.error('登录失败，请检查用户名和密码')
+    ElMessage.error(error.message || '登录失败，请检查用户名和密码')
     // 登录失败时刷新验证码
     refreshCaptcha()
   }

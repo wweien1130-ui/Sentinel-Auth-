@@ -6,7 +6,7 @@
  * @Copyright 潘多码（ http://www.panduoma.com ）
  */
 export default {
-  USER_TOKEN: 'admin_token',
+  USER_TOKEN: 'pdmtoken',
   BASE_URL: import.meta.env.VITE_APP_API_URL,//环境变量
   PAGE_SIZE: 10,//分页大小
   PAGE_ADMIN_LOGIN: '/login'//登录接口

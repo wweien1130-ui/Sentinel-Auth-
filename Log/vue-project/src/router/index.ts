@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import {getLocalStorage} from "@/utils/utils.ts";
+import * as Constants from "node:constants";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -47,5 +49,27 @@ const router = createRouter({
     },
   ],
 })
+
+
+// 全局前置守卫
+router.beforeEach((to, from, next) => {
+  // 检查是否是登录页面
+  if (to.path === '/login') {
+    next() // 如果是登录页面，直接放行
+    return
+  }
+
+  // 检查本地存储中是否有token
+  const token = getLocalStorage(Constants.USER_TOKEN)
+
+  if (token) {
+    // 如果有token，允许访问
+    next()
+  } else {
+    // 如果没有token，重定向到登录页面
+    next('/login')
+  }
+})
+
 
 export default router
