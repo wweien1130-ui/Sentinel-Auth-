@@ -48,6 +48,9 @@ public class LoginServiceImpl implements LoginService {
         }
 
         StpUtil.login(admin.getId());//自动将生成的token保存到Redis中
+        /**
+         * 这里是直接根据用户id创建一个token，前缀为
+         * **/
         return R.data(StpUtil.getTokenValue());
 
     }

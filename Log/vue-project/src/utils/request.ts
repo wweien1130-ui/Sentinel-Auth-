@@ -4,7 +4,7 @@ import Constants from '@/utils/constants';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
 // token的名称 需要和服务端 配置的对应
-const TOKEN_NAME = 'pdmtoken';
+const TOKEN_NAME = 'satoken';
 
 // 创建axios对象
 const request = axios.create({

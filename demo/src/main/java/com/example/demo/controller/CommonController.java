@@ -32,7 +32,7 @@ public class CommonController {
     @Resource
     private CaptchCache captchCache;
 
-    @CrossOrigin
+//    @CrossOrigin
     @GetMapping("/common/getKaptcha")
     public R<Captcha> getKaptcha(){
         String captchText = defaultKaptcha.createText();

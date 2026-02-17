@@ -31,7 +31,7 @@ public class LoginController {
     private LoginService loginService;
 
     @PostMapping("/login")  // 使用PostMapping处理POST请求
-
+    @CrossOrigin
     public R<String> Login(@RequestBody LoginDTO loginDTO){
 
         return loginService.login(loginDTO);

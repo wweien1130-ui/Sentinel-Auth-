@@ -66,9 +66,9 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { commonApi } from '@/api/Common-api'
-import {saveLocalStorage} from "@/utils/utils.ts";
-import * as Constants from "node:constants";
-import {loginApi} from '@/api/Login-api.ts'
+import { loginApi } from '@/api/Login-api'
+import { saveLocalStorage } from '@/utils/utils'
+import Constants from '@/utils/constants'
 
 // 路由实例
 const router = useRouter()
