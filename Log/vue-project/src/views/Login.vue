@@ -163,7 +163,7 @@ const handleLogin = async () => {
     // setTimeout(() => {
     if (response.code === 200 && response.data) {
       // 登录成功，保存token
-      saveLocalStorage(Constants.USER_TOKEN, response.data)
+      saveLocalStorage(Constants.TOKEN_STORAGE_KEY, response.data)
 
       loading.value = false
       ElMessage.success('登录成功')

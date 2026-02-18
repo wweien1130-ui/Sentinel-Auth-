@@ -22,4 +22,16 @@ public class SaTokenConfigure implements WebMvcConfigurer {
     }
 
 
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        // 配置跨域
+        registry.addMapping("/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
+    }
+
+
 }

@@ -22,7 +22,7 @@ public class ControllerExceptionHandler {
 
     @ExceptionHandler(NotLoginException.class)
     public R<Void> handleNotLoginException(NotLoginException e){
-        return R.fail(ResponseCode.NOT_LOGIN.getMessage());
+        return R.fail(401, "未登录，请先登录");
     }
 
 

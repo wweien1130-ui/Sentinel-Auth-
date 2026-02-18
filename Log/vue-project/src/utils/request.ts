@@ -1,5 +1,5 @@
 import axios, { type AxiosRequestConfig } from 'axios';
-import { saveLocalStorage, getLocalStorage, clearLocalStorage } from '@/utils/utils';
+import { saveLocalStorage, getLocalStorage, clearLocalStorage, getSessionStorage } from '@/utils/utils';
 import Constants from '@/utils/constants';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
@@ -14,14 +14,18 @@ const request = axios.create({
 // 退出系统
 function logout() {
   clearLocalStorage();
-  location.href = '/';
+  location.href = '/login';
 }
 
 // ========================================== 请求拦截器 ==========================================
 request.interceptors.request.use(
   (config) => {
     // 在发送请求之前消息头加入token token
-    const token = getLocalStorage(Constants.USER_TOKEN);
+    let token = getLocalStorage(Constants.TOKEN_STORAGE_KEY);
+    if (!token) {
+      // 如果localStorage中没有，检查sessionStorage
+      token = getSessionStorage(Constants.TOKEN_STORAGE_KEY);
+    }
     if (token) {
       config.headers[TOKEN_NAME] = token;
     } else {
@@ -51,8 +55,8 @@ request.interceptors.response.use(
 
     const res = response.data;
     if (res.code && res.code !== 200) {
-      // token过期或者账号已在别处登录
-      if (res.code === 11012 || res.code === 11011) {
+      // token过期或者账号已在别处登录 (401状态码)
+      if (res.code === 401 || res.code === 11012 || res.code === 11011) {
         ElMessage.closeAll();
         ElMessage.error('您没有登录，请重新登录');
         setTimeout(logout, 300);
@@ -125,7 +129,6 @@ export const post = (url: string, data: {}) => {
   });
 };
 
-
 /**
  * delete请求
  */
@@ -136,3 +139,5 @@ export const del = (url: string, data: {} = {}) => {
     method: 'delete'
   });
 };
+
+export default request;

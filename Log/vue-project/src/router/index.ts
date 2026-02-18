@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import {getLocalStorage} from "@/utils/utils.ts";
-import * as Constants from "node:constants";
+import Constants from '@/utils/constants';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -58,9 +58,8 @@ router.beforeEach((to, from, next) => {
     next() // 如果是登录页面，直接放行
     return
   }
-
   // 检查本地存储中是否有token
-  const token = getLocalStorage(Constants.USER_TOKEN)
+  const token = getLocalStorage(Constants.TOKEN_STORAGE_KEY)
 
   if (token) {
     // 如果有token，允许访问
