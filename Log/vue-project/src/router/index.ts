@@ -2,8 +2,19 @@ import { createRouter, createWebHistory } from 'vue-router'
 import {getLocalStorage} from "@/utils/utils.ts";
 import Constants from '@/utils/constants';
 
+// 环境变量类型声明
+interface ImportMeta {
+  env: {
+    BASE_URL: string
+  }
+}
+
+// @ts-ignore
+// @ts-ignore
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  // history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory((import.meta as any).env.BASE_URL),
+
   routes: [
     {
       path: '/',
@@ -52,6 +63,8 @@ const router = createRouter({
 
 
 // 全局前置守卫
+
+/*
 router.beforeEach((to, from, next) => {
   // 检查是否是登录页面
   if (to.path === '/login') {
@@ -69,6 +82,22 @@ router.beforeEach((to, from, next) => {
     next('/login')
   }
 })
+*/
 
+import { useUserStore } from '@/stores/userStore'
+
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore()
+
+  if (to.path === '/login') {
+    next(); return
+  }
+
+  if (userStore.isLoggedIn) {
+    next()
+  } else {
+    next('/login')
+  }
+})
 
 export default router

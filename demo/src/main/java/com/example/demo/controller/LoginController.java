@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.DTO.LoginDTO;
 import com.example.demo.exception.BussinessException;
@@ -35,5 +36,12 @@ public class LoginController {
     public R<String> Login(@RequestBody LoginDTO loginDTO){
 
         return loginService.login(loginDTO);
+    }
+
+
+    @PostMapping("/logout")
+    public  R<String> logout(){
+        StpUtil.logout();
+        return R.success();
     }
 }

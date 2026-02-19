@@ -26,6 +26,10 @@
       <el-form-item label="头像" prop="headurl">
         <el-input v-model="form.headurl" style="width: 50%"/>
       </el-form-item>
+
+
+
+
     </el-form>
 
     <template #footer>
@@ -124,7 +128,7 @@ function onSubmit(){
         //   ElMessage.success('添加成功')
         // 验证通过，根据模式提交数据
         const apiCall = isEditMode.value ? adminApi.update(form) : adminApi.add(form)
-        
+
         apiCall.then(response => {
           ElMessage.success(isEditMode.value ? '编辑成功' : '添加成功')
           dialogVisible.value = false

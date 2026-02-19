@@ -67,11 +67,13 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { commonApi } from '@/api/Common-api'
 import { loginApi } from '@/api/Login-api'
-import { saveLocalStorage } from '@/utils/utils'
-import Constants from '@/utils/constants'
+// import { saveLocalStorage } from '@/utils/utils'
+// import Constants from '@/utils/constants'
+import { useUserStore } from '@/stores/userStore'
 
 // 路由实例
 const router = useRouter()
+const userStore = useUserStore()
 
 // 表单引用
 const loginFormRef = ref()
@@ -109,7 +111,8 @@ const getCaptcha = async () => {
   try {
     captchaLoading.value = true
     // 调用后端验证码接口
-    const response = await commonApi.getCaptcha()
+    const response = await commonApi.getCaptcha() as any
+
 
     if (response.code === 200 && response.data) {
       loginForm.captchaId = response.data.captureId
@@ -157,13 +160,21 @@ const handleLogin = async () => {
       userpwd: loginForm.password,  // 注意：后端DTO中字段名为userpwd
       captureId: loginForm.captchaId,
       captcha: loginForm.CAPTCHA
-    })
+    }) as any
 
     // 模拟登录成功
     // setTimeout(() => {
     if (response.code === 200 && response.data) {
-      // 登录成功，保存token
-      saveLocalStorage(Constants.TOKEN_STORAGE_KEY, response.data)
+
+      // // 登录成功，保存token
+      // saveLocalStorage(Constants.TOKEN_STORAGE_KEY, response.data)
+      //
+      // // 保存用户名到localStorage
+      // saveLocalStorage('currentUsername', loginForm.username)
+
+      // 使用Pinia store保存用户信息
+      userStore.setUser(loginForm.username, response.data)
+
 
       loading.value = false
       ElMessage.success('登录成功')
@@ -173,7 +184,7 @@ const handleLogin = async () => {
     } else {
       throw new Error(response.message || '登录失败')
     }
-  } catch (error) {
+  } catch (error:any) {
     console.error('登录失败:', error)
     loading.value = false
     ElMessage.error(error.message || '登录失败，请检查用户名和密码')

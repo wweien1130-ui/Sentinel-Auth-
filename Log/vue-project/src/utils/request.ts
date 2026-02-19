@@ -6,9 +6,17 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 // token的名称 需要和服务端 配置的对应
 const TOKEN_NAME = 'satoken';
 
+// 环境变量类型声明
+interface ImportMeta {
+  env: {
+    BASE_URL: string
+  }
+}
+
 // 创建axios对象
 const request = axios.create({
-  baseURL: import.meta.env.VITE_APP_API_URL,
+  // baseURL: import.meta.env.VITE_APP_API_URL,
+  baseURL: (import.meta as any).env.VITE_APP_API_URL,
 });
 
 // 退出系统
@@ -18,6 +26,9 @@ function logout() {
 }
 
 // ========================================== 请求拦截器 ==========================================
+
+/*
+
 request.interceptors.request.use(
   (config) => {
     // 在发送请求之前消息头加入token token
@@ -37,7 +48,20 @@ request.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+*/
 
+//使用Pinia获取token
+import { useUserStore } from '@/stores/userStore'
+
+request.interceptors.request.use((config) => {
+  const userStore = useUserStore()
+  const token = userStore.getToken()
+
+  if (token) {
+    config.headers[TOKEN_NAME] = token
+  }
+  return config
+})
 // ========================================== 响应拦截器 ==========================================
 // 添加响应拦截器
 request.interceptors.response.use(
