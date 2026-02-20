@@ -13,7 +13,11 @@ public enum ResponseCode {
     USERNAME_NOT_EXIST(400,"用户名不存在或者密码错误"),
     CAPTURE_ERROR(2002,"验证码错误"),
     NOT_LOGIN(4003,"未登录"),
-    CREATE_CAPTURE_ERROR(1001,"创建验证码失败");
+    CREATE_CAPTURE_ERROR(1001,"创建验证码失败"),
+    FILE_UPLOAD_NULL(1002,"文件上传为空"),
+
+    FILE_UPLOAD_NOT_IMAGE(1003,"文件上传不是图片格式"),
+    FILE_UPLOAD_ERROR(1004,"文件上传失败");
 
 
     /**

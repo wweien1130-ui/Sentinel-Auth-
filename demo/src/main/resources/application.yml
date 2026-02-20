@@ -105,3 +105,9 @@ sa-token:
 #        max-idle: 8
 #        min-idle: 0
 
+#阿里云oss
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucketName: explode
+    region: cn-beijing

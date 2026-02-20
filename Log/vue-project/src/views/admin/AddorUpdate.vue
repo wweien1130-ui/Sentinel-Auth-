@@ -23,13 +23,20 @@
       <el-form-item label="电话" prop="tel">
         <el-input v-model="form.tel" style="width: 50%"/>
       </el-form-item>
-      <el-form-item label="头像" prop="headurl">
-        <el-input v-model="form.headurl" style="width: 50%"/>
+      <el-form-item label="头像">
+        <el-upload
+          class="avatar-uploader"
+          :action="uploadAction"
+          :show-file-list="false"
+          :http-request="customUpload"
+          :on-success="handleAvatarSuccess"
+          :before-upload="beforeAvatarUpload"
+          accept="image/jpeg,image/png"
+        >
+          <img v-if="imageUrl" :src="imageUrl" class="avatar" />
+          <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+        </el-upload>
       </el-form-item>
-
-
-
-
     </el-form>
 
     <template #footer>
@@ -47,6 +54,11 @@
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminApi } from '@/api/admin-api'
+import { Plus } from '@element-plus/icons-vue'
+import { useUserStore } from '@/stores/userStore'
+import { uploadAvatar, uploadFile } from '@/api/Upload-api'
+import type { UploadProps, UploadRawFile } from 'element-plus'
+import type {UploadAjaxError} from "element-plus/es/components/upload/src/ajax";
 
 // 是否显示窗口
 const dialogVisible = ref(false)
@@ -54,8 +66,29 @@ const dialogVisible = ref(false)
 // 是否为编辑模式(弹框)
 const isEditMode = ref(false)
 
+// 用户状态管理
+const userStore = useUserStore()
+
+// 头像上传相关状态
+const imageUrl = ref('')
+const uploadLoading = ref(false)
+
+// 上传配置
+const uploadAction = ref('/myAPI/admin/uploadAvatar')
+
+// 定义表单数据类型
+interface FormData {
+  id: number | null
+  username: string
+  userpwd: string
+  name: string
+  sex: string
+  tel: string
+  headurl: string
+}
+
 // 表单数据
-const form = reactive({
+const form = reactive<FormData>({
   id: null,
   username: '',
   userpwd: '',
@@ -64,6 +97,60 @@ const form = reactive({
   tel: '',
   headurl: ''
 })
+
+// 自定义上传方法
+const customUpload: UploadProps['httpRequest'] = async (options) => {
+  try {
+    // 使用uploadAvatar API函数
+    const response = await uploadAvatar(options.file as File)
+
+    // 处理响应
+    if (response.status === 200) {
+      // 触发success回调
+      options.onSuccess?.(response.data)
+    } else {
+      options.onError?.(<UploadAjaxError>new Error(response.statusText || '上传失败'))
+    }
+  } catch (error) {
+    options.onError?.(error as UploadAjaxError)
+  }
+}
+
+// 头像上传成功处理
+const handleAvatarSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
+  // 检查响应结构，可能需要根据实际后端返回调整
+  if (response && response.data) {
+    form.headurl = response.data
+    imageUrl.value = response.data
+    ElMessage.success('头像上传成功')
+  } else {
+    // 如果响应格式不同，尝试直接使用response
+    form.headurl = typeof response === 'string' ? response : URL.createObjectURL(uploadFile.raw!)
+    imageUrl.value = form.headurl
+    ElMessage.success('头像上传成功')
+  }
+  uploadLoading.value = false
+}
+
+// 上传前验证
+const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
+  // 检查文件类型
+  const isJPGOrPNG = rawFile.type === 'image/jpeg' || rawFile.type === 'image/png'
+  if (!isJPGOrPNG) {
+    ElMessage.error('头像必须是 JPG 或 PNG 格式!')
+    return false
+  }
+
+  // 检查文件大小 (2MB)
+  const isLt2M = rawFile.size / 1024 / 1024 < 2
+  if (!isLt2M) {
+    ElMessage.error('头像大小不能超过 2MB!')
+    return false
+  }
+
+  uploadLoading.value = true
+  return true
+}
 
 // 表单验证规则
 const rules = reactive({
@@ -85,21 +172,31 @@ const rules = reactive({
     { required: true, message: '请输入电话', trigger: 'blur' },
     { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' },
   ],
-  headurl: [
-    { required: true, message: '请输入头像URL', trigger: 'blur' },
-  ],
 })
 
 // 表单引用
 const formDefault = ref()
 
+// 重置表单
+function resetForm(){
+  Object.keys(form).forEach((key) => {
+    const formKey = key as keyof FormData
+    form[formKey] = key === 'id' ? null : ''
+  })
+  imageUrl.value = ''
+}
+
 // 显示对话框  - 支持新增和编辑模式
-function showModel(data = null) {
+function showModel(data: Partial<FormData> | null = null) {
   if (data) {
     // 编辑模式
     isEditMode.value = true
     // 填充表单数据
     Object.assign(form, data)
+    // 如果有头像URL，显示预览
+    if (data.headurl) {
+      imageUrl.value = data.headurl
+    }
   } else {
     // 新增模式
     isEditMode.value = false
@@ -109,39 +206,19 @@ function showModel(data = null) {
   dialogVisible.value = true
 }
 
-//  重置表单
-function resetForm(){
-     Object.keys(form).forEach(key => {
-    form[key] = key === 'id' ? null : ''
-  })
-}
-
-
-
 // 提交表单
 function onSubmit(){
   if (formDefault.value) {
     formDefault.value.validate((valid : any) => {
       if (valid) {
-        // 验证通过，提交数据
-        // adminApi.add(form).then(response => {
-        //   ElMessage.success('添加成功')
         // 验证通过，根据模式提交数据
         const apiCall = isEditMode.value ? adminApi.update(form) : adminApi.add(form)
 
         apiCall.then(response => {
           ElMessage.success(isEditMode.value ? '编辑成功' : '添加成功')
           dialogVisible.value = false
-          // // 重置表单
-          // Object.keys(form).forEach(key => {
-          //   form[key] = ''
-          // })
-          // 通知父组件刷新数据
-          // emit('refresh') // 如果需要的话
         }).catch(error => {
-          // ElMessage.error('添加失败：' + error.message)
-                    ElMessage.error((isEditMode.value ? '编辑' : '添加') + '失败：' + error.message)
-
+          ElMessage.error((isEditMode.value ? '编辑' : '添加') + '失败：' + error.message)
         })
       } else {
         ElMessage.error('请填写完整的表单信息')
@@ -154,6 +231,29 @@ function onSubmit(){
 
 // 公开父组件方法可以调用的方法
 defineExpose({
-    showModel
+  showModel
 })
 </script>
+
+<style lang="less" scoped>
+.avatar-uploader {
+  .el-upload {
+    border: 1px dashed var(--el-border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: var(--el-transition-duration-fast);
+  }
+
+  .el-upload:hover {
+    border-color: var(--el-color-primary);
+  }
+
+  .avatar {
+    width: 178px;
+    height: 178px;
+    display: block;
+  }
+}
+</style>
