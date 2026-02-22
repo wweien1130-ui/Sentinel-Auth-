@@ -89,15 +89,33 @@ import { useUserStore } from '@/stores/userStore'
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
 
+  // 检查是否是登录页面
   if (to.path === '/login') {
-    next(); return
+    next() // 如果是登录页面，直接放行
+    return
   }
+  // 检查本地存储中是否有token
+  const token = getLocalStorage(Constants.TOKEN_STORAGE_KEY)
 
-  if (userStore.isLoggedIn) {
+  if (token) {
+    // 如果有token，允许访问
     next()
   } else {
+    // 如果没有token，重定向到登录页面
     next('/login')
   }
 })
+
+
+//   if (to.path === '/login') {
+//     next(); return
+//   }
+//
+//   if (userStore.isLoggedIn) {
+//     next()
+//   } else {
+//     next('/login')
+//   }
+// })
 
 export default router

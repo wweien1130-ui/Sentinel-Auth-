@@ -56,9 +56,14 @@ import { ElMessage } from 'element-plus'
 import { adminApi } from '@/api/admin-api'
 import { Plus } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/userStore'
-import { uploadAvatar, uploadFile } from '@/api/Upload-api'
+// 图像只保存在前端，不上传到后端临时目录，确认时才上传到OSS
+// import { uploadAvatar, uploadFile } from '@/api/Upload-api'
 import type { UploadProps, UploadRawFile } from 'element-plus'
 import type {UploadAjaxError} from "element-plus/es/components/upload/src/ajax";
+
+// 定义 emits
+const emit = defineEmits(['operationCompleted']);
+
 
 // 是否显示窗口
 const dialogVisible = ref(false)
@@ -73,7 +78,7 @@ const userStore = useUserStore()
 const imageUrl = ref('')
 const uploadLoading = ref(false)
 
-// 上传配置
+// 上传配置（不再使用，图像只保存在前端，确认时才上传到OSS）
 const uploadAction = ref('/myAPI/admin/uploadAvatar')
 
 // 定义表单数据类型
@@ -176,7 +181,7 @@ const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
   }
 
   // 检查文件大小 (2MB)
-  const isLt2M = rawFile.size / 1024 / 1024 < 2
+  const isLt2M = rawFile.size / 1024 / 1024 < 10
   if (!isLt2M) {
     ElMessage.error('头像大小不能超过 2MB!')
     return false
@@ -254,24 +259,48 @@ function onSubmit(){
          这里不再需要额外的文件参数，因为头像已经在之前的上传步骤中处理了
          但如果需要在提交时一起上传，可以使用adminApi.add：
       */
-        const apiCall = isEditMode.value ? adminApi.update(form) : adminApi.add(form, pendingFile || undefined)
+        // const apiCall = isEditMode.value ? adminApi.update(form) : adminApi.add(form, pendingFile || undefined)
+
+        /**
+         * 编辑模式：如果有新上传的头像文件，和用户信息一起提交，确认时才上传到OSS
+         * 新增模式：图像和用户信息一起提交，确认时才上传到OSS
+         * **/
+        let apiCall;
+        if (isEditMode.value) {
+          // 编辑模式：如果有新上传的头像文件，和用户信息一起提交
+          if (pendingFile) {
+            apiCall = adminApi.updateWithAvatar(form, pendingFile);
+          } else {
+            // 没有新头像，直接更新其他信息
+            apiCall = adminApi.update(form);
+          }
+        } else {
+          // 新增模式：图像和用户信息一起提交
+          apiCall = adminApi.add(form, pendingFile || undefined);
+        }
 
         apiCall.then(response => {
-
           // 清除待上传的文件
           pendingFile = null;
 
           ElMessage.success(isEditMode.value ? '编辑成功' : '添加成功')
           dialogVisible.value = false
+          // 重置表单
+          resetForm()
+          // 触发操作完成事件，通知父组件刷新列表
+          // 延迟发出刷新信号，确保对话框先关闭
+          setTimeout(() => {
+            emit('operationCompleted')
+          }, 100);
         }).catch(error => {
 
           let errorMessage = '未知错误';
-          
+
           // 处理响应拦截器 reject 的情况
           // 如果 error.data 存在，说明是业务错误（响应拦截器 reject 的）
           if (error.data) {
             errorMessage = error.data.message || error.data.msg || '操作失败';
-          } 
+          }
           // 标准的 axios 错误格式
           else if (error.response) {
             const responseData = error.response.data;
@@ -280,11 +309,11 @@ function onSubmit(){
             } else {
               errorMessage = `服务器错误 ${error.response.status}`;
             }
-          } 
+          }
           // 网络错误
           else if (error.request) {
             errorMessage = '网络错误，请检查连接';
-          } 
+          }
           // 其他错误
           else {
             errorMessage = error.message || '请求发送失败';

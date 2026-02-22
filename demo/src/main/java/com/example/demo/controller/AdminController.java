@@ -91,12 +91,51 @@ public class AdminController {
         return R.success();
     }
 
+    @Operation(summary = "修改管理员信息并上传头像")
+    @PostMapping(value = "/updateWithAvatar")
+    public R<Long> updateWithAvatar(@RequestPart("admin") String adminJson, @RequestPart(value = "file", required = false) MultipartFile file) {
+        log.info("接收到修改管理员并上传头像请求，adminJson长度: {}，文件名: {}",
+                adminJson != null ? adminJson.length() : 0,
+                file != null ? file.getOriginalFilename() : "null");
+
+        try {
+            // 将JSON字符串转换为Admin对象
+            ObjectMapper objectMapper = new ObjectMapper();
+            Admin admin = objectMapper.readValue(adminJson, Admin.class);
+            log.info("成功解析管理员信息，用户名: {}", admin.getUsername());
+
+            R<Long> result = adminService.updateWithAvatar(admin, file);
+            if (result != null && result.getCode() != null && result.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                log.info("管理员更新结果: 成功");
+            } else {
+                log.warn("管理员更新结果: 失败，原因: {}", result != null ? result.getMessage() : "返回结果为 null");
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("修改管理员并上传头像时发生异常", e);
+            return R.fail(ResponseCode.ERROR.getCode(), "解析管理员信息失败: " + e.getMessage());
+        }
+    }
+
     @Operation(summary = "删除管理员信息")
     @DeleteMapping("/delete/{id}")
 //    @CrossOrigin(origins = "*", allowedHeaders = "*")
     public R<Void> delete(@PathVariable Long id){
         adminService.removeById(id);
         return R.success();
+    }
+
+    @Operation(summary = "批量删除管理员信息")
+    @DeleteMapping("/batchDelete")
+    public R<Void> batchDelete(@RequestBody List<Long> ids){
+        log.info("接收到批量删除请求以,ID列表：{}",ids);
+        if(ids == null || ids.isEmpty()){
+            return R.fail(ResponseCode.ERROR.getCode(),"ID列表不能为空");
+        }
+
+        R<Void> result = adminService.batchDelete(ids);
+        log.info("批量删除结果:{}",result.getMessage());
+        return result;
     }
 
 

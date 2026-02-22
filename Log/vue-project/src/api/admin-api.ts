@@ -32,6 +32,21 @@ export const adminApi = {
         return post('admin/update',param)
     },
 
+    /**
+     * 修改管理员并上传头像
+     * @param param
+     * @param file
+     * @returns
+     * **/
+    updateWithAvatar: (param: any, file?: File) => {
+      const formData = new FormData()
+      formData.append('admin', JSON.stringify(param))
+      if (file) {
+        formData.append('file', file)
+      }
+      return post('admin/updateWithAvatar', formData)
+    },
+
 
   /**
      * 删除管理员
@@ -51,5 +66,15 @@ export const adminApi = {
 
         return post('admin/list?pageNum='+pageNum+'&pageSize='+pageSize,param)
     },
+
+  /**
+   * 批量删除管理员
+   * @param ids
+   * @returns
+   * **/
+  batchDelete:(ids:number[])=>{
+    return del('admin/batchDelete', ids)
+  }
+
 
 }

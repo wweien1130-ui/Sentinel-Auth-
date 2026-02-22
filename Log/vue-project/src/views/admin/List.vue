@@ -1,6 +1,8 @@
 <template>
     <div>
         <el-form :inline="true">
+
+
             <el-form-item label="姓名">
                 <el-input v-model="queryForm.name" placeholder="姓名" />
             </el-form-item>
@@ -12,18 +14,53 @@
             <el-form-item>
                 <el-button @click="onSearch()" type="primary">查询</el-button>
                 <el-button @click="add()" type="danger">新增</el-button>
-                <el-button type="danger">批量删除</el-button>
+                <el-button type="danger" @click="batchDelete()"  :disabled="selectedRows.length === 0">批量删除</el-button>
             </el-form-item>
+
+
 
             <el-divider border-style="dashed" />
 
-            <el-table border style="width: 100%" :header-cell-style="{background: '#f5f7fa'}" :data="tableData" v-loading="listLoading">
-                <el-table-column type="selection" width="55" />
+
+              <el-table
+                border
+                style="width: 100%"
+                :header-cell-style="{background: '#f5f7fa'}"
+                :data="tableData"
+                v-loading="listLoading"
+                @selection-change="handleSelectionChange"
+              >
+
+
+              <el-table-column type="selection" width="55" />
                 <el-table-column header-align="center" prop="username" align="center" label="用户名" />
                 <el-table-column header-align="center" prop="name" align="center" label="姓名" />
                 <el-table-column header-align="center" prop="sex" align="center" label="性别" />
                 <el-table-column header-align="center" prop="tel"  align="center"label="电话" />
-                <el-table-column header-align="center" prop="headurl" align="center" label="头像" />
+<!--                <el-table-column header-align="center" prop="headurl" align="center" label="头像" />-->
+
+
+              <el-table-column header-align="center" align="center" label="头像">
+                <template #default="scope">
+                  <el-image
+                    v-if="scope.row.headurl"
+                    :src="scope.row.headurl"
+                    :preview-src-list="[scope.row.headurl]"
+                    style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;"
+                    fit="cover"
+                    :preview-teleported="true"
+                  >
+                    <template #error>
+                      <div class="image-slot" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: #f5f7fa; border-radius: 50%;">
+                        <el-icon><Picture /></el-icon>
+                      </div>
+                    </template>
+                  </el-image>
+                  <span v-else>暂无头像</span>
+                </template>
+              </el-table-column>
+
+
 
                 <el-table-column header-align="center" label="操作" width="180">
                     <template #default="scope">
@@ -36,7 +73,7 @@
             </el-table>
 
            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-                <el-pagination 
+                <el-pagination
                     v-model:current-page="queryForm.pagenum"
                     :page-size="queryForm.pafesize"
                     :total="total"
@@ -47,22 +84,36 @@
             </div>
         </el-form>
 
-        <AddorUpdate ref="operateRef"/>
+        <AddorUpdate ref="operateRef" @operation-completed="getList"/>
     </div>
-</template> 
+</template>
 
 <script setup lang="ts">
 import { adminApi } from '@/api/admin-api'
 import { ref,reactive } from 'vue'
 import { onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox,ElIcon  } from 'element-plus'
+import { Picture } from '@element-plus/icons-vue'
 
 import Constants from '@/utils/constants'
-import AddorUpdate from './AddorUpdate.vue' // 引入新增或修改组件（报错就去env.d.ts添加 Vue 单文件组件的类型声明）
+import AddorUpdate from './AddorUpdate.vue'
+
+
+// 定义管理员类型
+interface Admin {
+  id: number;
+  username: string;
+  userpwd: string;
+  name: string;
+  sex: string;
+  tel: string;
+  headurl: string;
+}
+
 
 
 // 列表数据
-const tableData = ref([])
+const tableData = ref<Admin[]>([])
 // 列表加载状态
 const listLoading = ref(false)
 // 列表总条数
@@ -70,6 +121,9 @@ const total = ref(0)
 //定义引用新增或修改组件的响应式变量
 const operateRef = ref();
 
+
+// 选中的行数据
+const selectedRows = ref<Admin[]>([]);
 
 // // 当前页码
 // const currentPage = ref(1)
@@ -129,11 +183,11 @@ async function deleteItem(id : number) {
         type: 'warning',
       }
     )
-    
+
     // 调用API删除
     await adminApi.delete(id)
     ElMessage.success('删除成功')
-    
+
     // 重新获取列表数据
     getList()
   } catch (error) {
@@ -157,6 +211,50 @@ async function deleteItem(id : number) {
 function handleCurrentChange() {
     // v-model 已经自动更新了 currentPage，直接调用 getList 即可
     getList()
+}
+
+function handleSelectionChange(selection : any){
+  selectedRows.value=selection;
+}
+
+async function batchDelete(){
+  if(selectedRows.value.length === 0){
+    ElMessage.error('请选择要删除的管理员')
+    return;
+  }
+
+  try { // 获取选中项的ID数组
+    const ids = selectedRows.value.map(item => item.id);
+
+    // 显示确认对话框
+    await ElMessageBox.confirm(
+      `确定要删除选中的 ${selectedRows.value.length} 条记录吗？`,
+      '警告',
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
+      }
+    );
+
+    // 调用API批量删除
+    await adminApi.batchDelete(ids);
+    ElMessage.success(`成功删除${selectedRows.value.length}条记录`)
+
+    // 清空选择并刷新列表
+    selectedRows.value = [];
+    getList();
+  } catch (e) {
+    if(e != 'cancel'){
+      console.error('批量删除失败:', e)
+      ElMessage.error('批量删除失败：' + (e as Error).message || '未知错误')
+    }
+    // 用户取消删除，不做任何操作
+
+  }
+
+
+
 }
 
 onMounted(getList)

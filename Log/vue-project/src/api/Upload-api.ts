@@ -19,18 +19,16 @@ export function uploadFile(file: File): AxiosPromise<string> {
   })
 }
 
-// 上传头像
+// 上传头像（编辑用户时使用，直接上传到OSS）
 export function uploadAvatar(file: File): AxiosPromise<string> {
   const formData = new FormData()
   formData.append('file', file)
 
+  // 使用 FormData 时，不要手动设置 Content-Type，让浏览器自动添加 boundary
   return request({
     url: '/admin/uploadAvatar',
     method: 'post',
-    data: formData,
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+    data: formData
   })
 }
 

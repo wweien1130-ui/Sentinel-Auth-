@@ -52,18 +52,27 @@ public class FileUploadUtil {
         // 构建日期路径
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd");
         String datePath = sdf.format(new Date());
-        String filePath = uploadDir + "/" + datePath;
+//        String filePath = uploadDir + "/" + datePath;
+        String filePath = uploadDir + File.separator + datePath.replace('/', File.separatorChar);
+
         File dateDir = new File(filePath);
         if (!dateDir.exists()) {
             dateDir.mkdirs();
         }
 
         // 保存文件
-        String fullPath = filePath + "/" + fileName;
+//        String fullPath = filePath + "/" + fileName;
+        String fullPath = filePath + File.separator + fileName;
+
         File dest = new File(fullPath);
         file.transferTo(dest);
 
         // 返回相对路径
-        return "/uploads/" + datePath + "/" + fileName;
+//        return "/uploads/" + datePath + "/" + fileName;
+
+
+        // 返回相对路径，使用统一的路径分隔符
+        return "/uploads/" + datePath.replace('\\', '/') + "/" + fileName;
+
     }
 }
