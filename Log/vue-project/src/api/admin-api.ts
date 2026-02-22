@@ -6,8 +6,21 @@ export const adminApi = {
      * @param param
      * @returns
      * **/
-    add: (param:any)=>{
-        return post('admin/add',param)
+    // add: (param:any)=>{
+    //     return post('admin/add',param)
+    // },
+
+    add: (param: any, file?: File) => {
+      const formData = new FormData()
+      // 直接将参数作为JSON字符串添加到formData中
+      formData.append('admin', JSON.stringify(param))
+      if (file) {
+        formData.append('file', file)
+      }
+
+      // 使用 FormData 时，不要手动设置 Content-Type，让浏览器自动添加 boundary
+      return post('admin/addWithAvatar', formData)
+
     },
 
     /**
@@ -19,7 +32,8 @@ export const adminApi = {
         return post('admin/update',param)
     },
 
-    /**
+
+  /**
      * 删除管理员
      * @param param
      * @returns

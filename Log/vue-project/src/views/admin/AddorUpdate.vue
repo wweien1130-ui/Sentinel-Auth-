@@ -98,9 +98,13 @@ const form = reactive<FormData>({
   headurl: ''
 })
 
+// 存储待上传的文件
+let pendingFile: File | null = null
+
 // 自定义上传方法
 const customUpload: UploadProps['httpRequest'] = async (options) => {
   try {
+    /*
     // 使用uploadAvatar API函数
     const response = await uploadAvatar(options.file as File)
 
@@ -110,22 +114,52 @@ const customUpload: UploadProps['httpRequest'] = async (options) => {
       options.onSuccess?.(response.data)
     } else {
       options.onError?.(<UploadAjaxError>new Error(response.statusText || '上传失败'))
-    }
+    }*/
+
+    // 不立即上传，而是保存文件到本地状态
+    pendingFile = options.file as File
+
+    // 创建预览URL
+    const previewUrl = URL.createObjectURL(pendingFile)
+
+    // 更新表单和预览
+    form.headurl = previewUrl
+    imageUrl.value = previewUrl
+
+    // 触发success回调
+    options.onSuccess?.(previewUrl)
+
+    ElMessage.success('头像已选择，将在提交表单时上传')
+
   } catch (error) {
     options.onError?.(error as UploadAjaxError)
+    ElMessage.error('选择头像失败')
+
   }
+
+
 }
 
 // 头像上传成功处理
 const handleAvatarSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
+
+  /*
   // 检查响应结构，可能需要根据实际后端返回调整
   if (response && response.data) {
     form.headurl = response.data
     imageUrl.value = response.data
     ElMessage.success('头像上传成功')
+    */
+
+  // 现在只是更新UI
+  if (typeof response === 'string') {
+    form.headurl = response
+    imageUrl.value = response
   } else {
     // 如果响应格式不同，尝试直接使用response
-    form.headurl = typeof response === 'string' ? response : URL.createObjectURL(uploadFile.raw!)
+    // form.headurl = typeof response === 'string' ? response : URL.createObjectURL(uploadFile.raw!)
+
+    form.headurl = URL.createObjectURL(uploadFile.raw!)
     imageUrl.value = form.headurl
     ElMessage.success('头像上传成功')
   }
@@ -211,14 +245,57 @@ function onSubmit(){
   if (formDefault.value) {
     formDefault.value.validate((valid : any) => {
       if (valid) {
-        // 验证通过，根据模式提交数据
-        const apiCall = isEditMode.value ? adminApi.update(form) : adminApi.add(form)
+
+        /*
+         验证通过，根据模式提交数据
+         编辑模式仍然使用update接口
+         新增模式使用addWithAvatar接口，传入当前的头像文件（如果有的话）
+         注意：由于我们在上传成功后已将头像路径存储在form.headurl中，
+         这里不再需要额外的文件参数，因为头像已经在之前的上传步骤中处理了
+         但如果需要在提交时一起上传，可以使用adminApi.add：
+      */
+        const apiCall = isEditMode.value ? adminApi.update(form) : adminApi.add(form, pendingFile || undefined)
 
         apiCall.then(response => {
+
+          // 清除待上传的文件
+          pendingFile = null;
+
           ElMessage.success(isEditMode.value ? '编辑成功' : '添加成功')
           dialogVisible.value = false
         }).catch(error => {
-          ElMessage.error((isEditMode.value ? '编辑' : '添加') + '失败：' + error.message)
+
+          let errorMessage = '未知错误';
+          
+          // 处理响应拦截器 reject 的情况
+          // 如果 error.data 存在，说明是业务错误（响应拦截器 reject 的）
+          if (error.data) {
+            errorMessage = error.data.message || error.data.msg || '操作失败';
+          } 
+          // 标准的 axios 错误格式
+          else if (error.response) {
+            const responseData = error.response.data;
+            if (responseData && typeof responseData === 'object') {
+              errorMessage = responseData.message || responseData.msg || `服务器错误 ${error.response.status}`;
+            } else {
+              errorMessage = `服务器错误 ${error.response.status}`;
+            }
+          } 
+          // 网络错误
+          else if (error.request) {
+            errorMessage = '网络错误，请检查连接';
+          } 
+          // 其他错误
+          else {
+            errorMessage = error.message || '请求发送失败';
+          }
+
+          ElMessage.error((isEditMode.value ? '编辑' : '添加') + '失败：' + errorMessage)
+
+
+
+
+
         })
       } else {
         ElMessage.error('请填写完整的表单信息')

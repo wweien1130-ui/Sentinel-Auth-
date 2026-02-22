@@ -84,7 +84,11 @@ request.interceptors.response.use(
         ElMessage.closeAll();
         ElMessage.error('您没有登录，请重新登录');
         setTimeout(logout, 300);
-        return Promise.reject(response);
+        // 创建标准错误对象，保持与axios错误格式一致
+        const error: any = new Error(res.message || '请求失败');
+        error.response = response;
+        error.data = res;
+        return Promise.reject(error);
       }
 
       // 长时间未操作系统，需要重新登录
@@ -98,14 +102,22 @@ request.interceptors.response.use(
         }).catch(() => {
           setTimeout(logout, 3000);
         });
-        return Promise.reject(response);
+        // 创建标准错误对象
+        const error: any = new Error(res.message || '需要重新登录');
+        error.response = response;
+        error.data = res;
+        return Promise.reject(error);
       }
 
       ElMessage.closeAll();
       if (res.message) {
         ElMessage.error(res.message);
       }
-      return Promise.reject(response);
+      // 创建标准错误对象，保持与axios错误格式一致
+      const error: any = new Error(res.message || '请求失败');
+      error.response = response;
+      error.data = res;
+      return Promise.reject(error);
     } else {
       return Promise.resolve(res);
     }
@@ -145,11 +157,14 @@ export const get = (url: string, params: any) => {
 /**
  * post请求
  */
-export const post = (url: string, data: {}) => {
+// export const post = (url: string, data: {}, p0: { headers: { 'Content-Type': string; }; }) => {
+export const post = (url: string, data: {}, config?: AxiosRequestConfig) => {
   return http({
     data,
     url,
     method: 'post',
+    ...config
+
   });
 };
 

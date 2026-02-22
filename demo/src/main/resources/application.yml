@@ -1,6 +1,7 @@
 server:
   servlet:
     context-path: /myAPI
+
   port: 8081
 
 
@@ -20,6 +21,12 @@ spring:
       test-on-borrow: true                                # 申请连接时执行validationQuery检测连接是否有效，默认true，开启后会降低性能
       test-while-idle: true                               # 申请连接时如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否
       test-on-return: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 
   redis:
@@ -111,3 +118,11 @@ aliyun:
     endpoint: https://oss-cn-beijing.aliyuncs.com
     bucketName: explode
     region: cn-beijing
+
+
+# 日志配置
+logging:
+  level:
+    com.example.demo: debug
+    org.springframework.web: debug
+    com.aliyun.oss: debug

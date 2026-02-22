@@ -18,8 +18,13 @@ public class Admin {
 
     /**
      * 主键id
+     * 说明：
+     * - 数据库如果是自增主键 (AUTO_INCREMENT)，这里应使用 IdType.AUTO
+     * - 原来使用 ASSIGN_UUID 搭配 Long 类型，会出现
+     *   “The current ID generation strategy does not support: class java.lang.Long” 警告，
+     *   且插入后 id 仍然为 null，导致业务判断认为创建失败
      * **/
-    @TableId(type = IdType.ASSIGN_UUID)
+    @TableId(value = "id", type = IdType.AUTO)
     @Schema(description = "主键ID",example = "1")
     private Long id;
 

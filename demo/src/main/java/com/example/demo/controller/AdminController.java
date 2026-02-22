@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import lombok.extern.slf4j.Slf4j;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.entity.Admin;
 import com.example.demo.exception.BussinessException;
@@ -7,11 +9,13 @@ import com.example.demo.response.R;
 import com.example.demo.response.ResponseCode;
 import com.example.demo.service.AdminService;
 import com.example.demo.util.FileUploadUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,6 +25,7 @@ import java.util.List;
 @Tag(name = "管理员信息管理")
 @RestController
 @RequestMapping("/admin")
+@Slf4j
 public class AdminController {
     @Resource
     private AdminService adminService;
@@ -32,10 +37,11 @@ public class AdminController {
      * 如果成功，返回数据
      * **/
 
-    @Operation(summary = "新增管理员信息")
-    @PostMapping("/add")
+
+    //@Operation(summary = "新增管理员信息")
+    //@PostMapping("/add")
 //    @CrossOrigin
-    public R<Long> add (@RequestBody Admin admin){
+    /*public R<Long> add (@RequestBody Admin admin){
 
         LambdaQueryWrapper<Admin> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Admin::getUsername,admin.getUsername());
@@ -48,6 +54,8 @@ public class AdminController {
         adminService.save(admin);
         return R.success(admin.getId().toString());
     }
+    */
+
 
     @Operation(summary = "查询管理员信息")
     @GetMapping("/list")
@@ -91,17 +99,47 @@ public class AdminController {
         return R.success();
     }
 
+
+    /**
+     * 将上传的头像先暂时存到本地，返回头像的访问路径
+     * **/
     @Operation(summary = "上传头像")
     @PostMapping("/uploadAvatar")
 //    @CrossOrigin(origins = "*", allowedHeaders = "*")
     public R<String> uploadAvatar(@RequestParam("file") MultipartFile file) {
-        return adminService.uploadAvatar(file);
+        log.info("接收到头像上传请求，文件名: {}", file.getOriginalFilename());
+        R<String> result = adminService.uploadAvatar(file);
+        log.info("头像上传结果: {}", result.getMessage());
+        return result;
     }
 
+    /**
+     * 如果本地有头像，直接用，没有也可无头像添加用户
+     * **/
     @Operation(summary = "新增管理员信息并上传头像")
-    @PostMapping("/addWithAvatar")
-//    @CrossOrigin(origins = "*", allowedHeaders = "*")
-    public R<Long> addWithAvatar(@RequestPart("admin") Admin admin, @RequestPart(value = "file", required = false) MultipartFile file) {
-        return adminService.addWithAvatar(admin, file);
+    @PostMapping(value = "/addWithAvatar")
+    public R<Long> addWithAvatar(@RequestPart("admin") String adminJson, @RequestPart(value = "file", required = false) MultipartFile file) {
+        log.info("接收到新增管理员并上传头像请求，adminJson长度: {}，文件名: {}",
+                adminJson != null ? adminJson.length() : 0,
+                file != null ? file.getOriginalFilename() : "null");
+
+        try {
+            // 将JSON字符串转换为Admin对象
+            ObjectMapper objectMapper = new ObjectMapper();
+            Admin admin = objectMapper.readValue(adminJson, Admin.class);
+            log.info("成功解析管理员信息，用户名: {}", admin.getUsername());
+
+            R<Long> result = adminService.addWithAvatar(admin, file);
+            // 根据返回 code 判断是否成功，避免日志和真实结果不一致
+            if (result != null && result.getCode() != null && result.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                log.info("管理员创建结果: 成功，ID: {}", result.getData());
+            } else {
+                log.warn("管理员创建结果: 失败，原因: {}", result != null ? result.getMessage() : "返回结果为 null");
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("新增管理员并上传头像时发生异常", e);
+            return R.fail(ResponseCode.ERROR.getCode(), "解析管理员信息失败: " + e.getMessage());
+        }
     }
 }
