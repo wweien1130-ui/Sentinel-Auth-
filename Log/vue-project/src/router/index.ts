@@ -47,6 +47,11 @@ const router = createRouter({
           path : '/admin',
           name: 'Admin',
           component:() => import('../views/admin/List.vue')
+        },
+        {
+          path: '/admin/log',
+          name: 'AdminLog',
+          component: () => import('../views/admin/Log.vue')
         }
       ]
       // },

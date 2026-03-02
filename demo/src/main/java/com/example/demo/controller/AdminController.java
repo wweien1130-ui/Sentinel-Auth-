@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.annotation.OperationLog;
 import lombok.extern.slf4j.Slf4j;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -83,6 +84,7 @@ public class AdminController {
         return R.data(pageInfo);
     }
 
+    @OperationLog(module = "管理员管理",operationType = "UPDATE",value = "修改管理员信息")
     @Operation(summary = "修改管理员信息")
     @PostMapping("/update")
 //    @CrossOrigin
@@ -91,6 +93,7 @@ public class AdminController {
         return R.success();
     }
 
+    @OperationLog(module = "管理员管理",operationType = "UPDATE",value = "修改管理员信息并上传头像")
     @Operation(summary = "修改管理员信息并上传头像")
     @PostMapping(value = "/updateWithAvatar")
     public R<Long> updateWithAvatar(@RequestPart("admin") String adminJson, @RequestPart(value = "file", required = false) MultipartFile file) {
@@ -117,6 +120,7 @@ public class AdminController {
         }
     }
 
+    @OperationLog(module = "管理员管理",operationType = "DELETE",value = "删除管理员")
     @Operation(summary = "删除管理员信息")
     @DeleteMapping("/delete/{id}")
 //    @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -125,6 +129,7 @@ public class AdminController {
         return R.success();
     }
 
+    @OperationLog(module = "管理员管理",operationType = "BATCH_DELETE",value = "批量删除管理员")
     @Operation(summary = "批量删除管理员信息")
     @DeleteMapping("/batchDelete")
     public R<Void> batchDelete(@RequestBody List<Long> ids){
@@ -142,6 +147,7 @@ public class AdminController {
     /**
      * 将上传的头像先暂时存到本地，返回头像的访问路径
      * **/
+    @OperationLog(module = "管理员管理",operationType = "UPLOAD",value = "上传头像")
     @Operation(summary = "上传头像")
     @PostMapping("/uploadAvatar")
 //    @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -155,6 +161,9 @@ public class AdminController {
     /**
      * 如果本地有头像，直接用，没有也可无头像添加用户
      * **/
+
+    @OperationLog(module = "管理员管理",operationType = "ADD",value = "新增管理员")
+
     @Operation(summary = "新增管理员信息并上传头像")
     @PostMapping(value = "/addWithAvatar")
     public R<Long> addWithAvatar(@RequestPart("admin") String adminJson, @RequestPart(value = "file", required = false) MultipartFile file) {

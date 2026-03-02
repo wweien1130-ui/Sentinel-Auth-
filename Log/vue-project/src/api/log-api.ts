@@ -1,0 +1,63 @@
+import {get,post,del} from '@/utils/request'
+
+export const logApi = {
+    /**
+     * 分页查询操作日志列表
+     * @param queryForm 查询条件
+     * @param pageNum 页码
+     * @param pageSize 每页大小
+     * @returns
+     * **/
+
+    queryPageList: (queryForm: any,pageNum:number,pageSize:number)=> {
+        return get('log/queryPageList',{
+            ... queryForm,
+            pageNum:pageNum,
+            pageSize:pageSize
+        })
+    },
+
+    /***
+    根据id删除操作日志
+    @param id 日志id
+    @returns 
+    */
+
+    delete:(id:number)=>{
+        return del(`log/delete/${id}`)
+    },
+
+    /**
+     * 批量删除操作日志
+     * @param ids 日志id数组
+     * @returns
+     * **/
+
+    batchDelete:(ids:number[])=>{
+        return del('log/batchDelete',{ids})
+    },
+
+    /**
+     * 清空操作日志
+     * @returns
+     * * */
+
+    clearAll:()=>{
+        return del('log/clearAll')
+    },
+
+    /**
+     * 导出操作日志
+     * @param queryForm 查询条件
+     * @returns
+     * * */
+
+    exportLogs:(queryForm:any)=>{
+        return post('log/export',queryForm,{
+            responseType:'blob'
+        })
+    }
+
+
+
+}
