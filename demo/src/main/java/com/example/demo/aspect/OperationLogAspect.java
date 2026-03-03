@@ -1,7 +1,10 @@
 package com.example.demo.aspect;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.example.demo.annotation.OperationLog;
 //import com.example.demo.entity.OperationLog;
+import com.example.demo.entity.Admin;
+import com.example.demo.service.AdminService;
 import com.example.demo.service.OperationLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -29,11 +32,43 @@ public class OperationLogAspect {
     @Autowired
     private OperationLogService operationLogService;
 
+    @Autowired
+    private AdminService adminService;
+
     @Around("@annotation(com.example.demo.annotation.OperationLog)")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
         long startTime = System.currentTimeMillis();
         Object result = null;
         Exception exception = null;
+
+        // 获取方法信息用于日志
+        String methodName = joinPoint.getSignature().toShortString();
+        log.info("========== AOP拦截到方法: {} ==========", methodName);
+
+
+
+        // 在方法执行前获取用户信息（特别是对于登出操作）
+        Long adminIdBefore = null;
+        String operatorBefore = "guest";
+        try {
+            boolean isLogin = StpUtil.isLogin();
+            log.info("方法执行前 - 用户是否登录: {}", isLogin);
+            if (isLogin) {
+                Object loginId = StpUtil.getLoginId();
+                log.info("方法执行前 - 登录ID: {}", loginId);
+                adminIdBefore = Long.parseLong(loginId.toString());
+                Admin admin = adminService.getById(adminIdBefore);
+                if (admin != null) {
+                    operatorBefore = admin.getName();
+                    log.info("方法执行前 - 获取到用户信息: id={}, name={}", adminIdBefore, operatorBefore);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("方法执行前获取用户信息失败: {}", e.getMessage());
+        }
+
+
+
 
         try {
             result = joinPoint.proceed();
@@ -45,7 +80,7 @@ public class OperationLogAspect {
             long executeTime = endTime - startTime;
 
             try {
-                saveOperationLog(joinPoint, result, exception, executeTime);
+                saveOperationLog(joinPoint, result, exception, executeTime, adminIdBefore, operatorBefore);
             } catch (Exception e) {
                 log.error("保存操作日志失败", e);
             }
@@ -54,7 +89,8 @@ public class OperationLogAspect {
         return result;
     }
 
-    private void saveOperationLog(ProceedingJoinPoint joinPoint, Object result, Exception exception, long executeTime) {
+    private void saveOperationLog(ProceedingJoinPoint joinPoint, Object result, Exception exception, long executeTime
+    , Long adminIdBefore, String operatorBefore) {
         com.example.demo.entity.OperationLog operationLog = new com.example.demo.entity.OperationLog();
 
         // 获取请求信息
@@ -99,16 +135,65 @@ public class OperationLogAspect {
 
         // 设置操作人（从当前登录用户获取）
         // TODO: 从安全上下文获取当前登录用户信息
-        operationLog.setAdminId(1L); // 临时写死，实际应从安全上下文获取
-        operationLog.setOperator("admin"); // 临时写死，实际应从安全上下文获取
+//        operationLog.setAdminId(1L); // 临时写死，实际应从安全上下文获取
+//        operationLog.setOperator("admin"); // 临时写死，实际应从安全上下文获取
+        //设置操作人（从sa-token中获取当前登录用户信息）
+        // setCurrentOperatorInLog(operationLog);
+
+        // 设置操作人：优先使用预先获取的用户信息，如果获取失败则尝试从当前会话获取
+        // 对于登出操作，必须使用预先获取的用户信息，因为登出后无法获取
+        if (adminIdBefore != null) {
+            operationLog.setAdminId(adminIdBefore);
+            operationLog.setOperator(operatorBefore);
+            log.info("登出操作日志-使用预先获取的用户信息：adminId={}, operator={}", adminIdBefore, operatorBefore);
+        } else {
+            // 备用方案：尝试从当前会话获取
+            log.warn("预先获取的用户信息为空，尝试从当前会话获取");
+            setCurrentOperatorInLog(operationLog);
+        }
 
         // 保存操作日志
+        log.info("准备保存操作日志：模块={}, 操作类型={}, 操作内容={}, 操作人={}, 状态={}",
+                operationLog.getModule(),
+                operationLog.getOperationType(),
+                operationLog.getOperationContent(),
+                operationLog.getOperator(),
+                operationLog.getStatus());
         operationLogService.save(operationLog);
 
         log.debug("操作日志保存成功：{} - {} - {}",
                 operationLog.getModule(),
                 operationLog.getOperationType(),
                 operationLog.getStatus());
+    }
+
+
+    //设置操作人（从sa-token中获取当前登录用户信息）
+    private void setCurrentOperatorInLog(com.example.demo.entity.OperationLog operationLog) {
+        try {
+            //检查当前用户是否登录
+            if(StpUtil.isLogin()){
+                //通过
+                Object loginId = StpUtil.getLoginId();
+                Long adminId =  Long.parseLong(loginId.toString());
+                Admin admin = adminService.getById(adminId);
+                if(admin != null){
+                    operationLog.setAdminId(admin.getId());
+                    operationLog.setOperator(admin.getName());
+                }
+
+            }else{
+                operationLog.setAdminId(null); // 未登录用户默认名称
+                operationLog.setOperator("guest");
+            }
+
+        } catch (NumberFormatException e) {
+            log.error("获取当前登录用户信息失败", e);
+            // 出错时使用默认值
+            operationLog.setAdminId(null);
+            operationLog.setOperator("系统错误");
+        }
+
     }
 
     /**

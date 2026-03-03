@@ -1,6 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getLocalStorage, saveLocalStorage, clearLocalStorage } from '@/utils/utils.ts'
+import {
+  getLocalStorage,
+  saveLocalStorage,
+  // clearLocalStorage,
+  getSessionStorage,
+  saveSessionStorage
+  
+} from '@/utils/utils.ts'
 import Constants from '@/utils/constants.ts'
 
 export const useUserStore = defineStore('user', () => {
@@ -14,8 +21,11 @@ export const useUserStore = defineStore('user', () => {
 
   // 初始化用户信息
   const initUser = () => {
-    const storedUsername = getLocalStorage('currentUsername')
-    const storedToken = getLocalStorage(Constants.TOKEN_STORAGE_KEY)
+    // const storedUsername = getLocalStorage('currentUsername')
+    // const storedToken = getLocalStorage(Constants.TOKEN_STORAGE_KEY)
+    // 优先使用sessionStorage，确保不同浏览器窗口隔离
+    const storedUsername = getSessionStorage('currentUsername') || getLocalStorage('currentUsername')
+    const storedToken = getSessionStorage(Constants.TOKEN_STORAGE_KEY) || getLocalStorage(Constants.TOKEN_STORAGE_KEY)
 
     if (storedUsername) {
       currentUser.value = storedUsername
@@ -30,7 +40,11 @@ export const useUserStore = defineStore('user', () => {
     currentUser.value = username
     token.value = userToken
 
-    // 持久化到localStorage
+    // 优先保存到sessionStorage，确保不同浏览器窗口token隔离
+    saveSessionStorage('currentUsername', username)
+    saveSessionStorage(Constants.TOKEN_STORAGE_KEY, userToken)
+
+    // 同时保存到localStorage作为备份
     saveLocalStorage('currentUsername', username)
     saveLocalStorage(Constants.TOKEN_STORAGE_KEY, userToken)
   }
@@ -40,9 +54,13 @@ export const useUserStore = defineStore('user', () => {
     currentUser.value = ''
     token.value = ''
 
-    // 清除localStorage
-    clearLocalStorage()
-    localStorage.removeItem('currentUsername')
+    // 只清除当前窗口的sessionStorage，不影响其他窗口
+    sessionStorage.removeItem('currentUsername')
+    sessionStorage.removeItem(Constants.TOKEN_STORAGE_KEY)
+
+    // 可选：是否清除localStorage
+    // localStorage.removeItem('currentUsername')
+    // localStorage.removeItem(Constants.TOKEN_STORAGE_KEY)
   }
 
   // 获取token（用于API请求）

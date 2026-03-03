@@ -58,6 +58,7 @@ public class AdminController {
     */
 
 
+//    @OperationLog(module = "管理员管理",operationType = "SELECT",value = "查询管理员信息")
     @Operation(summary = "查询管理员信息")
     @GetMapping("/list")
 //    @CrossOrigin
@@ -69,6 +70,7 @@ public class AdminController {
     }
 
 
+//    @OperationLog(module = "管理员管理",operationType = "SELECT",value = "查询管理员信息(分页查询)")
     @Operation(summary = "查询管理员信息(分页查询)")
     @PostMapping ("/list")
 //    @CrossOrigin
@@ -162,7 +164,7 @@ public class AdminController {
      * 如果本地有头像，直接用，没有也可无头像添加用户
      * **/
 
-    @OperationLog(module = "管理员管理",operationType = "ADD",value = "新增管理员")
+    @OperationLog(module = "管理员管理",operationType = "create",value = "新增管理员")
 
     @Operation(summary = "新增管理员信息并上传头像")
     @PostMapping(value = "/addWithAvatar")

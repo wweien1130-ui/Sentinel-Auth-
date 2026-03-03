@@ -4,6 +4,7 @@ package com.example.demo.controller;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.DTO.LoginDTO;
+import com.example.demo.annotation.OperationLog;
 import com.example.demo.exception.BussinessException;
 import com.example.demo.response.R;
 import com.example.demo.response.ResponseCode;
@@ -31,6 +32,7 @@ public class LoginController {
     @Autowired
     private LoginService loginService;
 
+    @OperationLog(module = "登录模块",operationType = "LOGIN",value = "用户登录")
     @PostMapping("/login")  // 使用PostMapping处理POST请求
     @CrossOrigin
     public R<String> Login(@RequestBody LoginDTO loginDTO){
@@ -39,9 +41,12 @@ public class LoginController {
     }
 
 
+    @OperationLog(module = "登录模块",operationType = "LOGOUT",value = "用户登出")
     @PostMapping("/logout")
     public  R<String> logout(){
-        StpUtil.logout();
-        return R.success();
+//        StpUtil.logout(StpUtil.getLoginIdAsString());
+        String tokenValue = StpUtil.getTokenValue();
+        StpUtil.logoutByTokenValue(tokenValue);
+        return R.success("登出成功");
     }
 }

@@ -21,7 +21,10 @@ const request = axios.create({
 
 // 退出系统
 function logout() {
-  clearLocalStorage();
+  // clearLocalStorage();// 这会清除所有存储的token！
+  // 只清除token，而不是清除所有localStorage
+  localStorage.removeItem(Constants.TOKEN_STORAGE_KEY);
+  sessionStorage.removeItem(Constants.TOKEN_STORAGE_KEY);
   location.href = '/login';
 }
 

@@ -79,4 +79,20 @@ public class OperationLogController {
     }
 
 
+     @Operation(summary = "导出操作日志")
+    @PostMapping("/export")
+    public void exportLogs(
+            @RequestBody (required = false) OperationLog operationLog,
+            @RequestParam(defaultValue = "1")Integer pageNum,
+            @RequestParam(defaultValue = "1000") Integer pageSize,
+            javax.servlet.http.HttpServletResponse response){
+
+        Boolean result =  operationLogService.ExportToExcel(operationLog,pageNum,pageSize,response);
+        if(result){
+            log.info(ResponseCode.EXPORT_SUCCESS.getMessage());
+        }else{
+            log.error(ResponseCode.EXPORT_ERROR.getMessage());
+        }
+     }
+
 }

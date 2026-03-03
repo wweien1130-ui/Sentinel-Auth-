@@ -70,13 +70,13 @@ sa-token:
   token-store-type: redis
 
 
-#  # Redis存储详细配置
-#  redis:
-#    database: 0
-#    host: 192.168.115.128
-#    port: 6379
-#    password: 696903
-#    timeout: 2000
+  # Redis存储详细配置
+  redis:
+    database: 0
+    host: 192.168.115.128
+    port: 6379
+    password: 696903
+    timeout: 2000
 
 
 
@@ -89,7 +89,7 @@ sa-token:
   # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
   is-concurrent: true
   # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
-  is-share: true
+  is-share: false
 
   # 同一账号最大登录数量，-1代表不限制
 #  max-login-count: 3  # 限制最多3个token

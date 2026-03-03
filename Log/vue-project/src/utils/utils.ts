@@ -11,6 +11,10 @@ export const saveLocalStorage = (key: string, value: string) => {
   localStorage.setItem(key, value);
 };
 
+export const saveSessionStorage = (key: string, value: string) => {
+  sessionStorage.setItem(key, value);
+};
+
 export const getLocalStorage = (key: string) => {
   return localStorage.getItem(key) || '';
 };

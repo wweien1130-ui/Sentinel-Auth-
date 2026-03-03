@@ -328,11 +328,17 @@ function handleCurrentChange(page: number) {
 function getOperationTypeText(type: string) {
   const typeMap: Record<string, string> = {
     'create': '新增',
+    'ADD': '新增',
     'update': '修改',
+    'UPDATE': '修改',
     'delete': '删除',
+    'DELETE': '删除',
+    'BATCH_DELETE': '批量删除',
     'select': '查询',
-    'login': '登录',
-    'logout': '登出'
+    'SELECT': '查询',
+    'LOGIN': '登录',
+    'LOGOUT': '登出',
+    'UPLOAD': '上传'
   }
   return typeMap[type] || type
 }
@@ -341,11 +347,17 @@ function getOperationTypeText(type: string) {
 function getOperationTypeTag(type: string) {
   const tagMap: Record<string, string> = {
     'create': 'success',
+    'ADD': 'success',
     'update': 'warning',
+    'UPDATE': 'warning',
     'delete': 'danger',
+    'DELETE': 'danger',
+    'BATCH_DELETE': 'danger',
     'select': 'info',
-    'login': 'primary',
-    'logout': ''
+    'SELECT': 'info',
+    'LOGIN': 'primary',
+    'LOGOUT': 'primary',
+    'UPLOAD': 'primary'
   }
   return tagMap[type] || ''
 }

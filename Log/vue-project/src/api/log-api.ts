@@ -20,7 +20,7 @@ export const logApi = {
     /***
     根据id删除操作日志
     @param id 日志id
-    @returns 
+    @returns
     */
 
     delete:(id:number)=>{

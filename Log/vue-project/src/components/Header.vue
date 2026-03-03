@@ -24,6 +24,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/userStore'
+import { logoutApu } from '@/api/Logout-api'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -42,6 +43,13 @@ const handleLogout = async () => {
     )
 
     if (confirm) {
+      // 先调用后端登出接口，记录日志
+      try {
+        await logoutApu.logout({})// 调用 /logout 接口
+      } catch (e) {
+        console.error('调用后端登出接口失败:', e)
+      }
+
       // 使用Pinia store清除用户信息
       userStore.clearUser()
 

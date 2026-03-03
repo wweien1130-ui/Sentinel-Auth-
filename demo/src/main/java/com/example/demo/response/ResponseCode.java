@@ -17,7 +17,11 @@ public enum ResponseCode {
     FILE_UPLOAD_NULL(1002,"文件上传为空"),
 
     FILE_UPLOAD_NOT_IMAGE(1003,"文件上传不是图片格式"),
-    FILE_UPLOAD_ERROR(1004,"文件上传失败");
+    FILE_UPLOAD_ERROR(1004,"文件上传失败"),
+
+    EXPORT_SUCCESS(1005,"导出操作日志成功"),
+    EXPORT_ERROR(1006,"导出操作日志失败");
+
 
 
     /**
