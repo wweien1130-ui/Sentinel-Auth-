@@ -41,6 +41,8 @@ public class OperationLogAspect {
         Object result = null;
         Exception exception = null;
 
+        /**/
+
         // 获取方法信息用于日志
         String methodName = joinPoint.getSignature().toShortString();
         log.info("========== AOP拦截到方法: {} ==========", methodName);

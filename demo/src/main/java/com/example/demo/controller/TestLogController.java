@@ -14,8 +14,8 @@ import javax.servlet.http.HttpServletRequest;
 /**
  * 测试操作日志功能的Controller
  */
-@Tag(name = "操作日志测试")
-@RestController
+//@Tag(name = "操作日志测试")
+//@RestController
 @RequestMapping("/test/log")
 @Slf4j
 public class TestLogController {

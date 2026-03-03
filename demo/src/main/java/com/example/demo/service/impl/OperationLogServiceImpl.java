@@ -39,6 +39,9 @@ public class OperationLogServiceImpl extends ServiceImpl<OperationLogMapper,Oper
         JudgeNull(operationLog, queryWrapper);
         queryWrapper.orderByDesc(OperationLog::getOperationTime);
         PageHelper.startPage(pageNum,pageSize);
+
+
+
         List<OperationLog> list = this.list(queryWrapper);
         PageInfo<OperationLog> pageInfo = new PageInfo<>(list);
         return pageInfo;

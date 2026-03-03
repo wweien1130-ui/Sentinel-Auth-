@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.dao.SaTokenDao;
 import cn.dev33.satoken.stp.StpUtil;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,7 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
 
-@RestController
+//@RestController
+//@Tag(name = "测试sa-token与redis连接")
 @RequestMapping("/debug")
 public class DebugController {
 

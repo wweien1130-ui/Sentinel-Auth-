@@ -5,7 +5,7 @@
       <el-icon><Menu /></el-icon>
       <span>系统菜单</span>
     </div>
-    
+
     <!-- 主菜单 - 占满整个左侧区域 -->
     <el-menu
       default-active="1-1"
@@ -22,7 +22,7 @@
         <el-icon><HomeFilled /></el-icon>
         <template #title>首页</template>
       </el-menu-item>
-      
+
       <!-- 组织管理 -->
       <el-sub-menu index="2">
         <template #title>
@@ -42,7 +42,7 @@
           <span>职位管理</span>
         </el-menu-item>
       </el-sub-menu>
-      
+
       <!-- 用户管理 -->
       <el-sub-menu index="3">
         <template #title>
@@ -66,7 +66,7 @@
           <span>权限设置</span>
         </el-menu-item>
       </el-sub-menu>
-      
+
       <!-- 管理员信息 -->
       <el-sub-menu index="4">
         <template #title>
@@ -86,7 +86,7 @@
           <span>安全设置</span>
         </el-menu-item>
       </el-sub-menu>
-      
+
       <!-- 系统设置 -->
       <el-sub-menu index="5">
         <template #title>
@@ -106,7 +106,7 @@
           <span>系统日志</span>
         </el-menu-item>
       </el-sub-menu>
-      
+
       <!-- 数据统计 -->
       <el-menu-item index="6" route="/statistics">
         <el-icon><DataAnalysis /></el-icon>
@@ -145,11 +145,11 @@ const handleMenuSelect = (index: string, indexPath: string[]) => {
 
 <style lang="less" scoped>
 .left-menu {
-  height: 100vh; /* 占满整个视口高度 */
+  height: 100%; /* 改为100%以适应父容器 */
   background-color: #001529;
   display: flex;
   flex-direction: column;
-  
+
   .menu-title {
     height: 64px;
     display: flex;
@@ -160,52 +160,52 @@ const handleMenuSelect = (index: string, indexPath: string[]) => {
     font-weight: bold;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     flex-shrink: 0; /* 防止标题被压缩 */
-    
+
     .el-icon {
       margin-right: 8px;
       font-size: 18px;
     }
   }
-  
+
   .el-menu-vertical {
     border-right: none;
     flex: 1; /* 占满剩余空间 */
-    overflow: visible; /* 去掉滚动条 */
+    overflow-y: auto; /* 添加垂直滚动条 */
     width: 100% !important; /* 强制占满宽度 */
-    
+
     .el-menu-item {
       height: 50px;
       line-height: 50px;
       margin: 0;
       border-radius: 0;
       width: 100%; /* 占满整个宽度 */
-      
+
       &:hover {
         background-color: rgba(255, 255, 255, 0.1) !important;
       }
-      
+
       &.is-active {
         background-color: #1890ff !important;
         color: #fff;
       }
     }
-    
+
     .el-sub-menu {
       width: 100%; /* 占满整个宽度 */
-      
+
       .el-sub-menu__title {
         height: 50px;
         line-height: 50px;
         width: 100%; /* 占满整个宽度 */
-        
+
         &:hover {
           background-color: rgba(255, 255, 255, 0.1) !important;
         }
       }
-      
+
       .el-menu {
         width: 100%; /* 子菜单也占满宽度 */
-        
+
         .el-menu-item {
           width: 100%; /* 子菜单项占满宽度 */
         }

@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.response.R;
 import com.example.demo.util.AliyunOSSOperator;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,7 +15,7 @@ import javax.xml.transform.Result;
 import java.util.Objects;
 
 @RestController
-
+@Tag(name = "阿里云OSS文件上传")
 @Slf4j
 public class UploadController {
     //    本地磁盘文件上传

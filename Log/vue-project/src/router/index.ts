@@ -49,6 +49,11 @@ const router = createRouter({
           component:() => import('../views/admin/List.vue')
         },
         {
+          path: '/admin/security',
+          name: 'AdminSecurity',
+          component:()=> import('../views/admin/Security.vue')
+        },
+        {
           path: '/admin/log',
           name: 'AdminLog',
           component: () => import('../views/admin/Log.vue')

@@ -18,43 +18,9 @@
         />
       </el-form-item>
 
-      <!-- 操作类型 -->
-      <el-form-item label="操作类型">
-        <el-select v-model="queryForm.operationType" placeholder="操作类型" clearable>
-          <el-option label="全部" value="" />
-          <el-option label="新增" value="create" />
-          <el-option label="修改" value="update" />
-          <el-option label="删除" value="delete" />
-          <el-option label="查询" value="select" />
-          <el-option label="登录" value="login" />
-          <el-option label="登出" value="logout" />
-        </el-select>
-      </el-form-item>
-
-      <!-- 操作模块 -->
-      <el-form-item label="操作模块">
-        <el-select v-model="queryForm.module" placeholder="操作模块" clearable>
-          <el-option label="全部" value="" />
-          <el-option label="用户管理" value="user" />
-          <el-option label="组织管理" value="organization" />
-          <el-option label="系统设置" value="system" />
-          <el-option label="权限管理" value="permission" />
-          <el-option label="数据统计" value="statistics" />
-        </el-select>
-      </el-form-item>
-
       <!-- 操作人 -->
       <el-form-item label="操作人">
         <el-input v-model="queryForm.operator" placeholder="操作人姓名或用户名" clearable />
-      </el-form-item>
-
-      <!-- 操作结果 -->
-      <el-form-item label="操作结果">
-        <el-select v-model="queryForm.status" placeholder="操作结果" clearable>
-          <el-option label="全部" value="" />
-          <el-option label="成功" value="success" />
-          <el-option label="失败" value="failure" />
-        </el-select>
       </el-form-item>
 
       <!-- 操作按钮 -->
@@ -134,7 +100,7 @@
 
 <script setup lang="ts">
 import { logApi } from '@/api/log-api'
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import Constants from '@/utils/constants'
 
@@ -374,9 +340,28 @@ function getModuleText(module: string) {
   return moduleMap[module] || module
 }
 
+// 监听全局筛选事件
+const handleGlobalFilterChange = (event: Event) => {
+  const { detail } = event as CustomEvent
+  // 更新本地筛选条件
+  queryForm.operationType = detail.type || ''
+  queryForm.module = detail.module || ''
+  queryForm.status = detail.status || ''
+
+  // 执行查询
+  onSearch()
+}
+
 // 组件挂载时获取数据
 onMounted(() => {
   getList()
+  // 添加全局筛选事件监听器
+  window.addEventListener('logFilterChanged', handleGlobalFilterChange)
+})
+
+// 组件卸载时移除事件监听器
+onUnmounted(() => {
+  window.removeEventListener('logFilterChanged', handleGlobalFilterChange)
 })
 </script>
 
