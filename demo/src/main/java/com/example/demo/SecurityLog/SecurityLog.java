@@ -56,10 +56,7 @@ public class SecurityLog implements Serializable {
      */
     private String deviceInfo;
 
-    /**
-     * 地理位置
-     */
-    private String location;
+
 
     /**
      * 操作时间

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
  * @author author
  * @since 2026-03-05
  */
-@Mapper
+
 public interface SecurityLogMapper extends BaseMapper<SecurityLog> {
 
 }

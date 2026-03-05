@@ -2,7 +2,7 @@ MYAPI
 
 
 接口文档:
-http://localhost:8081/myAPI/swagger-ui.html
+http://127.0.0.1:8081/myAPI/doc.html
 
 
 ## 项目介绍

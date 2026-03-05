@@ -54,12 +54,7 @@ public class SecurityLog {
     @com.baomidou.mybatisplus.annotation.TableField("device_info")
     private String deviceInfo;
 
-    /**
-     * 地理位置
-     */
-    @Schema(description = "地理位置", example = "北京市")
-    @com.baomidou.mybatisplus.annotation.TableField("location")
-    private String location;
+
 
     /**
      * 操作时间

@@ -95,7 +95,7 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
 
             log.setIpAddress(clientInfo.getIpAddress());      // 调用实例方法
             log.setDeviceInfo(clientInfo.getUserAgent());     // 设置设备信息
-            log.setLocation(clientInfo.getLocation());        // 设置地理位置
+
 
             log.setActionTime(LocalDateTime.now());
             log.setResult("success");

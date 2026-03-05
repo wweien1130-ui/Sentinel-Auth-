@@ -27,10 +27,7 @@ public class LoginDeviceVO {
      */
     private String ipAddress;
 
-    /**
-     * 地理位置
-     */
-    private String location;
+
 
     /**
      * 登录时间
@@ -70,7 +67,7 @@ public class LoginDeviceVO {
         lVO.setDeviceId(securityLog.getId());
         lVO.setDevice(securityLog.getDeviceInfo());
         lVO.setIpAddress(securityLog.getIpAddress());
-        lVO.setLocation(securityLog.getLocation());
+
         lVO.setLoginTime(securityLog.getActionTime());
         lVO.setStatus(securityLog.getResult());
         lVO.setToken(securityLog.getToken()); // 设置token用于强制下线

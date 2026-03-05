@@ -81,7 +81,7 @@ public class SecurityLogController {
         for (SecurityLog log : loginLogs) {
             Map<String, String> device = new HashMap<>();
             device.put("device", log.getDeviceInfo());
-            device.put("location", log.getLocation());
+
             device.put("loginTime", log.getActionTime().toString());
             // 检查当前用户是否在线以判断设备状态
             device.put("status", StpUtil.isLogin() ? "在线" : "离线");
@@ -128,7 +128,7 @@ public class SecurityLogController {
                 LoginDeviceVO device = LoginDeviceVO.fromEntity(log, username);
                 device.setDevice(log.getDeviceInfo());
                 device.setIpAddress(log.getIpAddress());
-                device.setLocation(log.getLocation());
+
                 device.setLoginTime(log.getActionTime());
                 
                 // 根据Sa-Token的会话管理判断设备是否在线
@@ -186,7 +186,7 @@ public class SecurityLogController {
                 LoginDeviceVO device = LoginDeviceVO.fromEntity(log, username);
                 device.setDevice(log.getDeviceInfo());
                 device.setIpAddress(log.getIpAddress());
-                device.setLocation(log.getLocation());
+
                 device.setLoginTime(log.getActionTime());
                 
                 // 根据Sa-Token的会话管理判断设备是否在线

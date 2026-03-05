@@ -90,7 +90,7 @@ public class LoginServiceImpl implements LoginService {
         securityLog.setActionType("login");
         securityLog.setActionDesc("用户登录系统");
         securityLog.setIpAddress(clientInfo.getIpAddress());
-        securityLog.setLocation(clientInfo.getLocation());
+
         securityLog.setDeviceInfo(clientInfo.getUserAgent());
         securityLog.setResult("success");
         securityLog.setActionTime(LocalDateTime.now());
