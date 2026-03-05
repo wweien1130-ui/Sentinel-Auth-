@@ -38,6 +38,7 @@ public class Admin {
     /**
      * 密码
      * **/
+    @TableField("userpwd")
     @Schema(description = "密码",example = "123456")
     private String userpwd;
 

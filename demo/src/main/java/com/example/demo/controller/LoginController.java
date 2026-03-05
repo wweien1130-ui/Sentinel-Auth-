@@ -10,6 +10,7 @@ import com.example.demo.response.R;
 import com.example.demo.response.ResponseCode;
 import com.example.demo.service.LoginService;
 import com.example.demo.util.CaptchCache;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,7 @@ public class LoginController {
     private LoginService loginService;
 
     @OperationLog(module = "登录模块",operationType = "LOGIN",value = "用户登录")
+    @Operation(summary = "用户登录", description = "用户登录并返回token")
     @PostMapping("/login")  // 使用PostMapping处理POST请求
     @CrossOrigin
     public R<String> Login(@RequestBody LoginDTO loginDTO){
@@ -42,6 +44,7 @@ public class LoginController {
 
 
     @OperationLog(module = "登录模块",operationType = "LOGOUT",value = "用户登出")
+    @Operation(summary = "用户登出", description = "用户登出并清理token")
     @PostMapping("/logout")
     public  R<String> logout(){
 //        StpUtil.logout(StpUtil.getLoginIdAsString());

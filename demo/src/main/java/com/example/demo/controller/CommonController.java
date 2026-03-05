@@ -8,6 +8,7 @@ import com.example.demo.util.CaptchCache;
 import com.example.demo.util.Captcha;
 import com.example.demo.util.Constants;
 import com.google.code.kaptcha.impl.DefaultKaptcha;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -34,6 +35,7 @@ public class CommonController {
     private CaptchCache captchCache;
 
 //    @CrossOrigin
+    @Operation(summary = "获取验证码", description = "生成并返回验证码图片和ID")
     @GetMapping("/common/getKaptcha")
     public R<Captcha> getKaptcha(){
         String captchText = defaultKaptcha.createText();

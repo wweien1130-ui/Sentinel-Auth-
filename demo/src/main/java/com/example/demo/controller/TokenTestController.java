@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.stp.StpUtil;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -21,6 +22,7 @@ public class TokenTestController {
     @Autowired
     private StringRedisTemplate redisTemplate;
 
+    @Operation(summary = "测试Token存储", description = "检查当前token在Redis中的存储情况")
     @GetMapping("/token")
     public String testTokenStorage() {
         // 检查当前token是否在Redis中
@@ -40,6 +42,7 @@ public class TokenTestController {
         return "当前未登录";
     }
 
+    @Operation(summary = "获取SaToken相关Redis键", description = "获取所有与Sa-Token相关的Redis键")
     @GetMapping("/redis-keys")
     public List<String> getSaTokenKeys() {
         // 获取所有Sa-Token相关的键

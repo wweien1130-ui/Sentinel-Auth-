@@ -17,7 +17,11 @@
     <properties>
         <java.version>17</java.version>
         <mybatis-plus.version>3.5.16</mybatis-plus.version>
-        <springdoc.version>1.7.0</springdoc.version>  <!-- 兼容Spring Boot 2.7.x -->
+        <!-- Knife4j配置 -->
+        <knife4j.version>4.1.0</knife4j.version>  <!-- 兼容Spring Boot 2.7.x -->
+
+
+
     </properties>
 
     <dependencies>
@@ -50,12 +54,20 @@
             <version>1.2.27</version>
         </dependency>
 
-        <!-- Spring Doc OpenAPI 3 for Spring Boot 2.x 接口文档-->
+        <!-- Swagger 3.x API文档规范依赖 -->
         <dependency>
             <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-ui</artifactId>
-            <version>${springdoc.version}</version>
+            <artifactId>springdoc-openapi-common</artifactId>
+            <version>1.6.15</version>
         </dependency>
+        
+        <!-- Knife4j 增强UI -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
+            <version>${knife4j.version}</version>
+        </dependency>
+
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -172,6 +184,14 @@
         </dependency>
 
 
+
+
+
+        <!-- Spring Security Crypto 用于密码加密 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
 
 
 

@@ -82,5 +82,12 @@ public class SecurityLog {
     @com.baomidou.mybatisplus.annotation.TableField("failure_reason")
     private String failureReason;
 
+    /**
+     * Token值
+     */
+    @Schema(description = "Token值", example = "a1b2c3d4-e5f6-g7h8-i9j0-k1l2m3n4o5p6")
+    @com.baomidou.mybatisplus.annotation.TableField("token")
+    private String token;
+
 
 }

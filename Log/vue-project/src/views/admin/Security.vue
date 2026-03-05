@@ -50,45 +50,7 @@
         </el-form>
       </el-card>
 
-      <!-- 安全设置卡片 -->
-      <el-card class="security-card">
-        <template #header>
-          <div class="card-header">
-            <span>安全设置</span>
-          </div>
-        </template>
 
-        <div class="security-settings">
-          <div class="setting-item">
-            <span class="setting-label">邮箱验证</span>
-            <el-switch
-              v-model="securitySettings.emailVerification"
-              @change="handleEmailVerificationChange"
-            />
-            <span class="setting-desc">启用后，重要操作需要邮箱验证</span>
-          </div>
-
-          <div class="setting-item">
-            <span class="setting-label">登录提醒</span>
-            <el-switch
-              v-model="securitySettings.loginAlert"
-              @change="handleLoginAlertChange"
-            />
-            <span class="setting-desc">新设备登录时发送提醒</span>
-          </div>
-
-          <div class="setting-item">
-            <span class="setting-label">会话超时</span>
-            <el-select v-model="securitySettings.sessionTimeout" @change="handleSessionTimeoutChange">
-              <el-option label="30分钟" value="30" />
-              <el-option label="1小时" value="60" />
-              <el-option label="2小时" value="120" />
-              <el-option label="4小时" value="240" />
-            </el-select>
-            <span class="setting-desc">设置自动登出时间</span>
-          </div>
-        </div>
-      </el-card>
 
       <!-- 登录设备管理 -->
       <el-card class="security-card">
@@ -99,8 +61,9 @@
         </template>
 
         <el-table :data="loginDevices" style="width: 100%">
+          <el-table-column prop="username" label="用户名" />
           <el-table-column prop="device" label="设备" />
-          <el-table-column prop="location" label="位置" />
+<!--          <el-table-column prop="location" label="位置" />-->
           <el-table-column prop="loginTime" label="登录时间" />
           <el-table-column prop="status" label="状态" />
           <el-table-column label="操作">
@@ -159,8 +122,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-// import { securityApi } from '@/api/admin-api'
-import {securityApi} from "@/api/security-api.ts";
+import { securityApi } from '@/api/security-api'
+// import {securityApi} from "@/api/security-api.ts";
 
 // 密码表单
 const passwordForm = reactive({
@@ -195,28 +158,8 @@ const passwordRules = {
   ]
 }
 
-// 安全设置
-const securitySettings = reactive({
-  emailVerification: false,
-  loginAlert: true,
-  sessionTimeout: '60'
-})
-
 // 登录设备数据
-const loginDevices = ref([
-  {
-    device: 'Windows Chrome',
-    location: '北京',
-    loginTime: '2024-01-15 10:30:25',
-    status: '在线'
-  },
-  {
-    device: 'Mac Safari',
-    location: '上海',
-    loginTime: '2024-01-14 15:20:10',
-    status: '离线'
-  }
-])
+const loginDevices = ref([])
 
 // 安全日志数据
 const securityLogs = ref([])
@@ -237,7 +180,8 @@ const handleChangePassword = async () => {
   try {
     await securityApi.changePassword({
       oldPassword: passwordForm.oldPassword,
-      newPassword: passwordForm.newPassword
+      newPassword: passwordForm.newPassword,
+      confirmPassword: passwordForm.confirmPassword,
     })
 
     ElMessage.success('密码修改成功')
@@ -254,40 +198,6 @@ const handleChangePassword = async () => {
   }
 }
 
-// 安全设置变更处理
-const handleEmailVerificationChange = async (value: boolean) => {
-  try {
-    await securityApi.updateSecuritySettings({
-      emailVerification: value
-    })
-    ElMessage.success('设置已更新')
-  } catch (error) {
-    ElMessage.error('设置更新失败')
-  }
-}
-
-const handleLoginAlertChange = async (value: boolean) => {
-  try {
-    await securityApi.updateSecuritySettings({
-      loginAlert: value
-    })
-    ElMessage.success('设置已更新')
-  } catch (error) {
-    ElMessage.error('设置更新失败')
-  }
-}
-
-const handleSessionTimeoutChange = async (value: string) => {
-  try {
-    await securityApi.updateSecuritySettings({
-      sessionTimeout: value
-    })
-    ElMessage.success('设置已更新')
-  } catch (error) {
-    ElMessage.error('设置更新失败')
-  }
-}
-
 // 强制下线
 const handleForceLogout = async (device: any) => {
   try {
@@ -301,12 +211,16 @@ const handleForceLogout = async (device: any) => {
       }
     )
 
-    await securityApi.forceLogout(device.token)
+    await securityApi.forceLogout({
+      deviceInfo: device.device,
+      ipAddress: device.ipAddress || '',
+      token: device.token || ''  // 传递token用于强制下线
+    })
     ElMessage.success('设备已强制下线')
     // 刷新设备列表
-    loadSecurityInfo()
+    loadLoginDevices()
   } catch (error) {
-    // 用户取消操作
+    console.log('取消强制下线操作')
   }
 }
 
@@ -314,10 +228,20 @@ const handleForceLogout = async (device: any) => {
 const loadSecurityInfo = async () => {
   try {
     const response = await securityApi.getSecurityInfo()
-    Object.assign(securitySettings, response.data.settings)
-    loginDevices.value = response.data.devices
+    // loginDevices.value = response.data.devices  // 现在从单独的API获取设备信息
   } catch (error) {
     ElMessage.error('加载安全信息失败')
+  }
+}
+
+// 加载登录设备信息
+const loadLoginDevices = async () => {
+  try {
+    // 管理员界面显示所有用户的登录设备
+    const response = await securityApi.getAllLoginDevices(1, 10)
+    loginDevices.value = response.data.list
+  } catch (error) {
+    ElMessage.error('加载登录设备信息失败')
   }
 }
 
@@ -325,7 +249,8 @@ const loadSecurityInfo = async () => {
 const loadSecurityLogs = async () => {
   try {
     const response = await securityApi.getLoginLogs(logPage.current, logPage.size)
-    securityLogs.value = response.data.records
+    securityLogs.value = response.data.list
+
     logPage.total = response.data.total
   } catch (error) {
     ElMessage.error('加载安全日志失败')
@@ -348,6 +273,7 @@ const handleCurrentChange = (current: number) => {
 onMounted(() => {
   loadSecurityInfo()
   loadSecurityLogs()
+  loadLoginDevices()
 })
 </script>
 

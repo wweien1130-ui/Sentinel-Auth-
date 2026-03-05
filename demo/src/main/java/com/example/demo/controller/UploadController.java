@@ -2,12 +2,14 @@ package com.example.demo.controller;
 
 import com.example.demo.response.R;
 import com.example.demo.util.AliyunOSSOperator;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -51,6 +53,7 @@ public class UploadController {
     @Autowired
     private AliyunOSSOperator aliyunOSSOperator;
     //    阿里云OSS文件上传
+    @Operation(summary = "文件上传", description = "上传文件到阿里云OSS")
     @PostMapping("/upload")
     public R<String> upload(MultipartFile file) throws Exception {
         log.info("文件上传:{}",file.getOriginalFilename());

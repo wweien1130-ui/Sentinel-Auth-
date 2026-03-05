@@ -276,4 +276,55 @@ public class OperationLogAspect {
 
         return content.toString();
     }
+
+
+
+
+
+    /**
+     * 获取当前请求的IP地址、设备信息和地理位置
+     */
+    public ClientInfo getClientInfo() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            HttpServletRequest request = attributes.getRequest();
+            String ipAddress = getClientIP(request);
+            String userAgent = request.getHeader("User-Agent");
+            // 地理位置可以通过IP查询API获取，这里暂时设为unknown
+            String location = "unknown";
+            return new ClientInfo(ipAddress, userAgent, location);
+        }
+        return new ClientInfo("unknown", "unknown", "unknown");
+    }
+
+    /**
+     * 客户端信息内部类
+     */
+    public static class ClientInfo {
+        private String ipAddress;
+        private String userAgent;
+        private String location;
+
+        public ClientInfo(String ipAddress, String userAgent, String location) {
+            this.ipAddress = ipAddress;
+            this.userAgent = userAgent;
+            this.location = location;
+        }
+
+        public String getIpAddress() { return ipAddress; }
+        public String getUserAgent() { return userAgent; }
+        public String getLocation() { return location; }
+
+        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+        public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
+        public void setLocation(String location) { this.location = location; }
+    }
+
+
+
+
+
+
+
+
 }
