@@ -224,15 +224,7 @@ const handleForceLogout = async (device: any) => {
   }
 }
 
-// 加载安全信息
-const loadSecurityInfo = async () => {
-  try {
-    const response = await securityApi.getSecurityInfo()
-    // loginDevices.value = response.data.devices  // 现在从单独的API获取设备信息
-  } catch (error) {
-    ElMessage.error('加载安全信息失败')
-  }
-}
+
 
 // 加载登录设备信息
 const loadLoginDevices = async () => {
@@ -271,7 +263,7 @@ const handleCurrentChange = (current: number) => {
 
 // 组件挂载时加载数据
 onMounted(() => {
-  loadSecurityInfo()
+  // loadSecurityInfo()
   loadSecurityLogs()
   loadLoginDevices()
 })

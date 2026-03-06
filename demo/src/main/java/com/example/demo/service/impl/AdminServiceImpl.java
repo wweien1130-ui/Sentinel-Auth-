@@ -78,7 +78,7 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, Admin> implements
                     log.info("头像上传到OSS成功，路径: {}", avatarPath);
                 } catch (Exception e) {
                     log.error("头像上传到OSS失败", e);
-                    throw new RuntimeException("头像上传失败: " + e.getMessage(), e);
+                    throw new RuntimeException(ResponseCode.FILE_UPLOAD_ERROR.getMessage(), e);
                 }
 
                 // 将头像路径设置到admin对象中

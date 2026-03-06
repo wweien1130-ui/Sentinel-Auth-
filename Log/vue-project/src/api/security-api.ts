@@ -10,15 +10,6 @@ export const securityApi = {
         return post('/admin/security-log/changePassword',param)
     },
 
-    /**
-     * 获取安全设置信息
-     * @returns
-     * * */
-    getSecurityInfo: ()=>{
-        return get('/admin/security-log/securityInfo', {
-
-        })
-    },
 
 
 
@@ -35,18 +26,6 @@ export const securityApi = {
         })
     },
 
-    /**
-     * 获取登录设备列表
-     * @param pageNum
-     * @param pageSize
-     * @returns
-     * * */
-    getLoginDevices:(pageNum:number,pageSize:number)=>{
-        return get('/admin/security-log/loginDevices', {
-            pageNum,
-            pageSize
-        })
-    },
 
     /**
      * 获取所有用户的登录设备列表（仅限管理员）

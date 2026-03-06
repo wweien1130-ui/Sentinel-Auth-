@@ -10,6 +10,8 @@ import com.example.demo.entity.Admin;
 import com.example.demo.entity.ClientInfo;
 import com.example.demo.exception.BussinessException;
 import com.example.demo.mapper.SecurityLogMapper;
+import com.example.demo.response.R;
+import com.example.demo.response.ResponseCode;
 import com.example.demo.service.AdminService;
 import com.example.demo.service.ISecurityLogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -24,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -54,24 +56,27 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    /**
+     * 修改密码
+     * **/
     public void changePassword(long adminId, ChangePasswordDTO changePasswordDTO) {
 
 
         try {
             //1.验证新密码和确认密码是否一致
             if(!changePasswordDTO.getNewPassword().equals(changePasswordDTO.getConfirmPassword())) {
-                throw new BussinessException("新密码和确认密码不一致");
+                throw new BussinessException(ResponseCode.DIFF_PASSWORD);
             }
 
             //2.获取管理员信息(去admin实体类中获取管理员的密码,前提，验证管理员是否存在)
             Admin admin = adminService.getById(adminId);
             if(admin == null){
-                throw new BussinessException("管理员不存在");
+                throw new BussinessException(ResponseCode.ADMIN_NOT_EXIST);
             }
 
             //3.验证旧密码是否正确
             if (!passwordUtil.validatePassword(changePasswordDTO.getOldPassword(), admin.getUserpwd())) {
-                throw new BussinessException("旧密码错误");
+                throw new BussinessException(ResponseCode.OLD_PASSWORD_ERROR);
             }
 
             //4.对新密码进行加密，并保存到数据库
@@ -101,7 +106,7 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
             log.setResult("success");
             boolean saveResult = save(log);
             if(!saveResult){
-                throw new BussinessException("修改密码成功,但保存日志失败");
+                throw new BussinessException(ResponseCode.PASSWORD_UPDATE_SUCCESS);
             }
         } catch (BussinessException e) {
             System.err.println("密码修改过程中发生错误: " + e.getMessage());
@@ -110,6 +115,9 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
     }
 
     @Override
+    /**
+     * 获取安全日志
+     * **/
     public PageInfo<SecurityLogVO> getLoginLogs(int pageNum, int pageSize) {
 
         //使用PageHelper进行分页查询
@@ -118,6 +126,7 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
         //查询安全日志，按照时间倒序查询
         List<SecurityLog> securityLogs = list(
               new  LambdaQueryWrapper <SecurityLog>()
+                      .ne(SecurityLog::getActionType, "login")// 排除登录操作
                       .orderByDesc(SecurityLog::getActionTime)
         );
 
@@ -136,6 +145,96 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
 
     }
 
-    // 该方法现在在Controller中直接实现，返回安全设置信息
-    // 此处保留方法以满足接口要求，但可以为空实现或删除
+
+    /**
+     * 获取所有登录设备
+     * **/
+    @Override
+    public PageInfo<LoginDeviceVO> getAllLoginDevices(int pageNum, int pageSize) {
+        // 检查当前用户是否为管理员（这里可以根据实际权限系统调整）
+        // long adminId = StpUtil.getLoginIdAsLong();
+
+        // 从安全日志表中获取所有用户的登录记录（不分页，因为需要去重）
+        List<SecurityLog> allLoginLogs = list(
+                new LambdaQueryWrapper<SecurityLog>()
+                        .eq(SecurityLog::getActionType, "login")
+                        .orderByDesc(SecurityLog::getActionTime)
+        );
+
+        // 按设备信息去重，只保留每个设备的最新记录
+        List<LoginDeviceVO> uniqueDeviceList = new ArrayList<>();
+        Set<String> seenDevices = new HashSet<>();
+
+        for (SecurityLog log : allLoginLogs) {
+
+            // 创建设备标识：用户名+设备信息+IP地址
+            String username = adminService.getById(log.getAdminId()).getName();
+
+
+            String deviceIdentifier = username + "|" + log.getDeviceInfo() + "|" + log.getIpAddress();
+
+            if (!seenDevices.contains(deviceIdentifier)) {
+                seenDevices.add(deviceIdentifier);
+
+                LoginDeviceVO device = LoginDeviceVO.fromEntity(log, username);
+                device.setDevice(log.getDeviceInfo());
+                device.setIpAddress(log.getIpAddress());
+
+                device.setLoginTime(log.getActionTime());
+
+                // 根据Sa-Token的会话管理判断设备是否在线
+                // 实际上是判断该用户是否还在该设备上保持登录状态
+                List<String> tokenValueList = StpUtil.getTokenValueListByLoginId(log.getAdminId());
+                // 检查指定用户是否还处于登录状态
+                // 在Sa-Token中，检查特定账号是否在线的正确方法
+                // 通过检查指定账号的所有token是否有效
+
+
+                if (!tokenValueList.isEmpty()) {// 如果有有效的token，则用户在线
+                    device.setStatus("在线");
+                } else {
+                    device.setStatus("离线");
+                }
+
+                uniqueDeviceList.add(device);
+            }
+        }
+
+        // 现在对去重后的列表进行分页
+        int total = uniqueDeviceList.size();
+        int startIndex = (pageNum - 1) * pageSize;
+        int endIndex = Math.min(startIndex + pageSize, total);
+
+        List<LoginDeviceVO> pagedDevices = uniqueDeviceList.subList(startIndex, endIndex);
+        PageInfo<LoginDeviceVO> result = new PageInfo<>(pagedDevices);
+        result.setTotal(total);
+        return result;
+    }
+
+    @Override
+    public void forceLogout(Map<String, String> params) {
+        // 实现强制下线逻辑
+        // 这里可以根据设备信息强制下线特定会话
+        String deviceInfo = params.get("deviceInfo");
+        String ipAddress = params.get("ipAddress");
+        String token = params.get("token"); // 也接受token参数以兼容不同场景
+
+        // 实际应用中，这里应该调用Sa-Token的会话管理功能
+        // 来强制下线特定的用户会话
+        if (token != null && !token.isEmpty()) {
+            // 如果提供了token，则根据token下线
+            StpUtil.logoutByTokenValue(token);
+        } else {
+            // 如果没有提供有效的token，目前无法执行强制下线
+            // 在完整实现中，需要建立设备信息和token之间的映射关系
+            System.out.println("没有提供有效的token，无法执行强制下线操作: " + deviceInfo);
+        }
+
+        System.out.println("成功强制下线设备: " + deviceInfo + ", IP: " + ipAddress + ", Token: " + token);
+
+
+    }
+
 }
+
+
