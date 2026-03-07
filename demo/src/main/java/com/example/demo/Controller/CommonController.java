@@ -9,6 +9,7 @@ import com.example.demo.util.Captcha;
 import com.google.code.kaptcha.impl.DefaultKaptcha;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,6 +22,7 @@ import java.util.Base64;
 import java.util.UUID;
 @Tag(name = "提供验证码")
 @RestController
+@Slf4j
 public class CommonController {
 
 
@@ -35,6 +37,10 @@ public class CommonController {
     @GetMapping("/common/getKaptcha")
     public R<Captcha> getKaptcha(){
         String captchText = defaultKaptcha.createText();
+        
+        // 添加日志输出验证码内容
+        log.info("生成验证码: {}", captchText);
+        
         BufferedImage image = defaultKaptcha.createImage(captchText);
         String base64Code = "";
         ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -51,6 +57,8 @@ public class CommonController {
         c.setCaptureId(captchid);
         captchCache.storeCaptcha(captchid,captchText);
 
+        // 添加日志输出验证码ID
+        log.info("验证码ID: {}, 验证码内容: {}", captchid, captchText);
 
         return R.data(c);
 

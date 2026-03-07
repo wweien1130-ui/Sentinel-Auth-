@@ -257,10 +257,10 @@ const loadSettings = async () => {
     
     // 调用后端API
     const response = await systemApi.getBasicSettings()
-    if (response.data) {
-      Object.assign(systemForm, response.data.system || {})
-      Object.assign(emailForm, response.data.email || {})
-      Object.assign(storageForm, response.data.storage || {})
+    if (response.data.data) {
+      Object.assign(systemForm, response.data.data.system || {})
+      Object.assign(emailForm, response.data.data.email || {})
+      Object.assign(storageForm, response.data.data.storage || {})
     }
   } catch (error) {
     ElMessage.error('加载设置失败')

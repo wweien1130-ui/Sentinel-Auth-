@@ -1,12 +1,16 @@
 package com.example.demo.Controller;
 
 
+import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpMagageDTO;
 import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpSettingDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemBasicDTO;
 import com.example.demo.response.R;
 import com.example.demo.Service.ISystemSettingsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -60,5 +64,36 @@ public class SystemSettingsController {
         systemSettingsService.saveBackupSettings(bs);
         return R.success("保存成功");
     }
+
+
+    /**
+     * 创建备份
+     */
+    @PostMapping("/createBackup")
+    public R<Void> createBackup(@RequestBody BackUpSettingDTO bs){
+        try {
+            systemSettingsService.createBackup(bs);
+            return R.success("备份创建成功");
+        } catch (Exception e) {
+            return R.fail("备份创建失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 清理备份
+     * **/
+    @PostMapping("/deleteBackup")
+    public R<Void> deleteBackup(@RequestBody Map<String,String> params){
+        String fileName = params.get("fileName");
+        systemSettingsService.deleteBackup(fileName);
+        return R.success("备份删除成功");
+    }
+
+    @GetMapping("/backupList")
+    public R<List<BackUpMagageDTO>> backupList() {
+        List<BackUpMagageDTO> backUpMagageDTOList = systemSettingsService.backupList();
+        return R.data(backUpMagageDTOList);
+    }
+
 
 }

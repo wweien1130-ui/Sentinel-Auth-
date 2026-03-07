@@ -6,7 +6,7 @@ export const systemApi = {
      * @returns
      * * */
     getBasicSettings: () => {
-        return get('/admin/system/basicSettings')
+        return get('/admin/system/basicSettings', {})
     },
 
     /**
@@ -23,7 +23,7 @@ export const systemApi = {
      * @returns
      * * */
     getBackupSettings: () => {
-        return get('/admin/system/backupSettings')
+        return get('/admin/system/backupSettings', {})
     },
 
     /**
@@ -37,10 +37,11 @@ export const systemApi = {
 
     /**
      * 创建备份
+     * @param backupSetting
      * @returns
      * * */
-    createBackup: () => {
-        return post('/admin/system/createBackup')
+    createBackup: (backupSetting: any) => {
+        return post('/admin/system/createBackup', backupSetting)
     },
 
     /**
@@ -74,7 +75,7 @@ export const systemApi = {
      * @returns
      * * */
     getBackupList: () => {
-        return get('/admin/system/backupList')
+        return get('/admin/system/backupList', {})
     },
 
     /**

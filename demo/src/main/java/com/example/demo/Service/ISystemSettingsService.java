@@ -1,9 +1,13 @@
 package com.example.demo.Service;
 
+import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpMagageDTO;
 import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpSettingDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemBasicDTO;
 import com.example.demo.Entity.SystemSettings;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 /**
  * <p>
@@ -23,4 +27,11 @@ public interface ISystemSettingsService  extends IService<SystemSettings> {
     BackUpSettingDTO getBackupSettings();
 
     void saveBackupSettings(BackUpSettingDTO bs);
+
+    void deleteBackup(String fileName);
+
+    List<BackUpMagageDTO> backupList();
+
+    @Transactional(rollbackFor = Exception.class)
+    void createBackup(BackUpSettingDTO backupSetting) throws Exception;
 }
