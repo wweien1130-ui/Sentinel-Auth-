@@ -1,6 +1,6 @@
 package com.example.demo.util;
 
-import com.example.demo.entity.ClientInfo;
+import com.example.demo.Entity.ClientInfo;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;

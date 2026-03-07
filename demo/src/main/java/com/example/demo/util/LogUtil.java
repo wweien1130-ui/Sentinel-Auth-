@@ -1,7 +1,7 @@
 package com.example.demo.util;
 
-import com.example.demo.entity.OperationLog;
-import com.example.demo.service.OperationLogService;
+import com.example.demo.Entity.OperationLog;
+import com.example.demo.Service.OperationLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

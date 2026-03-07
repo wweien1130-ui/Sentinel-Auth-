@@ -43,6 +43,8 @@ const router = createRouter({
           name: 'Welcome',
           component: () => import('../views/Welcome.vue'),  // 添加根路由
         },
+
+        // 管理员路由
         {
           path : '/admin',
           name: 'Admin',
@@ -57,6 +59,23 @@ const router = createRouter({
           path: '/admin/log',
           name: 'AdminLog',
           component: () => import('../views/admin/Log.vue')
+        },
+
+        // 系统设置路由
+        {
+          path: '/system/basic',
+          name: 'SystemBasic',
+          component: () => import('../views/system/Basic.vue')
+        },
+        {
+          path: '/system/backup',
+          name: 'SystemBackup',
+          component: () => import('../views/system/Backup.vue')
+        },
+        {
+          path: '/system/log',
+          name: 'SystemLog',
+          component: () => import('../views/system/Log.vue')
         }
       ]
       // },

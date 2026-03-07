@@ -1,12 +1,11 @@
 package com.example.demo.VO;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.example.demo.entity.SecurityLog;
+import com.example.demo.Entity.SecurityLog;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 

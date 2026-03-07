@@ -3,15 +3,16 @@ package com.example.demo.aspect;
 import cn.dev33.satoken.stp.StpUtil;
 import com.example.demo.annotation.OperationLog;
 //import com.example.demo.entity.OperationLog;
-import com.example.demo.entity.Admin;
-import com.example.demo.service.AdminService;
-import com.example.demo.service.OperationLogService;
+import com.example.demo.Entity.Admin;
+import com.example.demo.Service.AdminService;
+import com.example.demo.Service.OperationLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -25,6 +26,7 @@ import java.time.LocalDateTime;
  * 自动记录被@OperationLog注解标记的方法操作日志
  */
 @Aspect
+@ConditionalOnProperty(name = "app.operation-log.enabled", havingValue = "true", matchIfMissing = true)
 @Component
 @Slf4j
 public class OperationLogAspect {
@@ -93,7 +95,7 @@ public class OperationLogAspect {
 
     private void saveOperationLog(ProceedingJoinPoint joinPoint, Object result, Exception exception, long executeTime
     , Long adminIdBefore, String operatorBefore) {
-        com.example.demo.entity.OperationLog operationLog = new com.example.demo.entity.OperationLog();
+        com.example.demo.Entity.OperationLog operationLog = new com.example.demo.Entity.OperationLog();
 
         // 获取请求信息
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -171,7 +173,7 @@ public class OperationLogAspect {
 
 
     //设置操作人（从sa-token中获取当前登录用户信息）
-    private void setCurrentOperatorInLog(com.example.demo.entity.OperationLog operationLog) {
+    private void setCurrentOperatorInLog(com.example.demo.Entity.OperationLog operationLog) {
         try {
             //检查当前用户是否登录
             if(StpUtil.isLogin()){

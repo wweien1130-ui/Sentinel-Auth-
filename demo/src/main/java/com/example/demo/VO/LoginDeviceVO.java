@@ -1,7 +1,7 @@
 package com.example.demo.VO;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.example.demo.entity.SecurityLog;
+import com.example.demo.Entity.SecurityLog;
 import lombok.Data;
 
 import java.time.LocalDateTime;
