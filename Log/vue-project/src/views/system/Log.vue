@@ -11,7 +11,7 @@
           <span>日志查询</span>
         </div>
       </template>
-      
+
       <div class="log-search">
         <el-form :inline="true" :model="searchForm" class="demo-form-inline">
           <el-form-item label="操作类型">
@@ -23,7 +23,7 @@
               <el-option label="系统设置" value="SYSTEM_SETTINGS" />
             </el-select>
           </el-form-item>
-          
+
           <el-form-item label="操作结果">
             <el-select v-model="searchForm.result" placeholder="请选择操作结果">
               <el-option label="所有结果" value="" />
@@ -31,7 +31,7 @@
               <el-option label="失败" value="FAILED" />
             </el-select>
           </el-form-item>
-          
+
           <el-form-item label="操作时间">
             <el-date-picker
               v-model="searchForm.dateRange"
@@ -42,7 +42,7 @@
               value-format="YYYY-MM-DD"
             />
           </el-form-item>
-          
+
           <el-form-item>
             <el-button type="primary" @click="handleSearch">
               <el-icon><Search /></el-icon>
@@ -92,7 +92,7 @@
           <span>日志管理</span>
         </div>
       </template>
-      
+
       <div class="log-actions">
         <el-button type="warning" @click="handleExport">
           <el-icon><Download /></el-icon>
@@ -111,59 +111,72 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Download, Delete } from '@element-plus/icons-vue'
+import {systemApi} from "@/api/system-api.ts";
 
 // 日志列表
 const logList = ref([
+
   {
     id: 1,
-    actionTime: '2026-03-07 15:30:22',
-    actionType: 'LOGIN',
-    actionDesc: '用户登录系统',
-    ipAddress: '192.168.1.100',
-    deviceInfo: 'Windows Chrome',
-    result: 'SUCCESS',
+    actionTime: '',
+    actionType: '',
+    actionDesc: '',
+    ipAddress: '',
+    deviceInfo: '',
+    result: '',
     failureReason: ''
-  },
-  {
-    id: 2,
-    actionTime: '2026-03-07 14:25:10',
-    actionType: 'CHANGE_PASSWORD',
-    actionDesc: '修改密码',
-    ipAddress: '192.168.1.100',
-    deviceInfo: 'Windows Chrome',
-    result: 'SUCCESS',
-    failureReason: ''
-  },
-  {
-    id: 3,
-    actionTime: '2026-03-07 13:45:33',
-    actionType: 'SECURITY_SETTINGS',
-    actionDesc: '更新安全设置',
-    ipAddress: '192.168.1.100',
-    deviceInfo: 'Windows Chrome',
-    result: 'SUCCESS',
-    failureReason: ''
-  },
-  {
-    id: 4,
-    actionTime: '2026-03-07 12:15:47',
-    actionType: 'SYSTEM_SETTINGS',
-    actionDesc: '更新系统设置',
-    ipAddress: '192.168.1.100',
-    deviceInfo: 'Windows Chrome',
-    result: 'SUCCESS',
-    failureReason: ''
-  },
-  {
-    id: 5,
-    actionTime: '2026-03-07 11:05:22',
-    actionType: 'LOGIN',
-    actionDesc: '用户登录系统',
-    ipAddress: '192.168.1.101',
-    deviceInfo: 'Mac Safari',
-    result: 'FAILED',
-    failureReason: '密码错误'
   }
+
+  // {
+  //   id: 1,
+  //   actionTime: '2026-03-07 15:30:22',
+  //   actionType: 'LOGIN',
+  //   actionDesc: '用户登录系统',
+  //   ipAddress: '192.168.1.100',
+  //   deviceInfo: 'Windows Chrome',
+  //   result: 'SUCCESS',
+  //   failureReason: ''
+  // },
+  // {
+  //   id: 2,
+  //   actionTime: '2026-03-07 14:25:10',
+  //   actionType: 'CHANGE_PASSWORD',
+  //   actionDesc: '修改密码',
+  //   ipAddress: '192.168.1.100',
+  //   deviceInfo: 'Windows Chrome',
+  //   result: 'SUCCESS',
+  //   failureReason: ''
+  // },
+  // {
+  //   id: 3,
+  //   actionTime: '2026-03-07 13:45:33',
+  //   actionType: 'SECURITY_SETTINGS',
+  //   actionDesc: '更新安全设置',
+  //   ipAddress: '192.168.1.100',
+  //   deviceInfo: 'Windows Chrome',
+  //   result: 'SUCCESS',
+  //   failureReason: ''
+  // },
+  // {
+  //   id: 4,
+  //   actionTime: '2026-03-07 12:15:47',
+  //   actionType: 'SYSTEM_SETTINGS',
+  //   actionDesc: '更新系统设置',
+  //   ipAddress: '192.168.1.100',
+  //   deviceInfo: 'Windows Chrome',
+  //   result: 'SUCCESS',
+  //   failureReason: ''
+  // },
+  // {
+  //   id: 5,
+  //   actionTime: '2026-03-07 11:05:22',
+  //   actionType: 'LOGIN',
+  //   actionDesc: '用户登录系统',
+  //   ipAddress: '192.168.1.101',
+  //   deviceInfo: 'Mac Safari',
+  //   result: 'FAILED',
+  //   failureReason: '密码错误'
+  // }
 ])
 
 // 搜索表单
@@ -185,12 +198,12 @@ const handleSearch = async () => {
   try {
     // 模拟查询操作
     console.log('查询日志:', searchForm)
-    
+
     // 实际项目中这里应该调用后端API
-    // const response = await systemApi.searchLogs(searchForm, logPage.current, logPage.size)
-    // logList.value = response.data.records || []
-    // logPage.total = response.data.total || 0
-    
+    const response = await systemApi.searchLogs(searchForm, logPage.current, logPage.size)
+    logList.value = response.data.list || []
+    logPage.total = response.data.total || 0
+
     ElMessage.success('查询成功')
   } catch (error) {
     ElMessage.error('查询失败')
@@ -211,10 +224,10 @@ const handleExport = async () => {
   try {
     // 模拟导出操作
     console.log('导出日志')
-    
+
     // 实际项目中这里应该调用后端API
     // await systemApi.exportLogs(searchForm)
-    
+
     ElMessage.success('导出成功')
   } catch (error) {
     ElMessage.error('导出失败')
@@ -235,10 +248,10 @@ const handleClean = () => {
     try {
       // 模拟清理操作
       console.log('清理日志')
-      
+
       // 实际项目中这里应该调用后端API
       // await systemApi.cleanLogs()
-      
+
       ElMessage.success('清理成功')
       handleSearch()
     } catch (error) {
@@ -266,11 +279,11 @@ const loadLogs = async () => {
   try {
     // 模拟加载操作
     console.log('加载日志数据')
-    
+
     // 实际项目中这里应该调用后端API
-    // const response = await systemApi.getLogs(logPage.current, logPage.size)
-    // logList.value = response.data.records || []
-    // logPage.total = response.data.total || 0
+    const response = await systemApi.getLogs(logPage.current, logPage.size)
+    logList.value = response.data.list || []
+    logPage.total = response.data.total || 0
   } catch (error) {
     ElMessage.error('加载日志失败')
   }
@@ -291,12 +304,12 @@ onMounted(() => {
 
 .page-header {
   margin-bottom: 30px;
-  
+
   h2 {
     margin: 0 0 10px 0;
     color: #303133;
   }
-  
+
   p {
     margin: 0;
     color: #909399;
@@ -306,25 +319,25 @@ onMounted(() => {
 
 .log-card {
   margin-bottom: 20px;
-  
+
   .card-header {
     font-weight: 600;
     font-size: 14px;
   }
-  
+
   .log-search {
     margin-bottom: 20px;
   }
-  
+
   .log-list {
     margin-bottom: 20px;
   }
-  
+
   .log-actions {
     display: flex;
     gap: 10px;
   }
-  
+
   .pagination-container {
     display: flex;
     justify-content: center;
@@ -336,11 +349,11 @@ onMounted(() => {
   .system-log-container {
     padding: 10px;
   }
-  
+
   .log-actions {
     flex-direction: column;
   }
-  
+
   .demo-form-inline {
     display: flex;
     flex-direction: column;

@@ -8,10 +8,13 @@ import com.example.demo.DTO.SystemDTO.SystemBasicDTO.EmailSettingsDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.StorageSettingsDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemBasicDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemInfoDTO;
+import com.example.demo.DTO.SystemDTO.SystemLogDTO.LogSearchDTO;
 import com.example.demo.Entity.BackupRecords;
+import com.example.demo.Entity.SystemLogs;
 import com.example.demo.Entity.SystemSettings;
 import com.example.demo.Mapper.BackupRecordsMapper;
 import com.example.demo.Mapper.SystemSettingsMapper;
+import com.example.demo.Mapper.systemLogsMapper;
 import com.example.demo.Service.ISystemSettingsService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.exception.BussinessException;
@@ -51,6 +54,10 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
     
     @Autowired
     private DataSource dataSource;
+    @Autowired
+    private SystemSettingsMapper systemSettingsMapper;
+    @Autowired
+    private systemLogsMapper systemLogsMapper;
 
     /**
      * 获取基础设置
@@ -359,6 +366,58 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
             throw e;
         }
     }
+
+    @Override
+    public PageInfo<LogSearchDTO> getLogs(int pageNum, int pageSize) {
+
+        PageHelper.startPage(pageNum,pageSize);
+
+        LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>()
+                .orderByDesc(SystemLogs::getActionTime);
+
+        List<LogSearchDTO> list = systemLogsMapper.selectList(queryWrapper).stream().map(
+                LogSearchDTO::fromEnetity
+        ).toList();
+
+        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(list);
+        pageInfo.setTotal(list.size());
+
+        return pageInfo;
+    }
+
+    @Override
+    public PageInfo<LogSearchDTO> searchLogs(LogSearchDTO logSearchDTO, int pageNum, int pageSize) {
+
+        LambdaQueryWrapper<SystemLogs> queryWrapper
+                =new LambdaQueryWrapper<>();
+        queryWrapper.orderByDesc(SystemLogs::getActionTime)
+
+                .like(SystemLogs::getActionType,logSearchDTO.getActionType())
+                .like(SystemLogs::getActionDesc,logSearchDTO.getActionDesc())
+                .like(SystemLogs::getIpAddress,logSearchDTO.getIpAddress())
+                .like(SystemLogs::getDeviceInfo,logSearchDTO.getDeviceInfo())
+                .like(SystemLogs::getResult,logSearchDTO.getResult())
+                .like(SystemLogs::getFailureReason,logSearchDTO.getFailureReason());
+
+        if (logSearchDTO.getStartTime() != null) {
+            queryWrapper.ge(SystemLogs::getActionTime,logSearchDTO.getStartTime());
+        }
+        if (logSearchDTO.getEndTime() != null) {
+            queryWrapper.le(SystemLogs::getActionTime,logSearchDTO.getEndTime());
+        }
+
+        PageHelper.startPage(pageNum,pageSize);
+        List<SystemLogs> list = systemLogsMapper.selectList(queryWrapper);
+        List<LogSearchDTO> logSearchDTOList = list.stream().map(
+                LogSearchDTO::fromEnetity
+                        ).toList();
+        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(logSearchDTOList);
+        pageInfo.setTotal(logSearchDTOList.size());
+        return pageInfo;
+
+
+    }
+
 
     /**
      * 备份数据库到ZIP压缩文件

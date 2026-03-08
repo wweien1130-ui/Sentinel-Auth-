@@ -11,37 +11,37 @@
           <span>系统信息</span>
         </div>
       </template>
-      
+
       <el-form :model="systemForm" :rules="systemRules" ref="systemFormRef" label-width="120px">
         <el-form-item label="系统名称" prop="systemName">
-          <el-input 
-            v-model="systemForm.systemName" 
+          <el-input
+            v-model="systemForm.systemName"
             placeholder="请输入系统名称"
             :maxlength="50"
           />
         </el-form-item>
-        
+
         <el-form-item label="系统版本" prop="systemVersion">
-          <el-input 
-            v-model="systemForm.systemVersion" 
+          <el-input
+            v-model="systemForm.systemVersion"
             placeholder="请输入系统版本"
             :maxlength="20"
           />
         </el-form-item>
-        
+
         <el-form-item label="系统描述" prop="systemDescription">
-          <el-input 
-            v-model="systemForm.systemDescription" 
+          <el-input
+            v-model="systemForm.systemDescription"
             type="textarea"
             placeholder="请输入系统描述"
             :rows="3"
             :maxlength="200"
           />
         </el-form-item>
-        
+
         <el-form-item label="版权信息" prop="copyright">
-          <el-input 
-            v-model="systemForm.copyright" 
+          <el-input
+            v-model="systemForm.copyright"
             placeholder="请输入版权信息"
             :maxlength="100"
           />
@@ -55,40 +55,40 @@
           <span>邮件设置</span>
         </div>
       </template>
-      
+
       <el-form :model="emailForm" :rules="emailRules" ref="emailFormRef" label-width="120px">
         <el-form-item label="SMTP服务器" prop="smtpServer">
-          <el-input 
-            v-model="emailForm.smtpServer" 
+          <el-input
+            v-model="emailForm.smtpServer"
             placeholder="请输入SMTP服务器地址"
           />
         </el-form-item>
-        
+
         <el-form-item label="SMTP端口" prop="smtpPort">
-          <el-input-number 
-            v-model="emailForm.smtpPort" 
-            :min="1" 
+          <el-input-number
+            v-model="emailForm.smtpPort"
+            :min="1"
             :max="65535"
             placeholder="请输入SMTP端口"
           />
         </el-form-item>
-        
+
         <el-form-item label="发送邮箱" prop="fromEmail">
-          <el-input 
-            v-model="emailForm.fromEmail" 
+          <el-input
+            v-model="emailForm.fromEmail"
             placeholder="请输入发送邮箱"
           />
         </el-form-item>
-        
+
         <el-form-item label="邮箱密码" prop="emailPassword">
-          <el-input 
-            v-model="emailForm.emailPassword" 
+          <el-input
+            v-model="emailForm.emailPassword"
             type="password"
             placeholder="请输入邮箱密码/授权码"
             show-password
           />
         </el-form-item>
-        
+
         <el-form-item label="启用SSL" prop="sslEnabled">
           <el-switch v-model="emailForm.sslEnabled" />
         </el-form-item>
@@ -101,28 +101,28 @@
           <span>存储设置</span>
         </div>
       </template>
-      
+
       <el-form :model="storageForm" :rules="storageRules" ref="storageFormRef" label-width="120px">
         <el-form-item label="文件存储路径" prop="fileStoragePath">
-          <el-input 
-            v-model="storageForm.fileStoragePath" 
+          <el-input
+            v-model="storageForm.fileStoragePath"
             placeholder="请输入文件存储路径"
           />
         </el-form-item>
-        
+
         <el-form-item label="文件上传大小限制" prop="maxFileSize">
-          <el-input-number 
-            v-model="storageForm.maxFileSize" 
-            :min="1" 
+          <el-input-number
+            v-model="storageForm.maxFileSize"
+            :min="1"
             :max="1024"
             suffix="MB"
             placeholder="请输入最大文件大小"
           />
         </el-form-item>
-        
+
         <el-form-item label="允许的文件类型" prop="allowedFileTypes">
-          <el-input 
-            v-model="storageForm.allowedFileTypes" 
+          <el-input
+            v-model="storageForm.allowedFileTypes"
             placeholder="请输入允许的文件类型，用逗号分隔"
           />
         </el-form-item>
@@ -147,10 +147,10 @@ import { systemApi } from '@/api/system-api'
 
 // 系统信息表单
 const systemForm = reactive({
-  systemName: '企业级权限管理系统',
-  systemVersion: '1.0.0',
-  systemDescription: '基于Spring Boot + Vue的企业级权限管理系统',
-  copyright: '© 2026 企业级权限管理系统 版权所有'
+  systemName: '',
+  systemVersion: '',
+  systemDescription: '',
+  copyright: ''
 })
 
 // 邮件设置表单
@@ -215,13 +215,13 @@ const handleSave = async () => {
   const systemValid = await systemFormRef.value?.validate()
   const emailValid = await emailFormRef.value?.validate()
   const storageValid = await storageFormRef.value?.validate()
-  
+
   if (!systemValid || !emailValid || !storageValid) {
     return
   }
-  
+
   loading.value = true
-  
+
   try {
     // 构建保存的数据
     const saveData = {
@@ -229,11 +229,11 @@ const handleSave = async () => {
       email: emailForm,
       storage: storageForm
     }
-    
+
     // 调用后端API
     console.log('保存设置:', saveData)
     await systemApi.saveBasicSettings(saveData)
-    
+
     ElMessage.success('设置保存成功')
   } catch (error) {
     ElMessage.error('设置保存失败')
@@ -252,15 +252,56 @@ const handleReset = () => {
 // 加载初始数据
 const loadSettings = async () => {
   try {
-    // 模拟加载数据
-    console.log('加载设置数据')
-    
     // 调用后端API
     const response = await systemApi.getBasicSettings()
-    if (response.data.data) {
-      Object.assign(systemForm, response.data.data.system || {})
-      Object.assign(emailForm, response.data.data.email || {})
-      Object.assign(storageForm, response.data.data.storage || {})
+
+    // 修复数据访问路径：数据实际上在 response.data 中，而不是 response.data.data
+    if (response && response.data) {
+      // 检查数据结构，如果 response.data 包含 system, email, storage 则直接使用
+      // 否则检查 response.data.data
+      let settingsData;
+      if (response.data.system && response.data.email && response.data.storage) {
+        settingsData = response.data;  // 数据在 response.data 层级
+      } else if (response.data.data && response.data.data.system && response.data.data.email && response.data.data.storage) {
+        settingsData = response.data.data;  // 数据在 response.data.data 层级
+      } else {
+        return;
+      }
+
+      // 系统信息
+      if (settingsData.system) {
+        // 直接赋值每个属性以确保响应式更新
+        for (let key in settingsData.system) {
+          if (systemForm.hasOwnProperty(key)) {
+            systemForm[key] = settingsData.system[key]
+          }
+        }
+      }
+
+      // 邮件设置
+      if (settingsData.email) {
+        // 特殊处理布尔值字段
+        for (let key in settingsData.email) {
+          if (emailForm.hasOwnProperty(key)) {
+            // 如果是布尔值字段，进行类型转换
+            if (key === 'sslEnabled') {
+              emailForm[key] = Boolean(settingsData.email[key])
+            } else {
+              emailForm[key] = settingsData.email[key]
+            }
+          }
+        }
+      }
+
+      // 存储设置
+      if (settingsData.storage) {
+        // 直接赋值每个属性以确保响应式更新
+        for (let key in settingsData.storage) {
+          if (storageForm.hasOwnProperty(key)) {
+            storageForm[key] = settingsData.storage[key]
+          }
+        }
+      }
     }
   } catch (error) {
     ElMessage.error('加载设置失败')
@@ -282,12 +323,12 @@ onMounted(() => {
 
 .page-header {
   margin-bottom: 30px;
-  
+
   h2 {
     margin: 0 0 10px 0;
     color: #303133;
   }
-  
+
   p {
     margin: 0;
     color: #909399;
@@ -297,7 +338,7 @@ onMounted(() => {
 
 .basic-settings-card {
   margin-bottom: 20px;
-  
+
   .card-header {
     font-weight: 600;
     font-size: 14px;
@@ -314,7 +355,7 @@ onMounted(() => {
   .system-basic-container {
     padding: 10px;
   }
-  
+
   .action-buttons {
     flex-direction: column;
   }

@@ -4,8 +4,11 @@ package com.example.demo.Controller;
 import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpMagageDTO;
 import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpSettingDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemBasicDTO;
+import com.example.demo.DTO.SystemDTO.SystemLogDTO.LogSearchDTO;
+import com.example.demo.Entity.SystemLogs;
 import com.example.demo.response.R;
 import com.example.demo.Service.ISystemSettingsService;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -89,11 +92,38 @@ public class SystemSettingsController {
         return R.success("备份删除成功");
     }
 
+    /***
+     * 获取备份列表
+     * 返回值:
+     * */
     @GetMapping("/backupList")
     public R<List<BackUpMagageDTO>> backupList() {
         List<BackUpMagageDTO> backUpMagageDTOList = systemSettingsService.backupList();
         return R.data(backUpMagageDTOList);
     }
 
+
+    /**
+     * 获取系统日志列表
+     * **/
+    @GetMapping("/logs")
+    public R<PageInfo<LogSearchDTO>> getLogs(@RequestParam int pageNum, @RequestParam int pageSize){
+        PageInfo<LogSearchDTO> pageInfo = systemSettingsService.getLogs(pageNum, pageSize);
+        return R.data(pageInfo);
+    }
+
+
+    /**
+     * 搜索日志
+     * 返回值:
+     * **/
+
+    @PostMapping("/searchLogs")
+    public R<PageInfo<LogSearchDTO>>  searchLogs(
+            @RequestBody LogSearchDTO logSearchDTO,
+            @RequestParam int pageNum, @RequestParam int pageSize){
+        PageInfo<LogSearchDTO> pageInfo = systemSettingsService.searchLogs(logSearchDTO, pageNum, pageSize);
+        return R.data(pageInfo);
+    }
 
 }

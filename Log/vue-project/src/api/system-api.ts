@@ -67,7 +67,7 @@ export const systemApi = {
      * @returns
      * * */
     cleanBackups: () => {
-        return post('/admin/system/cleanBackups')
+        return post('/admin/system/cleanBackups', {})
     },
 
     /**
@@ -122,6 +122,6 @@ export const systemApi = {
      * @returns
      * * */
     cleanLogs: () => {
-        return post('/admin/system/cleanLogs')
+        return post('/admin/system/cleanLogs', {})
     }
 }
