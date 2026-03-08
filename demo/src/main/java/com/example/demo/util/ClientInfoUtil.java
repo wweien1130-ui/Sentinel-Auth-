@@ -36,7 +36,7 @@ public class ClientInfoUtil {
     /**
      * 获取客户端真实IP地址
      */
-    private String getClientIP(HttpServletRequest request) {
+    public String getClientIP(HttpServletRequest request) {
         String[] headers = {
                 "X-Forwarded-For",
                 "X-Real-IP",

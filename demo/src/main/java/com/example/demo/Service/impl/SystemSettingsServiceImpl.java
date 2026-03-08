@@ -9,12 +9,14 @@ import com.example.demo.DTO.SystemDTO.SystemBasicDTO.StorageSettingsDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemBasicDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemInfoDTO;
 import com.example.demo.DTO.SystemDTO.SystemLogDTO.LogSearchDTO;
+import com.example.demo.Entity.Admin;
 import com.example.demo.Entity.BackupRecords;
 import com.example.demo.Entity.SystemLogs;
 import com.example.demo.Entity.SystemSettings;
 import com.example.demo.Mapper.BackupRecordsMapper;
 import com.example.demo.Mapper.SystemSettingsMapper;
 import com.example.demo.Mapper.systemLogsMapper;
+import com.example.demo.Service.AdminService;
 import com.example.demo.Service.ISystemSettingsService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.exception.BussinessException;
@@ -34,6 +36,8 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -58,6 +62,16 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
     private SystemSettingsMapper systemSettingsMapper;
     @Autowired
     private systemLogsMapper systemLogsMapper;
+    @Autowired
+    private AdminService adminService;
+
+
+
+
+
+    /**
+     * 基础设置
+     * **/
 
     /**
      * 获取基础设置
@@ -143,6 +157,21 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         }
     }
 
+
+
+
+    /**
+     * 数据备份
+     * **/
+
+
+    /**
+     * 备份设置
+     * **/
+
+    /**
+     * 获取备份设置
+     * **/
     @Override
     public BackUpSettingDTO getBackupSettings() {
         try {
@@ -172,7 +201,11 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         }
     }
 
+    /**
+     * 保存备份设置
+     * **/
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void saveBackupSettings(BackUpSettingDTO bs) {
         try {
             // 检查是否已有系统设置记录
@@ -204,8 +237,17 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         }
     }
 
+
+
+    /**
+     * 备份管理
+     * **/
+
+    /**
+     * 删除备份文件
+     * **/
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteBackup(String fileName) {
 
         //检查文件是否存在
@@ -291,6 +333,9 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         return "D:\\CODE_3\\idea\\myAPI\\myapi\\backups";
     }
 
+    /**
+     * 获取备份列表
+     * **/
     @Override
     public List<BackUpMagageDTO> backupList() {
 
@@ -308,7 +353,9 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
 
         return list;
     }
-
+    /**
+     * 创建数据库备份
+     * **/
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void createBackup(BackUpSettingDTO backupSetting) throws Exception {
@@ -367,56 +414,211 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         }
     }
 
+    /**
+      * 获取系统日志列表
+      * @param pageNum 页码
+      * @param pageSize 每页大小
+      * @return 分页后的系统日志列表
+      */
+     @Override
+     public PageInfo<LogSearchDTO> getSystemLogs(int pageNum, int pageSize) {
+         PageHelper.startPage(pageNum, pageSize);
+
+         LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>()
+                 .orderByDesc(SystemLogs::getActionTime);
+
+         List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
+
+         // 转换为DTO
+         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(log -> {
+             LogSearchDTO dto = new LogSearchDTO();
+             BeanUtils.copyProperties(log, dto);
+             // 设置操作人姓名
+             if (log.getAdminId() != null) {
+                 Admin admin = adminService.getById(log.getAdminId());
+                 if (admin != null) {
+                     dto.setOperator(admin.getName());
+                 } else {
+                     dto.setOperator("未知用户");
+                 }
+             } else {
+                 dto.setOperator("系统");
+             }
+             return dto;
+         }).collect(Collectors.toList());
+
+         return new PageInfo<>(logSearchDTOList);
+     }
+
+    /**
+      * 搜索系统日志
+      * @param params 搜索参数
+      * @param pageNum 页码
+      * @param pageSize 每页大小
+      * @return 分页后的系统日志列表
+      */
+     @Override
+     public PageInfo<LogSearchDTO> searchSystemLogs(Map<String, Object> params, int pageNum, int pageSize) {
+         PageHelper.startPage(pageNum, pageSize);
+
+         LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>();
+
+         // 根据搜索参数构建查询条件
+         if (params.get("actionType") != null && !"".equals(params.get("actionType")) && !"null".equals(params.get("actionType"))) {
+             queryWrapper.eq(SystemLogs::getActionType, params.get("actionType"));
+         }
+         if (params.get("result") != null && !"".equals(params.get("result")) && !"null".equals(params.get("result"))) {
+             queryWrapper.eq(SystemLogs::getResult, params.get("result"));
+         }
+         if (params.get("operator") != null && !"".equals(params.get("operator")) && !"null".equals(params.get("operator"))) {
+             // 通过关联查询操作人姓名
+             String operatorName = (String) params.get("operator");
+             // 这里需要根据操作人名称查找对应的adminId
+             LambdaQueryWrapper<Admin> adminQuery = new LambdaQueryWrapper<>();
+             adminQuery.like(Admin::getName, operatorName);
+             List<Admin> admins = adminService.list(adminQuery);
+             List<Long> adminIds = admins.stream().map(Admin::getId).collect(Collectors.toList());
+             if (!adminIds.isEmpty()) {
+                 queryWrapper.in(SystemLogs::getAdminId, adminIds);
+             } else {
+                 // 如果找不到对应的用户，设置一个无效的ID以返回空结果
+                 queryWrapper.eq(SystemLogs::getAdminId, -1L);
+             }
+         }
+         if (params.get("startDate") != null && !"".equals(params.get("startDate")) && !"null".equals(params.get("startDate"))) {
+             // 设置开始时间为当天的00:00:00
+             LocalDateTime startDate = java.time.LocalDate.parse((String)params.get("startDate")).atStartOfDay();
+             queryWrapper.ge(SystemLogs::getActionTime, startDate);
+         }
+         if (params.get("endDate") != null && !"".equals(params.get("endDate")) && !"null".equals(params.get("endDate"))) {
+             // 设置结束时间为当天的23:59:59
+             java.time.LocalDate endDateVal = java.time.LocalDate.parse((String)params.get("endDate"));
+             LocalDateTime endDate = endDateVal.atTime(23, 59, 59);
+             queryWrapper.le(SystemLogs::getActionTime, endDate);
+         }
+
+         queryWrapper.orderByDesc(SystemLogs::getActionTime);
+
+         List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
+
+         // 转换为DTO
+         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(log -> {
+             LogSearchDTO dto = new LogSearchDTO();
+             BeanUtils.copyProperties(log, dto);
+             // 设置操作人姓名
+             if (log.getAdminId() != null) {
+                 Admin admin = adminService.getById(log.getAdminId());
+                 if (admin != null) {
+                     dto.setOperator(admin.getName());
+                 } else {
+                     dto.setOperator("未知用户");
+                 }
+             } else {
+                 dto.setOperator("系统");
+             }
+             return dto;
+         }).collect(Collectors.toList());
+
+         return new PageInfo<>(logSearchDTOList);
+     }
+
+    /**
+      * 导出系统日志
+      * @param params 搜索参数
+      * @return 导出的文件流
+      */
+     @Override
+     public byte[] exportSystemLogs(Map<String, Object> params) {
+         // 获取分页参数，默认为第1页，每页1000条
+         int pageNum = params.get("pageNum") != null ? (Integer) params.get("pageNum") : 1;
+         int pageSize = params.get("pageSize") != null ? (Integer) params.get("pageSize") : 1000;
+         
+         LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>();
+
+         // 根据搜索参数构建查询条件
+         if (params.get("actionType") != null && !"".equals(params.get("actionType")) && !"null".equals(params.get("actionType"))) {
+             queryWrapper.eq(SystemLogs::getActionType, params.get("actionType"));
+         }
+         if (params.get("result") != null && !"".equals(params.get("result")) && !"null".equals(params.get("result"))) {
+             queryWrapper.eq(SystemLogs::getResult, params.get("result"));
+         }
+         if (params.get("operator") != null && !"".equals(params.get("operator")) && !"null".equals(params.get("operator"))) {
+             String operatorName = (String) params.get("operator");
+             LambdaQueryWrapper<Admin> adminQuery = new LambdaQueryWrapper<>();
+             adminQuery.like(Admin::getName, operatorName);
+             List<Admin> admins = adminService.list(adminQuery);
+             List<Long> adminIds = admins.stream().map(Admin::getId).collect(Collectors.toList());
+             if (!adminIds.isEmpty()) {
+                 queryWrapper.in(SystemLogs::getAdminId, adminIds);
+             } else {
+                 queryWrapper.eq(SystemLogs::getAdminId, -1L);
+             }
+         }
+         if (params.get("startDate") != null && !"".equals(params.get("startDate")) && !"null".equals(params.get("startDate"))) {
+             // 设置开始时间为当天的00:00:00
+             LocalDateTime startDate = java.time.LocalDate.parse((String)params.get("startDate")).atStartOfDay();
+             queryWrapper.ge(SystemLogs::getActionTime, startDate);
+         }
+         if (params.get("endDate") != null && !"".equals(params.get("endDate")) && !"null".equals(params.get("endDate"))) {
+             // 设置结束时间为当天的23:59:59
+             java.time.LocalDate endDateVal = java.time.LocalDate.parse((String)params.get("endDate"));
+             LocalDateTime endDate = endDateVal.atTime(23, 59, 59);
+             queryWrapper.le(SystemLogs::getActionTime, endDate);
+         }
+
+         queryWrapper.orderByDesc(SystemLogs::getActionTime);
+
+         // 使用分页查询获取数据
+         PageHelper.startPage(pageNum, pageSize);
+         List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
+
+         // 转换为DTO并导出
+         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(log -> {
+             LogSearchDTO dto = new LogSearchDTO();
+             BeanUtils.copyProperties(log, dto);
+             // 设置操作人姓名
+             if (log.getAdminId() != null) {
+                 Admin admin = adminService.getById(log.getAdminId());
+                 if (admin != null) {
+                     dto.setOperator(admin.getName());
+                 } else {
+                     dto.setOperator("未知用户");
+                 }
+             } else {
+                 dto.setOperator("系统");
+             }
+             return dto;
+         }).collect(Collectors.toList());
+
+         // 导出为Excel或CSV文件，这里简化处理，返回占位字节数组
+         return exportLogsAsBytes(logSearchDTOList);
+     }
+
+    /**
+     * 清理系统日志
+     * @param days 保留天数，删除超过此天数的日志
+     */
     @Override
-    public PageInfo<LogSearchDTO> getLogs(int pageNum, int pageSize) {
-
-        PageHelper.startPage(pageNum,pageSize);
-
-        LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>()
-                .orderByDesc(SystemLogs::getActionTime);
-
-        List<LogSearchDTO> list = systemLogsMapper.selectList(queryWrapper).stream().map(
-                LogSearchDTO::fromEnetity
-        ).toList();
-
-        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(list);
-        pageInfo.setTotal(list.size());
-
-        return pageInfo;
+    @Transactional(rollbackFor = Exception.class)
+    public void cleanSystemLogs(int days) {
+        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(days);
+        
+        LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.lt(SystemLogs::getActionTime, cutoffDate);
+        
+        systemLogsMapper.delete(queryWrapper);
+        
+        log.info("清理了 {} 条历史系统日志，保留 {} 天", 
+            systemLogsMapper.selectCount(new QueryWrapper<>()), days);
     }
 
-    @Override
-    public PageInfo<LogSearchDTO> searchLogs(LogSearchDTO logSearchDTO, int pageNum, int pageSize) {
-
-        LambdaQueryWrapper<SystemLogs> queryWrapper
-                =new LambdaQueryWrapper<>();
-        queryWrapper.orderByDesc(SystemLogs::getActionTime)
-
-                .like(SystemLogs::getActionType,logSearchDTO.getActionType())
-                .like(SystemLogs::getActionDesc,logSearchDTO.getActionDesc())
-                .like(SystemLogs::getIpAddress,logSearchDTO.getIpAddress())
-                .like(SystemLogs::getDeviceInfo,logSearchDTO.getDeviceInfo())
-                .like(SystemLogs::getResult,logSearchDTO.getResult())
-                .like(SystemLogs::getFailureReason,logSearchDTO.getFailureReason());
-
-        if (logSearchDTO.getStartTime() != null) {
-            queryWrapper.ge(SystemLogs::getActionTime,logSearchDTO.getStartTime());
-        }
-        if (logSearchDTO.getEndTime() != null) {
-            queryWrapper.le(SystemLogs::getActionTime,logSearchDTO.getEndTime());
-        }
-
-        PageHelper.startPage(pageNum,pageSize);
-        List<SystemLogs> list = systemLogsMapper.selectList(queryWrapper);
-        List<LogSearchDTO> logSearchDTOList = list.stream().map(
-                LogSearchDTO::fromEnetity
-                        ).toList();
-        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(logSearchDTOList);
-        pageInfo.setTotal(logSearchDTOList.size());
-        return pageInfo;
-
-
-    }
+    // 辅助方法：将日志列表导出为字节数组
+     private byte[] exportLogsAsBytes(List<LogSearchDTO> logList) {
+         // 这里实现导出逻辑，例如生成CSV或Excel文件
+         // 简化实现，返回空数组
+         // 实际实现应该使用POI或其他库来生成Excel文件
+         return new byte[0];
+     }
 
 
     /**
@@ -738,6 +940,118 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         }
     }
 
+
+
+
+    /**
+     *系统日志
+     * **/
+
+
+    /**
+     * 日志查询
+     * **/
+
+    /**
+     * 获取系统日志列表
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    @Override
+    public PageInfo<LogSearchDTO> getLogs(int pageNum, int pageSize) {
+
+        PageHelper.startPage(pageNum,pageSize);
+
+        LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>()
+                .orderByDesc(SystemLogs::getActionTime);
+
+        List<LogSearchDTO> list = systemLogsMapper.selectList(queryWrapper).stream().map(
+                LogSearchDTO::fromEnetity
+        ).toList();
+
+        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(list);
+        pageInfo.setTotal(list.size());
+
+        return pageInfo;
+    }
+
+    /**
+     * 搜索系统日志
+     * @param logSearchDTO
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    @Override
+    public PageInfo<LogSearchDTO> searchLogs(LogSearchDTO logSearchDTO, int pageNum, int pageSize) {
+        LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<>();
+        
+        // 只有在参数不为null且非空时才添加查询条件
+        if (logSearchDTO != null) {
+            if (logSearchDTO.getActionType() != null && !logSearchDTO.getActionType().isEmpty()) {
+                queryWrapper.like(SystemLogs::getActionType, logSearchDTO.getActionType());
+            }
+            if (logSearchDTO.getActionDesc() != null && !logSearchDTO.getActionDesc().isEmpty()) {
+                queryWrapper.like(SystemLogs::getActionDesc, logSearchDTO.getActionDesc());
+            }
+            if (logSearchDTO.getIpAddress() != null && !logSearchDTO.getIpAddress().isEmpty()) {
+                queryWrapper.like(SystemLogs::getIpAddress, logSearchDTO.getIpAddress());
+            }
+            if (logSearchDTO.getDeviceInfo() != null && !logSearchDTO.getDeviceInfo().isEmpty()) {
+                queryWrapper.like(SystemLogs::getDeviceInfo, logSearchDTO.getDeviceInfo());
+            }
+            if (logSearchDTO.getResult() != null && !logSearchDTO.getResult().isEmpty()) {
+                queryWrapper.like(SystemLogs::getResult, logSearchDTO.getResult());
+            }
+            if (logSearchDTO.getFailureReason() != null && !logSearchDTO.getFailureReason().isEmpty()) {
+                queryWrapper.like(SystemLogs::getFailureReason, logSearchDTO.getFailureReason());
+            }
+        }
+
+        // 时间范围查询 - 从前端传递的dateRange参数中提取开始和结束时间
+        if (logSearchDTO != null && logSearchDTO.getStartTime() != null) {
+            // 设置开始时间为当天的00:00:00
+            LocalDateTime startOfDay = logSearchDTO.getStartTime().withHour(0).withMinute(0).withSecond(0).withNano(0);
+            queryWrapper.ge(SystemLogs::getActionTime, startOfDay);
+        }
+        if (logSearchDTO != null && logSearchDTO.getEndTime() != null) {
+            // 设置结束时间为当天的23:59:59
+            LocalDateTime endOfDay = logSearchDTO.getEndTime().withHour(23).withMinute(59).withSecond(59).withNano(999_999_999);
+            queryWrapper.le(SystemLogs::getActionTime, endOfDay);
+        }
+
+        // 按时间降序排列
+        queryWrapper.orderByDesc(SystemLogs::getActionTime);
+
+        PageHelper.startPage(pageNum, pageSize);
+        List<SystemLogs> list = systemLogsMapper.selectList(queryWrapper);
+        
+        // 转换为DTO并设置操作人姓名
+        List<LogSearchDTO> logSearchDTOList = list.stream().map(log -> {
+            LogSearchDTO dto = LogSearchDTO.fromEnetity(log);
+            // 设置操作人姓名
+            if (log.getAdminId() != null) {
+                Admin admin = adminService.getById(log.getAdminId());
+                if (admin != null) {
+                    dto.setOperator(admin.getName());
+                } else {
+                    dto.setOperator("未知用户");
+                }
+            } else {
+                dto.setOperator("系统");
+            }
+            return dto;
+        }).collect(Collectors.toList());
+        
+        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(logSearchDTOList);
+        return pageInfo;
+    }
+
+
+    /**
+     * 日志管理
+     * **/
 
 
 }

@@ -1,6 +1,8 @@
 package com.example.demo.Controller;
 
 
+import com.example.demo.annotation.SystemLog;
+import com.example.demo.annotation.SystemLogType;
 import com.example.demo.exception.BussinessException;
 import com.example.demo.response.R;
 import com.example.demo.response.ResponseCode;
@@ -35,6 +37,7 @@ public class CommonController {
 //    @CrossOrigin
     @Operation(summary = "获取验证码", description = "生成并返回验证码图片和ID")
     @GetMapping("/common/getKaptcha")
+    @SystemLog(value = "生成验证码", logType = SystemLogType.SECURITY_SETTINGS)
     public R<Captcha> getKaptcha(){
         String captchText = defaultKaptcha.createText();
         

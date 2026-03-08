@@ -4,6 +4,8 @@ package com.example.demo.Controller;
 import cn.dev33.satoken.stp.StpUtil;
 import com.example.demo.DTO.LoginDTO;
 import com.example.demo.annotation.OperationLog;
+import com.example.demo.annotation.SystemLog;
+import com.example.demo.annotation.SystemLogType;
 import com.example.demo.response.R;
 import com.example.demo.Service.LoginService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,7 +28,7 @@ public class LoginController {
     @Autowired
     private LoginService loginService;
 
-    @OperationLog(module = "登录模块",operationType = "LOGIN",value = "用户登录")
+    @SystemLog(value = "用户登录", logType = SystemLogType.LOGIN)
     @Operation(summary = "用户登录", description = "用户登录并返回token")
     @PostMapping("/login")  // 使用PostMapping处理POST请求
     @CrossOrigin
@@ -36,7 +38,7 @@ public class LoginController {
     }
 
 
-    @OperationLog(module = "登录模块",operationType = "LOGOUT",value = "用户登出")
+    @SystemLog(value = "用户登出", logType = SystemLogType.LOGIN)
     @Operation(summary = "用户登出", description = "用户登出并清理token")
     @PostMapping("/logout")
     public  R<String> logout(){

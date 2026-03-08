@@ -41,4 +41,13 @@ public interface ISystemSettingsService  extends IService<SystemSettings> {
     PageInfo<LogSearchDTO> getLogs(int pageNum, int pageSize);
 
     PageInfo<LogSearchDTO> searchLogs(LogSearchDTO logSearchDTO, int pageNum, int pageSize);
+
+    // 系统日志相关方法
+    PageInfo<LogSearchDTO> getSystemLogs(int pageNum, int pageSize);
+
+    PageInfo<LogSearchDTO> searchSystemLogs(java.util.Map<String, Object> params, int pageNum, int pageSize);
+
+    byte[] exportSystemLogs(java.util.Map<String, Object> params);
+
+    void cleanSystemLogs(int days);
 }

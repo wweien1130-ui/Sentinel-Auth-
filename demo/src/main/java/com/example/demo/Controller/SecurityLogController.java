@@ -5,6 +5,8 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.example.demo.DTO.ChangePasswordDTO;
 import com.example.demo.VO.LoginDeviceVO;
 import com.example.demo.VO.SecurityLogVO;
+import com.example.demo.annotation.SystemLog;
+import com.example.demo.annotation.SystemLogType;
 import com.example.demo.response.R;
 import com.example.demo.Service.ISecurityLogService;
 import com.github.pagehelper.PageInfo;
@@ -40,6 +42,7 @@ public class SecurityLogController {
      * **/
     @Operation(summary = "修改密码")
     @PostMapping("/changePassword")
+    @SystemLog(value = "修改密码", logType = SystemLogType.PASSWORD_CHANGE)
     public R<Void> changePassword(@RequestBody ChangePasswordDTO changePasswordDTO) {
         long adminId = StpUtil.getLoginIdAsLong();
         securityLogService.changePassword(adminId, changePasswordDTO);
@@ -74,6 +77,7 @@ public class SecurityLogController {
 
     @PostMapping("/forceLogout")
     @Operation(summary = "强制下线设备")
+    @SystemLog(value = "强制下线设备", logType = SystemLogType.SECURITY_SETTINGS)
     public R<Void> forceLogout(@RequestBody Map<String, String> params) {
 
         securityLogService.forceLogout(params);

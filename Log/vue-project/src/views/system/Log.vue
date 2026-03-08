@@ -18,7 +18,7 @@
             <el-select v-model="searchForm.actionType" placeholder="请选择操作类型">
               <el-option label="所有类型" value="" />
               <el-option label="登录" value="LOGIN" />
-              <el-option label="修改密码" value="CHANGE_PASSWORD" />
+              <el-option label="修改密码" value="PASSWORD_CHANGE" />
               <el-option label="安全设置" value="SECURITY_SETTINGS" />
               <el-option label="系统设置" value="SYSTEM_SETTINGS" />
             </el-select>
@@ -199,8 +199,18 @@ const handleSearch = async () => {
     // 模拟查询操作
     console.log('查询日志:', searchForm)
 
+    // 将dateRange转换为startTime和endTime
+    const searchParams = {
+      ...searchForm,
+      startTime: searchForm.dateRange && searchForm.dateRange.length > 0 ? searchForm.dateRange[0] : null,
+      endTime: searchForm.dateRange && searchForm.dateRange.length > 1 ? searchForm.dateRange[1] : null,
+    }
+
+    // 删除dateRange字段，避免后端混淆
+    delete searchParams.dateRange
+
     // 实际项目中这里应该调用后端API
-    const response = await systemApi.searchLogs(searchForm, logPage.current, logPage.size)
+    const response = await systemApi.searchSystemLogs(searchParams, logPage.current, logPage.size)
     logList.value = response.data.list || []
     logPage.total = response.data.total || 0
 
@@ -216,7 +226,7 @@ const handleReset = () => {
   searchForm.result = ''
   searchForm.dateRange = []
   logPage.current = 1
-  handleSearch()
+  loadLogs() // 重置后加载所有日志
 }
 
 // 导出日志
@@ -225,8 +235,18 @@ const handleExport = async () => {
     // 模拟导出操作
     console.log('导出日志')
 
+    // 将dateRange转换为startTime和endTime
+    const exportParams = {
+      ...searchForm,
+      startTime: searchForm.dateRange && searchForm.dateRange.length > 0 ? searchForm.dateRange[0] : null,
+      endTime: searchForm.dateRange && searchForm.dateRange.length > 1 ? searchForm.dateRange[1] : null,
+    }
+
+    // 删除dateRange字段，避免后端混淆
+    delete exportParams.dateRange
+
     // 实际项目中这里应该调用后端API
-    // await systemApi.exportLogs(searchForm)
+    await systemApi.exportSystemLogs(exportParams)
 
     ElMessage.success('导出成功')
   } catch (error) {
@@ -250,10 +270,10 @@ const handleClean = () => {
       console.log('清理日志')
 
       // 实际项目中这里应该调用后端API
-      // await systemApi.cleanLogs()
+      await systemApi.cleanSystemLogs(30) // 清理30天前的日志
 
       ElMessage.success('清理成功')
-      handleSearch()
+      loadLogs() // 重新加载日志
     } catch (error) {
       ElMessage.error('清理失败')
     }
@@ -281,7 +301,7 @@ const loadLogs = async () => {
     console.log('加载日志数据')
 
     // 实际项目中这里应该调用后端API
-    const response = await systemApi.getLogs(logPage.current, logPage.size)
+    const response = await systemApi.getSystemLogs(logPage.current, logPage.size)
     logList.value = response.data.list || []
     logPage.total = response.data.total || 0
   } catch (error) {

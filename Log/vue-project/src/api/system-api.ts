@@ -92,6 +92,19 @@ export const systemApi = {
     },
 
     /**
+     * 获取系统日志列表
+     * @param pageNum
+     * @param pageSize
+     * @returns
+     * * */
+    getSystemLogs: (pageNum: number, pageSize: number) => {
+        return get('/admin/system/systemLogs', {
+            pageNum,
+            pageSize
+        })
+    },
+
+    /**
      * 搜索日志
      * @param params
      * @param pageNum
@@ -100,6 +113,21 @@ export const systemApi = {
      * * */
     searchLogs: (params: any, pageNum: number, pageSize: number) => {
         return post('/admin/system/searchLogs', {
+            ...params,
+            pageNum,
+            pageSize
+        })
+    },
+
+    /**
+     * 搜索系统日志
+     * @param params
+     * @param pageNum
+     * @param pageSize
+     * @returns
+     * * */
+    searchSystemLogs: (params: any, pageNum: number, pageSize: number) => {
+        return post('/admin/system/searchSystemLogs', {
             ...params,
             pageNum,
             pageSize
@@ -118,10 +146,32 @@ export const systemApi = {
     },
 
     /**
+     * 导出系统日志
+     * @param params
+     * @returns
+     * * */
+    exportSystemLogs: (params: any) => {
+        return post('/admin/system/exportSystemLogs', params, {
+            responseType: 'blob'
+        })
+    },
+
+    /**
      * 清理日志
      * @returns
      * * */
     cleanLogs: () => {
         return post('/admin/system/cleanLogs', {})
+    },
+
+    /**
+     * 清理系统日志
+     * @param days 保留天数
+     * @returns
+     * * */
+    cleanSystemLogs: (days: number) => {
+        return post('/admin/system/cleanSystemLogs', {}, {
+            params: { days }
+        })
     }
 }

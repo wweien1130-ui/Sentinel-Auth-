@@ -6,9 +6,12 @@ import com.example.demo.DTO.SystemDTO.BackUpDTO.BackUpSettingDTO;
 import com.example.demo.DTO.SystemDTO.SystemBasicDTO.SystemBasicDTO;
 import com.example.demo.DTO.SystemDTO.SystemLogDTO.LogSearchDTO;
 import com.example.demo.Entity.SystemLogs;
+import com.example.demo.annotation.SystemLog;
+import com.example.demo.annotation.SystemLogType;
 import com.example.demo.response.R;
 import com.example.demo.Service.ISystemSettingsService;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +28,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/admin/system")
+@Slf4j
 public class SystemSettingsController {
 
     @Autowired
@@ -44,6 +48,7 @@ public class SystemSettingsController {
      * 保存基础设置
      * **/
     @PostMapping("/saveBasicSettings")
+    @SystemLog(value = "修改基础设置", logType = SystemLogType.SYSTEM_SETTINGS)
     public R<Void>  saveBasicSettings(@RequestBody SystemBasicDTO s){
         systemSettingsService.saveBasicSettings(s);
         return R.success();
@@ -63,6 +68,7 @@ public class SystemSettingsController {
      * 保存备份设置
      * **/
     @PostMapping("/saveBackupSettings")
+    @SystemLog(value = "保存备份设置", logType = SystemLogType.SYSTEM_SETTINGS)
     public R<Void> saveBackupSettings(@RequestBody BackUpSettingDTO bs){
         systemSettingsService.saveBackupSettings(bs);
         return R.success("保存成功");
@@ -73,6 +79,7 @@ public class SystemSettingsController {
      * 创建备份
      */
     @PostMapping("/createBackup")
+    @SystemLog(value = "创建系统备份", logType = SystemLogType.SYSTEM_SETTINGS)
     public R<Void> createBackup(@RequestBody BackUpSettingDTO bs){
         try {
             systemSettingsService.createBackup(bs);
@@ -86,6 +93,7 @@ public class SystemSettingsController {
      * 清理备份
      * **/
     @PostMapping("/deleteBackup")
+    @SystemLog(value = "删除备份文件", logType = SystemLogType.SYSTEM_SETTINGS)
     public R<Void> deleteBackup(@RequestBody Map<String,String> params){
         String fileName = params.get("fileName");
         systemSettingsService.deleteBackup(fileName);
@@ -121,9 +129,64 @@ public class SystemSettingsController {
     @PostMapping("/searchLogs")
     public R<PageInfo<LogSearchDTO>>  searchLogs(
             @RequestBody LogSearchDTO logSearchDTO,
-            @RequestParam int pageNum, @RequestParam int pageSize){
+            @RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize){
         PageInfo<LogSearchDTO> pageInfo = systemSettingsService.searchLogs(logSearchDTO, pageNum, pageSize);
         return R.data(pageInfo);
+    }
+
+    /**
+     * 获取系统日志列表
+     * **/
+    @GetMapping("/systemLogs")
+    public R<PageInfo<LogSearchDTO>> getSystemLogs(@RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize){
+        PageInfo<LogSearchDTO> pageInfo = systemSettingsService.getSystemLogs(pageNum, pageSize);
+        return R.data(pageInfo);
+    }
+
+    /**
+     * 搜索系统日志
+     * **/
+    @PostMapping("/searchSystemLogs")
+    public R<PageInfo<LogSearchDTO>> searchSystemLogs(
+            @RequestBody Map<String, Object> params,
+            @RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize){
+        PageInfo<LogSearchDTO> pageInfo = systemSettingsService.searchSystemLogs(params, pageNum, pageSize);
+        return R.data(pageInfo);
+    }
+
+    /**
+     * 导出系统日志
+     * **/
+    @PostMapping("/exportSystemLogs")
+    public void exportSystemLogs(
+            @RequestBody(required = false) Map<String, Object> params,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "1000") int pageSize,
+            javax.servlet.http.HttpServletResponse response){
+        try {
+            // 将分页参数添加到params中
+            if (params == null) {
+                params = new java.util.HashMap<>();
+            }
+            params.put("pageNum", pageNum);
+            params.put("pageSize", pageSize);
+            
+            byte[] data = systemSettingsService.exportSystemLogs(params);
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition", "attachment; filename=system_logs.xlsx");
+            response.getOutputStream().write(data);
+        } catch (Exception e) {
+            log.error("导出系统日志失败", e);
+        }
+    }
+
+    /**
+     * 清理系统日志
+     * **/
+    @PostMapping("/cleanSystemLogs")
+    public R<Void> cleanSystemLogs(@RequestParam int days){
+        systemSettingsService.cleanSystemLogs(days);
+        return R.success("系统日志清理成功");
     }
 
 }

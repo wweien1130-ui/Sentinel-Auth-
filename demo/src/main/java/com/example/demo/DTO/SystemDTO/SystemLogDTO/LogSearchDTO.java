@@ -57,6 +57,11 @@ public class LogSearchDTO {
      */
     private String failureReason;
 
+    /**
+     * 操作人
+     */
+    private String operator;
+
 
     public static LogSearchDTO fromEnetity(SystemLogs entity) {
         LogSearchDTO dto = new LogSearchDTO();
