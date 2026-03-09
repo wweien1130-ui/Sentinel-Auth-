@@ -1,0 +1,62 @@
+import { get, post, del } from '@/utils/request'
+
+export const userApi = {
+  /**
+   * 获取用户列表（分页查询）
+   * @param params 查询条件
+   * @param pageNum 页码（前端固定传递）
+   * @param pageSize 每页大小（前端固定传递）
+   * @returns R<PageInfo<List<Admin>>>
+   */
+  queryPageList: (params: any, pageNum: number, pageSize: number) => {
+    return post(`/admin/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+  },
+
+  /**
+   * 新增用户
+   * @param params 用户信息
+   * @param file 头像文件（可选）
+   * @returns R<>
+   */
+  add: (params: any, file?: File) => {
+    const formData = new FormData()
+    formData.append('admin', JSON.stringify(params))
+    if (file) {
+      formData.append('file', file)
+    }
+    return post('admin/addWithAvatar', formData)
+  },
+
+  /**
+   * 修改用户
+   * @param params 用户信息
+   * @param file 头像文件（可选）
+   * @returns R<>
+   */
+  update: (params: any, file?: File) => {
+    const formData = new FormData()
+    formData.append('admin', JSON.stringify(params))
+    if (file) {
+      formData.append('file', file)
+    }
+    return post('admin/updateWithAvatar', formData)
+  },
+
+  /**
+   * 删除用户
+   * @param id 用户 ID
+   * @returns R<>
+   */
+  delete: (id: number) => {
+    return del(`admin/delete/${id}`, {})
+  },
+
+  /**
+   * 批量删除用户
+   * @param ids 用户 ID 数组
+   * @returns R<>
+   */
+  batchDelete: (ids: number[]) => {
+    return del('admin/batchDelete', ids)
+  }
+}

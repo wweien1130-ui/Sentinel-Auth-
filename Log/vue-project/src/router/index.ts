@@ -61,6 +61,45 @@ const router = createRouter({
           component: () => import('../views/admin/Log.vue')
         },
 
+        // 用户管理路由
+        {
+          path: '/user/list',
+          name: 'UserList',
+          component: () => import('../views/user/User.vue')
+        },
+        {
+          path: '/user/add',
+          name: 'UserAdd',
+          component: () => import('../views/user/AddUser.vue')
+        },
+        {
+          path: '/user/role',
+          name: 'UserRole',
+          component: () => import('../views/user/Role.vue')
+        },
+        {
+          path: '/user/permission',
+          name: 'UserPermission',
+          component: () => import('../views/user/Permission.vue')
+        },
+
+        // 组织管理路由
+        {
+          path: '/organization',
+          name: 'Organization',
+          component: () => import('../views/organization/Organization.vue')
+        },
+        {
+          path: '/department',
+          name: 'Department',
+          component: () => import('../views/organization/Department.vue')
+        },
+        {
+          path: '/position',
+          name: 'Position',
+          component: () => import('../views/organization/Position.vue')
+        },
+
         // 系统设置路由
         {
           path: '/system/basic',
