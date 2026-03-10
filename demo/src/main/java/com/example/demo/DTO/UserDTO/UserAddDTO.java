@@ -9,6 +9,13 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 
 public class UserAddDTO {
+
+    /**
+     * 用户ID
+     * **/
+    private Long id;
+
+
     /**
      * 用户名
      */
@@ -49,12 +56,11 @@ public class UserAddDTO {
     private String headurl;
 
 
-    // 用于接收前端传递的ID（在添加时不使用，但在编辑时有用）
-    private Long id;
+
 
     // 确认密码字段，用于验证
-    @TableField(exist = false)
-    private String confirmPassword;
+//    @TableField(exist = false)
+//    private String confirmPassword;
 
 
 }

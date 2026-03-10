@@ -47,7 +47,7 @@ export const userApi = {
    * @param id 用户 ID
    * @returns R<>
    */
-  delete: (id: number) => {
+  delete: (id: any) => {
     return del(`users/delete/${id}`, {})
   },
 

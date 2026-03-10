@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -82,12 +83,53 @@ public class UsersController {
 
 
 
-    @PostMapping("/updateWithAvatar")
+    @PostMapping(value = "/updateWithAvatar", consumes = "application/json")
     public R<UserListDTO>  updateWithAvatar(@RequestBody UserAddDTO userAddDTO){
         UserListDTO userListDTO = usersService.updateWithAvatar(userAddDTO);
         return R.data(userListDTO);
     }
 
+
+    @PostMapping(value = "/updateWithAvatar", consumes = "multipart/form-data")
+    public R<String> updateWithAvatarAndFile(@RequestParam("users")String usersJson,
+                                 @RequestParam(value = "file",required = false)
+                                 MultipartFile file) throws Exception {
+
+
+        //解析用户信息JSON
+        ObjectMapper objectMapper = new ObjectMapper();
+        UserAddDTO userAddDTO = objectMapper.readValue(usersJson,UserAddDTO.class);
+
+        String avatarUrl = null;
+        //如果有头像文件上传，则处理文件
+        if(file != null && !file.isEmpty()){
+            //上传头像到OSS
+            avatarUrl = usersService.uploadAvatar(file);
+        }
+
+        //设置头像URL
+        userAddDTO.setHeadurl(avatarUrl);
+
+        //更新用户
+        usersService.updateWithAvatar(userAddDTO);
+
+        return R.success("更新成功");
+    }
+
+
+    @DeleteMapping("/delete/{id}")
+    public R<UserListDTO>  deleteWithAvatar(@PathVariable Integer id){
+        usersService.removeById((id));
+        return R.success("删除成功");
+    }
+
+
+    @DeleteMapping("/batchDelete")
+    public R<UserListDTO>  batchDelete(@RequestBody List<Integer> ids){
+        usersService.removeByIds(ids);
+        return R.success("批量删除成功");
+
+    }
 
 
 

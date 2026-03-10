@@ -185,7 +185,7 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
                 continue;
             }
 
-            String username = adminService.getById(adminId).getName();
+            String username = adminService.getById(adminId).getUsername();
 
 
 //            String deviceIdentifier = username + "|" + log.getDeviceInfo() + "|" + log.getIpAddress();

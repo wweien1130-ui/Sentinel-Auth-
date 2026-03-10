@@ -53,18 +53,18 @@ public class AdminController {
     */
 
 
-//    @OperationLog(module = "管理员管理",operationType = "SELECT",value = "查询管理员信息")
-    @Operation(summary = "查询管理员信息")
-    @GetMapping("/list")
-//    @CrossOrigin
-    public R<List<Admin>> list (){
-
-
-        LambdaQueryWrapper<Admin> queryWrapper = new LambdaQueryWrapper<>();
-//        queryWrapper.eq()
-        List<Admin> list = adminService.list();
-        return R.data(list);
-    }
+////    @OperationLog(module = "管理员管理",operationType = "SELECT",value = "查询管理员信息")
+//    @Operation(summary = "查询管理员信息")
+//    @GetMapping("/list")
+////    @CrossOrigin
+//    public R<List<Admin>> list (){
+//
+//
+//        LambdaQueryWrapper<Admin> queryWrapper = new LambdaQueryWrapper<>();
+////        queryWrapper.eq()
+//        List<Admin> list = adminService.list();
+//        return R.data(list);
+//    }
 
 
 //    @OperationLog(module = "管理员管理",operationType = "SELECT",value = "查询管理员信息(分页查询)")
@@ -77,6 +77,7 @@ public class AdminController {
 
         queryWrapper.like(admin.getName()!=null,Admin::getName,admin.getName());
         queryWrapper.like(admin.getTel()!=null, Admin::getTel,admin.getTel());
+        queryWrapper.eq(Admin::getIsAdmin, 1);
 //        queryWrapper.eq(Admin::getSex)
         PageHelper.startPage(pageNum,pageSize);
         List<Admin> list = adminService.list(queryWrapper);

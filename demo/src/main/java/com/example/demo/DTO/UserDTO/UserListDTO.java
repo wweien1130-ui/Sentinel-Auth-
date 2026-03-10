@@ -9,6 +9,12 @@ import java.time.LocalDate;
 
 @Data
 public class UserListDTO {
+
+    /**
+     * 用户ID
+     * **/
+    private Long id;
+
     /**
      * 用户名
      */

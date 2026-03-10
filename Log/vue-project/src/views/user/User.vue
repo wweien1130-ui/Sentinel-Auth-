@@ -131,7 +131,7 @@
             <el-button type="primary" size="small" @click="handleEdit(scope.row)">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="handleDelete(scope.row)">
+            <el-button type="danger" size="small" @click="handleDelete(scope.row.id)">
               删除
             </el-button>
           </template>
@@ -264,14 +264,14 @@ const handleEdit = (row: User) => {
 }
 
 // 删除
-const handleDelete = (row: User) => {
+const handleDelete = (id: number) => {
   ElMessageBox.confirm('确定要删除该用户吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
     try {
-      await userApi.delete(row.id)
+      await userApi.delete(id)
       ElMessage.success('删除成功')
       loadData()
     } catch (error) {

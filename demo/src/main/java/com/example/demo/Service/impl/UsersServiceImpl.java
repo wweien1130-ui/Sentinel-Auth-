@@ -160,10 +160,23 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
         String username = ud.getUsername();
 
 
-        LambdaQueryWrapper<Users> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Users::getUsername,username);
+//        LambdaQueryWrapper<Users> queryWrapper = new LambdaQueryWrapper<>();
+//        queryWrapper.eq(Users::getUsername,username);
 
-        Users users = usersMapper.selectOne(queryWrapper);
+        // Users users = usersMapper.selectOne(queryWrapper);
+
+        Users users = null;
+        if (ud.getId() != null) {
+            users = usersMapper.selectById(ud.getId());
+        } else if (ud.getUsername() != null) {
+            LambdaQueryWrapper<Users> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(Users::getUsername, ud.getUsername());
+            users = usersMapper.selectOne(queryWrapper);
+        }
+        if (users == null) {
+            throw new IllegalArgumentException("用户不存在，无法更新");
+        }
+
         if(ud.getName() != null &&  !ud.getName().trim().isEmpty()){
             if (!users.getName().equals(ud.getName())) {
                 users.setName(ud.getName());

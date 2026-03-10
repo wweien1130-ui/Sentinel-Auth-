@@ -49,10 +49,10 @@ export const adminApi = {
 
 
   /**
-     * 删除管理员
-     * @param param
-     * @returns
-     * **/
+   * 删除管理员
+   * @returns
+   * @param id
+   * **/
     delete:(id:any)=>{
         return del('admin/delete/' + id,{})
     },
