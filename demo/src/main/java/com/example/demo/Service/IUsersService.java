@@ -1,0 +1,30 @@
+package com.example.demo.Service;
+
+import com.example.demo.DTO.UserDTO.UserAddDTO;
+import com.example.demo.DTO.UserDTO.UserListDTO;
+import com.example.demo.Entity.Users;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.github.pagehelper.PageInfo;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.Map;
+
+/**
+ * <p>
+ * 用户表 服务类
+ * </p>
+ *
+ * @author author
+ * @since 2026-03-10
+ */
+public interface IUsersService extends IService<Users> {
+
+    PageInfo<UserListDTO> queryPageList(Map<String, Object> params, Integer pageNum, Integer pageSize);
+
+    void addWithAvatar(UserAddDTO userAddDTO);
+
+    String uploadAvatar(MultipartFile file) throws Exception;
+
+    UserListDTO updateWithAvatar(UserAddDTO userAddDTO);
+}

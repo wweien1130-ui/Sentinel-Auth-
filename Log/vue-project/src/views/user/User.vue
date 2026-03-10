@@ -141,8 +141,8 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-          v-model:current-page="queryForm.pageNum"
-          v-model:page-size="queryForm.pageSize"
+          :current-page="queryForm.pageNum"
+          :page-size="queryForm.pageSize"
           :page-sizes="[10, 20, 50, 100]"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
@@ -206,22 +206,25 @@ const loadData = async () => {
   try {
     listLoading.value = true
     const params = {
-      username: queryForm.username,
-      name: queryForm.name,
-      tel: queryForm.tel
+      username: queryForm.username.trim(),
+      name: queryForm.name.trim(),
+      tel: queryForm.tel.trim()
     }
-    
+
     // 处理日期范围
     if (dateRange.value && dateRange.value.length === 2) {
-      params['dateRange'] = dateRange.value
+      (params as any).dateRange = dateRange.value
     }
 
     const response = await userApi.queryPageList(params, queryForm.pageNum, queryForm.pageSize)
-    
+
     // 处理后端返回的数据结构 R<PageInfo<List<Admin>>>
-    if (response.data && response.data.data) {
-      tableData.value = response.data.data.list || []
-      total.value = Number(response.data.data.total) || 0
+    // response.data 是 R 对象的 data 字段，里面包含 PageInfo
+    if (response.data) {
+      tableData.value = response.data.list || []
+      total.value = Number(response.data.total) || 0
+      console.log('Response:', response)
+      console.log('Table data:', response.data.list)
     } else {
       tableData.value = []
       total.value = 0
@@ -304,14 +307,18 @@ const handleSelectionChange = (selection: User[]) => {
 
 // 页码变化
 const handleCurrentChange = (page: number) => {
+  console.log('页码变化:', page)
   queryForm.pageNum = page
+  console.log('当前页码:', queryForm.pageNum)
   loadData()
 }
 
 // 每页大小变化
 const handleSizeChange = (size: number) => {
+  console.log('每页大小变化:', size)
   queryForm.pageSize = size
   queryForm.pageNum = 1
+  console.log('新的页码:', queryForm.pageNum, '新的页大小:', queryForm.pageSize)
   loadData()
 }
 

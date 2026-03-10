@@ -16,6 +16,7 @@ import com.example.demo.Service.ISecurityLogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.util.ClientInfoUtil;
 import com.example.demo.util.PasswordUtil;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -125,25 +126,31 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
      * **/
     public PageInfo<SecurityLogVO> getLoginLogs(int pageNum, int pageSize) {
 
-        //1.通过PageHelper进分页查询
+        //1.通过 PageHelper 进行分页查询
         PageHelper.startPage(pageNum,pageSize);
 
         //2.查询安全日志，按照时间倒序排序
-        List<SecurityLog> securityLogs = list(
+        // 使用 Page 对象接收查询结果，保留分页信息
+        Page<SecurityLog> securityLogsPage = (Page<SecurityLog>) list(
                 new LambdaQueryWrapper<SecurityLog>()
                         .ne(SecurityLog::getActionType, "login")
                         .orderByDesc(SecurityLog::getActionType)
         );
 
-        //3.将SecurityLog转换为SecurityLogVO
-        List<SecurityLogVO> voList = securityLogs.stream().map(
+        //3.将 SecurityLog 转换为 SecurityLogVO
+        List<SecurityLogVO> voList = securityLogsPage.stream().map(
                 SecurityLogVO::fromEntity
         ).toList();
 
-        //4.将List转换为PageInfo格式返回
-        return new PageInfo<SecurityLogVO>(voList);
-
-
+        //4.创建 PageInfo 并设置正确的总数
+        PageInfo<SecurityLogVO> pageInfo = new PageInfo<>(voList);
+        pageInfo.setTotal(securityLogsPage.getTotal());
+        pageInfo.setPageNum(securityLogsPage.getPageNum());
+        pageInfo.setPageSize(securityLogsPage.getPageSize());
+        pageInfo.setPages(securityLogsPage.getPages());
+//        pageInfo.setHasNextPage(securityLogsPage.isHasNextPage());
+//        pageInfo.setHasPreviousPage(securityLogsPage.isHasPreviousPage());
+        return pageInfo;
     }
 
 

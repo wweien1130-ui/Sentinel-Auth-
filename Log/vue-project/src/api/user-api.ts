@@ -6,10 +6,10 @@ export const userApi = {
    * @param params 查询条件
    * @param pageNum 页码（前端固定传递）
    * @param pageSize 每页大小（前端固定传递）
-   * @returns R<PageInfo<List<Admin>>>
+   * @returns R<PageInfo<List<users>>>
    */
   queryPageList: (params: any, pageNum: number, pageSize: number) => {
-    return post(`/admin/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+    return post(`/users/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
   /**
@@ -20,11 +20,11 @@ export const userApi = {
    */
   add: (params: any, file?: File) => {
     const formData = new FormData()
-    formData.append('admin', JSON.stringify(params))
+    formData.append('users', JSON.stringify(params))
     if (file) {
       formData.append('file', file)
     }
-    return post('admin/addWithAvatar', formData)
+    return post('users/addWithAvatar', formData)
   },
 
   /**
@@ -35,11 +35,11 @@ export const userApi = {
    */
   update: (params: any, file?: File) => {
     const formData = new FormData()
-    formData.append('admin', JSON.stringify(params))
+    formData.append('users', JSON.stringify(params))
     if (file) {
       formData.append('file', file)
     }
-    return post('admin/updateWithAvatar', formData)
+    return post('users/updateWithAvatar', formData)
   },
 
   /**
@@ -48,7 +48,7 @@ export const userApi = {
    * @returns R<>
    */
   delete: (id: number) => {
-    return del(`admin/delete/${id}`, {})
+    return del(`users/delete/${id}`, {})
   },
 
   /**
@@ -57,6 +57,6 @@ export const userApi = {
    * @returns R<>
    */
   batchDelete: (ids: number[]) => {
-    return del('admin/batchDelete', ids)
+    return del('users/batchDelete', ids)
   }
 }

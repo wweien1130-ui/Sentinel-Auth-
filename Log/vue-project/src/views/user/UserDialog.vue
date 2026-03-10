@@ -12,24 +12,29 @@
       :rules="formRules"
       label-width="100px"
     >
-      <el-form-item label="用户名" prop="username">
+      <el-form-item label="用户名" prop="username" v-if="!isEditMode">
         <el-input
           v-model="formData.username"
           placeholder="请输入用户名"
-          :disabled="isEditMode"
         />
       </el-form-item>
+      <!-- 编辑模式下显示用户名，但不允许修改 -->
+      <el-form-item label="用户名" v-if="isEditMode">
+        <div>{{ formData.username }}</div>
+      </el-form-item>
 
-      <el-form-item label="密码" prop="userpwd">
+      <el-form-item label="密码" prop="userpwd" v-if="!isEditMode">
         <el-input
           v-model="formData.userpwd"
           type="password"
           placeholder="请输入密码"
           show-password
-          :disabled="isEditMode"
         />
-        <div v-if="isEditMode" style="font-size: 12px; color: #999; margin-top: 5px">
-          编辑模式下不能修改用户名和密码
+      </el-form-item>
+      <!-- 编辑模式下显示提示信息 -->
+      <el-form-item label="密码" v-if="isEditMode">
+        <div style="font-size: 12px; color: #999;">
+          编辑模式下不能修改密码，如需修改请在个人设置中进行
         </div>
       </el-form-item>
 
@@ -129,11 +134,11 @@ const formData = reactive({
 // 表单验证规则
 const formRules: FormRules = {
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { required: !isEditMode.value, message: '请输入用户名', trigger: 'blur' },
     { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
   ],
   userpwd: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
+    { required: !isEditMode.value, message: '请输入密码', trigger: 'blur' },
     { min: 6, message: '密码长度不能少于 6 个字符', trigger: 'blur' }
   ],
   name: [
@@ -245,8 +250,8 @@ const handleSubmit = async () => {
 
       const params = {
         id: formData.id,
-        username: formData.username,
-        userpwd: formData.userpwd,
+        ...(isEditMode.value ? {} : { username: formData.username }),  // 编辑模式下不包含用户名字段
+        ...(isEditMode.value ? {} : { userpwd: formData.userpwd }),  // 编辑模式下不包含密码字段
         name: formData.name,
         sex: formData.sex,
         tel: formData.tel,

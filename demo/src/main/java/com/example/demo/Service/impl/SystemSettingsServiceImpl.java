@@ -20,6 +20,7 @@ import com.example.demo.Service.AdminService;
 import com.example.demo.Service.ISystemSettingsService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.exception.BussinessException;
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -427,12 +428,24 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
          LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>()
                  .orderByDesc(SystemLogs::getActionTime);
 
-         List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
+         // 使用 Page 对象接收查询结果，保留分页信息
+         Page<SystemLogs> logsPage = (Page<SystemLogs>) systemLogsMapper.selectList(queryWrapper);
 
-         // 转换为DTO
-         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(LogSearchDTO::fromEnetity).collect(Collectors.toList());
+         // 转换为 DTO
+         List<LogSearchDTO> logSearchDTOList = logsPage.stream()
+                 .map(LogSearchDTO::fromEnetity)
+                 .collect(Collectors.toList());
 
-         return new PageInfo<>(logSearchDTOList);
+         // 创建 PageInfo 并设置正确的总数
+         PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(logSearchDTOList);
+         pageInfo.setTotal(logsPage.getTotal());
+         pageInfo.setPageNum(logsPage.getPageNum());
+         pageInfo.setPageSize(logsPage.getPageSize());
+         pageInfo.setPages(logsPage.getPages());  // 设置总页数
+//         pageInfo.setHasNextPage(logsPage.isHasNextPage());
+//         pageInfo.setHasPreviousPage(logsPage.isHasPreviousPage());
+         
+         return pageInfo;
      }
 
     /**
@@ -458,7 +471,7 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
          if (params.get("operator") != null && !"".equals(params.get("operator")) && !"null".equals(params.get("operator"))) {
              // 通过关联查询操作人姓名
              String operatorName = (String) params.get("operator");
-             // 这里需要根据操作人名称查找对应的adminId
+             // 这里需要根据操作人名称查找对应的 adminId
              LambdaQueryWrapper<Admin> adminQuery = new LambdaQueryWrapper<>();
              adminQuery.like(Admin::getName, operatorName);
              List<Admin> admins = adminService.list(adminQuery);
@@ -466,17 +479,17 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
              if (!adminIds.isEmpty()) {
                  queryWrapper.in(SystemLogs::getAdminId, adminIds);
              } else {
-                 // 如果找不到对应的用户，设置一个无效的ID以返回空结果
+                 // 如果找不到对应的用户，设置一个无效的 ID 以返回空结果
                  queryWrapper.eq(SystemLogs::getAdminId, -1L);
              }
          }
          if (params.get("startDate") != null && !"".equals(params.get("startDate")) && !"null".equals(params.get("startDate"))) {
-             // 设置开始时间为当天的00:00:00
+             // 设置开始时间为当天的 00:00:00
              LocalDateTime startDate = java.time.LocalDate.parse((String)params.get("startDate")).atStartOfDay();
              queryWrapper.ge(SystemLogs::getActionTime, startDate);
          }
          if (params.get("endDate") != null && !"".equals(params.get("endDate")) && !"null".equals(params.get("endDate"))) {
-             // 设置结束时间为当天的23:59:59
+             // 设置结束时间为当天的 23:59:59
              java.time.LocalDate endDateVal = java.time.LocalDate.parse((String)params.get("endDate"));
              LocalDateTime endDate = endDateVal.atTime(23, 59, 59);
              queryWrapper.le(SystemLogs::getActionTime, endDate);
@@ -484,12 +497,24 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
 
          queryWrapper.orderByDesc(SystemLogs::getActionTime);
 
-         List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
+         // 使用 Page 对象接收查询结果，保留分页信息
+         Page<SystemLogs> logsPage = (Page<SystemLogs>) systemLogsMapper.selectList(queryWrapper);
 
-         // 转换为DTO
-         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(LogSearchDTO::fromEnetity).collect(Collectors.toList());
+         // 转换为 DTO
+         List<LogSearchDTO> logSearchDTOList = logsPage.stream()
+                 .map(LogSearchDTO::fromEnetity)
+                 .collect(Collectors.toList());
 
-         return new PageInfo<>(logSearchDTOList);
+         // 创建 PageInfo 并设置正确的总数
+         PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(logSearchDTOList);
+         pageInfo.setTotal(logsPage.getTotal());
+         pageInfo.setPageNum(logsPage.getPageNum());
+         pageInfo.setPageSize(logsPage.getPageSize());
+         pageInfo.setPages(logsPage.getPages());
+//         pageInfo.setHasNextPage(logsPage.isHasNextPage());
+//         pageInfo.setHasPreviousPage(logsPage.isHasPreviousPage());
+
+         return pageInfo;
      }
 
     /**
@@ -921,13 +946,16 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         LambdaQueryWrapper<SystemLogs> queryWrapper = new LambdaQueryWrapper<SystemLogs>()
                 .orderByDesc(SystemLogs::getActionTime);
 
-        List<LogSearchDTO> list = systemLogsMapper.selectList(queryWrapper).stream().map(
+        // 使用 Page 对象接收查询结果，保留分页信息
+        Page<SystemLogs> logsPage = (Page<SystemLogs>) systemLogsMapper.selectList(queryWrapper);
+        
+        // 转换为 DTO，并创建 PageInfo（保留分页信息）
+        List<LogSearchDTO> list = logsPage.stream().map(
                 LogSearchDTO::fromEnetity
         ).toList();
 
         PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(list);
-        pageInfo.setTotal(list.size());
-
+        pageInfo.setTotal(logsPage.getTotal());
         return pageInfo;
     }
 
@@ -980,26 +1008,16 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         queryWrapper.orderByDesc(SystemLogs::getActionTime);
 
         PageHelper.startPage(pageNum, pageSize);
-        List<SystemLogs> list = systemLogsMapper.selectList(queryWrapper);
+        Page<SystemLogs> systemLogsPage = (Page<SystemLogs>)systemLogsMapper.selectList(queryWrapper);
         
         // 转换为DTO并设置操作人姓名
-        List<LogSearchDTO> logSearchDTOList = list.stream().map(log -> {
-            LogSearchDTO dto = LogSearchDTO.fromEnetity(log);
-//            // 设置操作人
-//            if (log.getAdminId() != null) {
-//                Admin admin = adminService.getById(log.getAdminId());
-//                if (admin != null) {
-//                    dto.setOperator(admin.getName());
-//                } else {
-//                    dto.setOperator("未知用户");
-//                }
-//            } else {
-//                dto.setOperator("系统");
-//            }
-            return dto;
-        }).collect(Collectors.toList());
-        
-        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(logSearchDTOList);
+        List<LogSearchDTO> list1 = systemLogsPage.stream().map(
+                LogSearchDTO::fromEnetity
+        ).toList();
+
+        PageInfo<LogSearchDTO> pageInfo = new PageInfo<>(list1);
+        pageInfo.setTotal(systemLogsPage.getTotal());
+
         return pageInfo;
     }
 
