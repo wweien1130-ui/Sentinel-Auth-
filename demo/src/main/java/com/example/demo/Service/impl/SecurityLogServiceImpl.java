@@ -171,6 +171,13 @@ public class SecurityLogServiceImpl extends ServiceImpl<SecurityLogMapper, Secur
             // 创建设备标识：用户名+设备信息+IP地址
             Long adminId = log.getAdminId();
 
+            //当adminId在users表中查不到对应的用户信息时，说明该用户已被删除，删除该条记录
+            if(adminService.getById(adminId) == null){
+                //删除该条记录
+                removeById(log.getId());
+                continue;
+            }
+
             String username = adminService.getById(adminId).getName();
 
 

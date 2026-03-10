@@ -86,4 +86,8 @@ public class SecurityLog {
     private String token;
 
 
+//    @TableField("operator")
+//    private String operator;
+
+
 }

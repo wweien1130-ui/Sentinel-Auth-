@@ -33,12 +33,10 @@ public class SystemLogAspect {
     @Autowired
     private AdminService adminService;
 
-
     @Autowired
     private ClientInfoUtil clientInfo;
     @Autowired
     private ISystemSettingsService iSystemSettingsService;
-
 
     @Around("@annotation(com.example.demo.annotation.SystemLog)")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -50,24 +48,41 @@ public class SystemLogAspect {
         String methodName = joinPoint.getSignature().toShortString();
         log.info("========== AOP拦截到方法: {} ==========", methodName);
 
+        // 检查是否是登录相关的操作，避免在认证失败时出现循环
+        String fullMethodName = joinPoint.getSignature().toString();
+        boolean isAuthRelated = fullMethodName.contains("login") ||
+                fullMethodName.contains("Login") ||
+                fullMethodName.contains("authenticate") ||
+                fullMethodName.contains("Authenticate");
+
         // 在方法执行前获取用户信息（特别是对于登出操作）
         Long adminIdBefore = null;
         String operatorBefore = "guest";
         try {
             boolean isLogin = StpUtil.isLogin();
             log.info("方法执行前 - 用户是否登录: {}", isLogin);
-            if (isLogin) {
+            if (isLogin && !isAuthRelated) { // 在认证相关操作中不获取用户信息，避免循环
                 Object loginId = StpUtil.getLoginId();
                 log.info("方法执行前 - 登录ID: {}", loginId);
                 adminIdBefore = Long.parseLong(loginId.toString());
                 Admin admin = adminService.getById(adminIdBefore);
                 if (admin != null) {
-                    operatorBefore = admin.getName();
+                    operatorBefore = admin.getName() != null ? admin.getName() : "未知用户";  // 防止name字段为null
                     log.info("方法执行前 - 获取到用户信息: id={}, name={}", adminIdBefore, operatorBefore);
+                } else {
+                    log.warn("根据ID {} 未能找到对应的管理员信息", adminIdBefore);
+                    operatorBefore = "未知用户";
                 }
+            } else if (!isLogin && !isAuthRelated) {
+                // 未登录且非认证相关操作
+                operatorBefore = "未登录用户";
+            } else if (isAuthRelated) {
+                // 认证相关操作，使用特殊标识
+                operatorBefore = "认证操作";
             }
         } catch (Exception e) {
             log.warn("方法执行前获取用户信息失败: {}", e.getMessage());
+            // 发生异常时，保持默认值
         }
 
         try {
@@ -80,7 +95,7 @@ public class SystemLogAspect {
             long executeTime = endTime - startTime;
 
             try {
-                saveSystemLog(joinPoint, result, exception, executeTime, adminIdBefore, operatorBefore);
+                saveSystemLog(joinPoint, result, exception, executeTime, adminIdBefore, operatorBefore, isAuthRelated);
             } catch (Exception e) {
                 log.error("保存系统日志失败", e);
             }
@@ -89,10 +104,8 @@ public class SystemLogAspect {
         return result;
     }
 
-
-
     private void saveSystemLog(ProceedingJoinPoint joinPoint, Object result, Exception exception, long executeTime
-            , Long adminIdBefore, String operatorBefore) {
+            , Long adminIdBefore, String operatorBefore, boolean isAuthRelated) {
         SystemLogs systemLog = new SystemLogs();
 
         // 获取请求信息
@@ -122,11 +135,14 @@ public class SystemLogAspect {
         }
 
         // 设置操作人：优先使用预先获取的用户信息，如果获取失败则尝试从当前会话获取
-        if (adminIdBefore != null) {
+        if (adminIdBefore != null && !isAuthRelated) {
             systemLog.setAdminId(adminIdBefore);
+            // 设置操作人名称，即使adminId存在但admin对象为null也要处理
+            systemLog.setOperator(operatorBefore != null ? operatorBefore : "未知用户");
         } else {
-            // 如果无法获取到用户ID，设置为默认值或根据具体情况处理
-            systemLog.setAdminId(-1L); // 使用-1表示未知用户，或者可以设置为null（如果数据库允许）
+            // 如果无法获取到用户ID，或为认证相关操作，设置为默认值
+            systemLog.setAdminId(-1L); // 使用-1表示未知用户
+            systemLog.setOperator(operatorBefore != null ? operatorBefore : "未知用户");
         }
 
         // 设置操作结果
@@ -135,12 +151,23 @@ public class SystemLogAspect {
             systemLog.setFailureReason(exception.getMessage());
         }
 
-        // 保存系统日志
-        log.info("准备保存系统日志：操作类型={}, 操作描述={}, 操作人={}, 结果={}",
-                systemLog.getActionType(),
-                systemLog.getActionDesc(),
-                systemLog.getAdminId(),
-                systemLog.getResult());
+        // 保存系统日志，但在认证失败时避免记录过多日志造成刷屏
+        if (exception != null && isAuthRelated) {
+            // 对于认证失败的操作，只记录关键信息
+            log.info("认证相关系统日志：操作类型={}, 操作描述={}, 操作人={}, 结果={}, 异常={}",
+                    systemLog.getActionType(),
+                    systemLog.getActionDesc(),
+                    systemLog.getAdminId(),
+                    systemLog.getResult(),
+                    exception.getMessage());
+        } else {
+            log.info("准备保存系统日志：操作类型={}, 操作描述={}, 操作人={}, 结果={}",
+                    systemLog.getActionType(),
+                    systemLog.getActionDesc(),
+                    systemLog.getAdminId(),
+                    systemLog.getResult());
+        }
+
         systemLogsMapper.insert(systemLog);
 
         log.debug("系统日志保存成功：{} - {} - {}",

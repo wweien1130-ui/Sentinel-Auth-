@@ -60,6 +60,8 @@ public class AdminController {
     public R<List<Admin>> list (){
 
 
+        LambdaQueryWrapper<Admin> queryWrapper = new LambdaQueryWrapper<>();
+//        queryWrapper.eq()
         List<Admin> list = adminService.list();
         return R.data(list);
     }
@@ -75,6 +77,7 @@ public class AdminController {
 
         queryWrapper.like(admin.getName()!=null,Admin::getName,admin.getName());
         queryWrapper.like(admin.getTel()!=null, Admin::getTel,admin.getTel());
+//        queryWrapper.eq(Admin::getSex)
         PageHelper.startPage(pageNum,pageSize);
         List<Admin> list = adminService.list(queryWrapper);
         PageInfo<Admin> pageInfo = new PageInfo<>(list);

@@ -1,5 +1,6 @@
 package com.example.demo.Entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -70,6 +71,10 @@ public class SystemLogs implements Serializable {
      * 失败原因
      */
     private String failureReason;
+
+
+    @TableField("operator")
+    private String operator;
 
 
 }

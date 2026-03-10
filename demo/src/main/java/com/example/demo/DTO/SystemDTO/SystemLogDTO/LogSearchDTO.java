@@ -60,7 +60,7 @@ public class LogSearchDTO {
     /**
      * 操作人
      */
-    private String operator;
+//    private String operator;
 
 
     public static LogSearchDTO fromEnetity(SystemLogs entity) {

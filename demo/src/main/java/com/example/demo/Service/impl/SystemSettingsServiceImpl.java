@@ -430,22 +430,7 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
          List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
 
          // 转换为DTO
-         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(log -> {
-             LogSearchDTO dto = new LogSearchDTO();
-             BeanUtils.copyProperties(log, dto);
-             // 设置操作人姓名
-             if (log.getAdminId() != null) {
-                 Admin admin = adminService.getById(log.getAdminId());
-                 if (admin != null) {
-                     dto.setOperator(admin.getName());
-                 } else {
-                     dto.setOperator("未知用户");
-                 }
-             } else {
-                 dto.setOperator("系统");
-             }
-             return dto;
-         }).collect(Collectors.toList());
+         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(LogSearchDTO::fromEnetity).collect(Collectors.toList());
 
          return new PageInfo<>(logSearchDTOList);
      }
@@ -502,22 +487,7 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
          List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
 
          // 转换为DTO
-         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(log -> {
-             LogSearchDTO dto = new LogSearchDTO();
-             BeanUtils.copyProperties(log, dto);
-             // 设置操作人姓名
-             if (log.getAdminId() != null) {
-                 Admin admin = adminService.getById(log.getAdminId());
-                 if (admin != null) {
-                     dto.setOperator(admin.getName());
-                 } else {
-                     dto.setOperator("未知用户");
-                 }
-             } else {
-                 dto.setOperator("系统");
-             }
-             return dto;
-         }).collect(Collectors.toList());
+         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(LogSearchDTO::fromEnetity).collect(Collectors.toList());
 
          return new PageInfo<>(logSearchDTOList);
      }
@@ -573,22 +543,7 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
          List<SystemLogs> systemLogs = systemLogsMapper.selectList(queryWrapper);
 
          // 转换为DTO并导出
-         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(log -> {
-             LogSearchDTO dto = new LogSearchDTO();
-             BeanUtils.copyProperties(log, dto);
-             // 设置操作人姓名
-             if (log.getAdminId() != null) {
-                 Admin admin = adminService.getById(log.getAdminId());
-                 if (admin != null) {
-                     dto.setOperator(admin.getName());
-                 } else {
-                     dto.setOperator("未知用户");
-                 }
-             } else {
-                 dto.setOperator("系统");
-             }
-             return dto;
-         }).collect(Collectors.toList());
+         List<LogSearchDTO> logSearchDTOList = systemLogs.stream().map(LogSearchDTO::fromEnetity).collect(Collectors.toList());
 
          // 导出为Excel或CSV文件，这里简化处理，返回占位字节数组
          return exportLogsAsBytes(logSearchDTOList);
@@ -1030,17 +985,17 @@ public class SystemSettingsServiceImpl extends ServiceImpl<SystemSettingsMapper,
         // 转换为DTO并设置操作人姓名
         List<LogSearchDTO> logSearchDTOList = list.stream().map(log -> {
             LogSearchDTO dto = LogSearchDTO.fromEnetity(log);
-            // 设置操作人姓名
-            if (log.getAdminId() != null) {
-                Admin admin = adminService.getById(log.getAdminId());
-                if (admin != null) {
-                    dto.setOperator(admin.getName());
-                } else {
-                    dto.setOperator("未知用户");
-                }
-            } else {
-                dto.setOperator("系统");
-            }
+//            // 设置操作人
+//            if (log.getAdminId() != null) {
+//                Admin admin = adminService.getById(log.getAdminId());
+//                if (admin != null) {
+//                    dto.setOperator(admin.getName());
+//                } else {
+//                    dto.setOperator("未知用户");
+//                }
+//            } else {
+//                dto.setOperator("系统");
+//            }
             return dto;
         }).collect(Collectors.toList());
         
