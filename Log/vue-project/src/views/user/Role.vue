@@ -63,8 +63,8 @@
 
         <el-table-column label="状态" align="center" header-align="center">
           <template #default="scope">
-            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'">
-              {{ scope.row.status === '1' ? '启用' : '禁用' }}
+            <el-tag :type="scope.row.status === 1 || scope.row.status === '1' ? 'success' : 'danger'">
+              {{ scope.row.status === 1 || scope.row.status === '1' ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -154,6 +154,44 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 权限设置对话框 -->
+    <el-dialog
+      v-model="permissionDialogVisible"
+      title="权限设置"
+      width="500px"
+      :close-on-click-modal="false"
+    >
+      <div class="permission-dialog-content">
+        <div class="role-info">
+          <span class="label">当前角色：</span>
+          <span class="value">{{ currentRole?.roleName }}</span>
+        </div>
+        
+        <div class="permission-tree-container">
+          <el-tree
+            ref="permissionTreeRef"
+            v-loading="permissionLoading"
+            :data="permissionTree"
+            :props="treeProps"
+            show-checkbox
+            node-key="id"
+            :default-checked-keys="checkedPermissions"
+            :default-expand-all="true"
+            check-strictly
+          />
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="permissionDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="handlePermissionSubmit" :loading="permissionLoading">
+            保存
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -162,6 +200,8 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Search, Refresh, Plus } from '@element-plus/icons-vue'
 import Constants from '@/utils/constants'
+import { roleApi } from '@/api/role-api'
+import { permissionApi } from '@/api/permission-api'
 
 // 定义角色类型
 interface Role {
@@ -174,16 +214,21 @@ interface Role {
 }
 
 // 列表数据
-const tableData = ref<Role[]>([
-  { id: 1, roleName: '超级管理员', roleCode: 'super_admin', description: '拥有系统所有权限', status: '1', createTime: '2024-01-01 10:00:00' },
-  { id: 2, roleName: '管理员', roleCode: 'admin', description: '拥有系统管理权限', status: '1', createTime: '2024-01-02 10:00:00' },
-  { id: 3, roleName: '普通用户', roleCode: 'user', description: '普通用户权限', status: '1', createTime: '2024-01-03 10:00:00' },
-  { id: 4, roleName: '访客', roleCode: 'guest', description: '只读权限', status: '0', createTime: '2024-01-04 10:00:00' }
-])
+
+
+// const tableData = ref<Role[]>([])
+// const tableData = ref<Role[]>([
+//   { id: 1, roleName: '超级管理员', roleCode: 'super_admin', description: '拥有系统所有权限', status: '1', createTime: '2024-01-01 10:00:00' },
+//   { id: 2, roleName: '管理员', roleCode: 'admin', description: '拥有系统管理权限', status: '1', createTime: '2024-01-02 10:00:00' },
+//   { id: 3, roleName: '普通用户', roleCode: 'user', description: '普通用户权限', status: '1', createTime: '2024-01-03 10:00:00' },
+//   { id: 4, roleName: '访客', roleCode: 'guest', description: '只读权限', status: '0', createTime: '2024-01-04 10:00:00' }
+// ])
+
+const tableData = ref<Role[]>([])
 // 加载状态
 const listLoading = ref(false)
 // 总条数
-const total = ref(4)
+const total = ref(0)
 // 对话框显示状态
 const dialogVisible = ref(false)
 // 是否为编辑模式
@@ -192,6 +237,20 @@ const isEditMode = ref(false)
 const submitLoading = ref(false)
 // 表单引用
 const formRef = ref<FormInstance>()
+
+// 权限设置相关变量
+const permissionDialogVisible = ref(false)
+const permissionLoading = ref(false)
+const permissionTreeRef = ref()
+const currentRole = ref<Role | null>(null)
+const permissionTree = ref<any[]>([])
+const checkedPermissions = ref<number[]>([])
+
+// 树形组件配置
+const treeProps = {
+  children: 'children',
+  label: 'name'
+}
 
 // 查询表单
 const queryForm = reactive({
@@ -217,7 +276,7 @@ const roleRules: FormRules = {
   ],
   roleCode: [
     { required: true, message: '请输入角色编码', trigger: 'blur' },
-    { pattern: /^[a-z_]+$/, message: '角色编码只能包含小写字母和下划线', trigger: 'blur' }
+    { pattern: /^[a-zA-Z_][a-zA-Z0-9_-]*$/, message: '角色编码只能包含字母、数字、下划线和横线，且不能以数字开头', trigger: 'blur' }
   ]
 }
 
@@ -227,12 +286,30 @@ const dialogTitle = computed(() => {
 })
 
 // 加载数据
-const loadData = () => {
-  listLoading.value = true
-  // 模拟加载数据
-  setTimeout(() => {
+const loadData = async () => {
+  try {
+    listLoading.value = true
+    
+    const params = {
+      roleName: queryForm.roleName.trim(),
+      status: queryForm.status
+    }
+
+    const response = await roleApi.queryPageList(params, queryForm.pageNum, queryForm.pageSize)
+
+    if (response.data) {
+      tableData.value = response.data.list || []
+      total.value = Number(response.data.total) || 0
+    } else {
+      tableData.value = []
+      total.value = 0
+    }
+  } catch (error) {
+    ElMessage.error('加载角色列表失败')
+    console.error(error)
+  } finally {
     listLoading.value = false
-  }, 500)
+  }
 }
 
 // 搜索
@@ -268,38 +345,122 @@ const handleEdit = (row: Role) => {
 }
 
 // 权限设置
-const handlePermission = (row: Role) => {
-  ElMessage.info('权限设置功能开发中...')
-  // 可以跳转到权限设置页面或打开权限设置对话框
+const handlePermission = async (row: Role) => {
+  if (!row || !row.id) {
+    ElMessage.error('角色信息不完整')
+    return
+  }
+
+  currentRole.value = row
+  permissionDialogVisible.value = true
+  permissionLoading.value = true
+  checkedPermissions.value = []
+
+  try {
+    // 获取权限树
+    const treeResponse = await permissionApi.queryTreeList()
+        console.log('权限树响应:', treeResponse)
+
+    if (treeResponse.data) {
+      permissionTree.value = treeResponse.data
+            console.log('权限树数据:', permissionTree.value)
+
+    } else {
+      permissionTree.value = []
+    }
+
+    // 获取角色当前权限
+    const permResponse = await roleApi.getRolePermissions(row.id)
+        console.log('角色权限响应:', permResponse)
+
+    if (permResponse.data && Array.isArray(permResponse.data)) {
+      checkedPermissions.value = permResponse.data
+      console.log('已勾选权限:', checkedPermissions.value)
+    } else {
+      checkedPermissions.value = []
+    }
+  } catch (error) {
+    ElMessage.error('加载权限数据失败')
+    console.error(error)
+  } finally {
+    permissionLoading.value = false
+  }
+}
+
+// 保存权限设置
+const handlePermissionSubmit = async () => {
+  if (!currentRole.value || !currentRole.value.id) {
+    ElMessage.error('角色信息不完整')
+    return
+  }
+
+  const checkedNodes = permissionTreeRef.value?.getCheckedKeys() || []
+  permissionLoading.value = true
+
+  try {
+    await roleApi.assignPermissions(currentRole.value.id, checkedNodes)
+    ElMessage.success('权限保存成功')
+    permissionDialogVisible.value = false
+  } catch (error) {
+    ElMessage.error('权限保存失败')
+    console.error(error)
+  } finally {
+    permissionLoading.value = false
+  }
 }
 
 // 删除
-const handleDelete = (row: Role) => {
-  ElMessageBox.confirm(`确定要删除角色"${row.roleName}"吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(() => {
+const handleDelete = async (row: Role) => {
+  if (!row || !row.id) {
+    ElMessage.error('角色信息不完整，无法删除')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm(`确定要删除角色"${row.roleName}"吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+
+    await roleApi.delete(row.id)
     ElMessage.success('删除成功')
     loadData()
-  }).catch(() => {})
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败')
+      console.error(error)
+    }
+  }
 }
 
 // 提交表单
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (!formRef.value) return
 
-  formRef.value.validate((valid) => {
-    if (!valid) return
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
 
-    submitLoading.value = true
-    setTimeout(() => {
-      submitLoading.value = false
-      dialogVisible.value = false
-      ElMessage.success(isEditMode.value ? '修改成功' : '新增成功')
-      loadData()
-    }, 500)
-  })
+  submitLoading.value = true
+  try {
+    if (isEditMode.value && roleForm.id) {
+      // 更新角色
+      await roleApi.update(roleForm)
+      ElMessage.success('修改成功')
+    } else {
+      // 新增角色
+      await roleApi.add(roleForm)
+      ElMessage.success('新增成功')
+    }
+    
+    dialogVisible.value = false
+    loadData()
+  } catch (error) {
+    ElMessage.error(isEditMode.value ? '修改失败' : '新增失败')
+    console.error(error)
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 // 重置表单
@@ -373,5 +534,35 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.permission-dialog-content {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.role-info {
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f5f7fa;
+  border-radius: 4px;
+}
+
+.role-info .label {
+  font-weight: bold;
+  color: #606266;
+}
+
+.role-info .value {
+  color: #409eff;
+  margin-left: 10px;
+}
+
+.permission-tree-container {
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  padding: 10px;
+  max-height: 300px;
+  overflow-y: auto;
 }
 </style>

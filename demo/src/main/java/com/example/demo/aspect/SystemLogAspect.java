@@ -148,7 +148,12 @@ public class SystemLogAspect {
         // 设置操作结果
         systemLog.setResult(exception == null ? "SUCCESS" : "FAILED");
         if (exception != null) {
-            systemLog.setFailureReason(exception.getMessage());
+            // 限制失败原因的长度，防止数据库截断错误
+            String failureReason = exception.getMessage();
+            if (failureReason != null && failureReason.length() > 500) {
+                failureReason = failureReason.substring(0, 500) + "...(省略)";
+            }
+            systemLog.setFailureReason(failureReason);
         }
 
         // 保存系统日志，但在认证失败时避免记录过多日志造成刷屏

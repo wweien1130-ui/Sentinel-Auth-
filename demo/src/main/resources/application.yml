@@ -30,10 +30,21 @@ spring:
 
 
   redis:
-    host: 192.168.115.128
-    port: 6379
+#    host: 192.168.115.128
+#    port: 6379
+#    password: 696903
+#    database: 0
+    # Redis密码，与您的sentinel.conf配置一致
     password: 696903
-    database: 0
+    sentinel:
+      master: mymaster  # 指定master名称，与sentinel.conf中的配置一致
+      nodes: # 指定Redis Sentinel集群节点
+        - 192.168.115.128:27001
+        - 192.168.115.128:27002
+        - 192.168.115.128:27003
+    database: 0  # 使用的数据库编号
+
+
     timeout: 2000ms
     lettuce:
       pool:
@@ -80,12 +91,21 @@ sa-token:
 
 
   # Redis存储详细配置
-  redis:
-    database: 0
-    host: 192.168.115.128
-    port: 6379
-    password: 696903
-    timeout: 2000
+#  redis:
+##    database: 0
+##    host: 192.168.115.128
+##    port: 6379
+##    password: 696903
+#    timeout: 2000
+#    database: 0  # 使用的数据库编号
+#    password: 696903  # Redis密码，与您的sentinel.conf配置一致
+#    sentinel:
+#      master: mymaster  # 指定master名称，与sentinel.conf中的配置一致
+#      nodes: # 指定Redis Sentinel集群节点
+#        - 192.168.115.128:27001
+#        - 192.168.115.128:27002
+#        - 192.168.115.128:27003
+
 
 
 
