@@ -1,7 +1,9 @@
 package com.example.demo.Service;
 
+import com.example.demo.DTO.PermissionDTO.PermissionDTO;
 import com.example.demo.Entity.Permissions;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.example.demo.VO.PermissionTreeVO;
 
 import java.util.List;
 
@@ -15,6 +17,8 @@ import java.util.List;
  */
 public interface IPermissionsService extends IService<Permissions> {
 
-    List<Permissions> queryTreeList();
+    List<PermissionTreeVO> queryTreeList();
+
+    void add(PermissionDTO pd);
 
 }

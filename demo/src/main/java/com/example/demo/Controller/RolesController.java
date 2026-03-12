@@ -32,8 +32,7 @@ public class RolesController {
     @Autowired
     private IRolesService rolesService;
 
-    @Autowired
-    private IRolePermissionsService rolePermissionsService;
+
 
 
     @PostMapping("/list")

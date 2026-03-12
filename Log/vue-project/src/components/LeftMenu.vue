@@ -65,6 +65,10 @@
           <el-icon><Key /></el-icon>
           <span>权限设置</span>
         </el-menu-item>
+        <el-menu-item index="3-5" route="/user/permission-manage">
+          <el-icon><Setting /></el-icon>
+          <span>权限管理</span>
+        </el-menu-item>
       </el-sub-menu>
 
       <!-- 管理员信息 -->

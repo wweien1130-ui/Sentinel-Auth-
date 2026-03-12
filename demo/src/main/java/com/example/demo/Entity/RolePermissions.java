@@ -44,6 +44,10 @@ public class RolePermissions implements Serializable {
     @TableField("permission_id")
     private Long permissionId;
 
+
+    @TableField(exist = false)
+    private String code;
+
     /**
      * 分配人ID
      */

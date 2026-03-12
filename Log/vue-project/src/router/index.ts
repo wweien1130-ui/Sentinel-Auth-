@@ -82,6 +82,11 @@ const router = createRouter({
           name: 'UserPermission',
           component: () => import('../views/user/Permission.vue')
         },
+        {
+          path: '/user/permission-manage',
+          name: 'PermissionManage',
+          component: () => import('../views/user/PermissionManage.vue')
+        },
 
         // 组织管理路由
         {

@@ -2,8 +2,8 @@ import { get, post, del } from '@/utils/request'
 
 export const permissionApi = {
   /**
-   * 获取权限列表（树形结构）
-   * @returns R<List<Permission>>
+   * 获取权限列表（VO树形结构）
+   * @returns R<List<PermissionVO>>
    */
   queryTreeList: () => {
     return get('permissions/tree', {})

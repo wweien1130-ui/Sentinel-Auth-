@@ -35,6 +35,12 @@ public class Permissions implements Serializable {
     private Long id;
 
     /**
+     * 系统功能名称
+     */
+    private String label;
+
+
+    /**
      * 权限名称
      */
     private String name;
@@ -106,6 +112,7 @@ public class Permissions implements Serializable {
      * 更新时间
      */
     private LocalDateTime updatedAt;
+
 
 
 }

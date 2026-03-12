@@ -141,6 +141,8 @@ import {
   Download,
   Refresh
 } from '@element-plus/icons-vue'
+import {roleApi} from "@/api/role-api.ts";
+import {permissionApi} from "@/api/permission-api.ts";
 
 // 角色列表
 const roleList = ref([
@@ -154,6 +156,7 @@ const roleList = ref([
 const selectedRoleId = ref<number | null>(null)
 
 // 权限树数据
+/*
 const permissionTree = ref([
   {
     id: 1,
@@ -310,6 +313,11 @@ const permissionTree = ref([
     ]
   }
 ])
+  */
+const permissionTree = ref([])
+
+
+
 
 // 树配置
 const defaultProps = {
@@ -346,16 +354,23 @@ const handleRoleChange = (roleId: number) => {
 }
 
 // 加载角色权限
-const loadRolePermissions = (roleId: number) => {
+const loadRolePermissions = async(roleId: number) => {
   // 模拟加载权限
-  selectedPermissions.value = [
+
+ /* selectedPermissions.value = [
     { id: 111, name: '查看', code: 'user:view', type: '按钮' },
     { id: 112, name: '新增', code: 'user:add', type: '按钮' }
-  ]
-  
+  ]*/
+
+  //从后端获取角色的真实权限
+  const response =await roleApi.getRolePermissions(roleId)
+  const permissionIds = response.data
+
   // 设置树的选中状态
   if (treeRef.value) {
-    treeRef.value.setCheckedKeys([111, 112])
+    treeRef.value.setCheckedKeys(permissionIds)
+    // 更新已选权限列表
+    updateSelectedPermissions()
   }
 }
 
@@ -392,23 +407,24 @@ const updateCheckStatus = () => {
     const halfCheckedKeys = treeRef.value.getHalfCheckedKeys()
     checkAll.value = checkedKeys.length === getAllNodeKeys(permissionTree.value).length
     isIndeterminate.value = checkedKeys.length > 0 && !checkAll.value
-    
+
     // 更新已选权限列表
     updateSelectedPermissions()
   }
 }
 
 // 更新已选权限列表
+// 更新已选权限列表
 const updateSelectedPermissions = () => {
   if (treeRef.value) {
     const checkedKeys = treeRef.value.getCheckedKeys()
     // 这里应该根据选中的节点 ID 获取对应的权限信息
-    selectedPermissions.value = checkedKeys.map((key: number) => {
+    selectedPermissions.value = checkedKeys.map((key:any) => {
       const node = findNodeById(permissionTree.value, key)
       return {
         id: node?.id,
-        name: node?.label,
-        code: `permission:${key}`,
+        name: node?.name,  // 使用 label 作为显示名称
+        code: node?.code,
         type: node?.type
       }
     }).filter(item => item.id)
@@ -429,8 +445,8 @@ const findNodeById = (nodes: any[], id: number): any => {
 
 // 展开全部
 const handleExpandAll = () => {
-  if (treeRef.value) {
-    treeRef.value.store.nodesMap.forEach((node: any) => {
+  if (treeRef.value && treeRef.value.store && treeRef.value.store.nodesMap) {
+    Object.values(treeRef.value.store.nodesMap).forEach((node: any) => {
       node.expanded = true
     })
   }
@@ -438,15 +454,14 @@ const handleExpandAll = () => {
 
 // 折叠全部
 const handleCollapseAll = () => {
-  if (treeRef.value) {
-    treeRef.value.store.nodesMap.forEach((node: any) => {
+  if (treeRef.value && treeRef.value.store && treeRef.value.store.nodesMap) {
+    Object.values(treeRef.value.store.nodesMap).forEach((node: any) => {
       node.expanded = false
     })
   }
 }
-
 // 保存权限
-const handleSavePermission = () => {
+const handleSavePermission = async  () => {
   if (!selectedRoleId.value) {
     ElMessage.warning('请先选择角色')
     return
@@ -454,15 +469,32 @@ const handleSavePermission = () => {
 
   if (treeRef.value) {
     const checkedKeys = treeRef.value.getCheckedKeys()
+    // 转换为 number 数组
+    const permissionIds = checkedKeys.map(key => Number(key))
     saveLoading.value = true
-    
-    // 模拟保存
-    setTimeout(() => {
+
+    // // 模拟保存
+    // setTimeout(() => {
+    //   saveLoading.value = false
+    //   ElMessage.success('权限保存成功')
+    // }, 1000)
+    try {
+      // 调用后端接口保存权限分配
+      const response = await roleApi.assignPermissions(selectedRoleId.value, permissionIds)
+      if (response.code === 200) {
+        ElMessage.success('权限保存成功')
+      } else {
+        ElMessage.error(response.message || '权限保存失败')
+      }
+    } catch (error) {
+      console.error('保存权限失败:', error)
+      ElMessage.error('权限保存失败')
+    } finally {
       saveLoading.value = false
-      ElMessage.success('权限保存成功')
-    }, 1000)
+    }
   }
 }
+
 
 // 清空已选
 const handleClearSelected = () => {
@@ -487,9 +519,10 @@ const handleRemovePermission = (permission: any) => {
   }
 }
 
-// 初始化
-onMounted(() => {
-  // 可以在这里加载角色列表
+// 应该是这样获取数据
+onMounted(async () => {
+  const response = await permissionApi.queryTreeList()  // 从数据库获取真实数据
+  permissionTree.value = response.data  // 动态填充
 })
 </script>
 
