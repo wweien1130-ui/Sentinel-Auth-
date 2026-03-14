@@ -21,8 +21,11 @@ public interface IDepartmentsService extends IService<Departments> {
 
     List<DepartmentDTO> getAllDepartments();
 
+    DepartmentDTO getById(Long id);
 
     void add(DepartmentDTO params);
 
     void Update(DepartmentDTO params);
+
+    void deleteById(Long id);
 }

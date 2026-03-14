@@ -107,8 +107,8 @@
 
         <el-table-column label="状态" align="center" header-align="center">
           <template #default="scope">
-            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'">
-              {{ scope.row.status === '1' ? '启用' : '禁用' }}
+            <el-tag :type="scope.row.status === '1' || scope.row.status === 1 ? 'success' : 'danger'">
+              {{ scope.row.status === '1' || scope.row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -262,7 +262,7 @@ interface Department {
   id: number
   orgId: number
   orgName: string
-  parentId: number
+  parentId: number | null
   name: string
   code: string
   leader: string
@@ -393,26 +393,18 @@ const loadOrgList = async () => {
     const response = await organizationApi.queryAllList()
 
     if(response.data && response.data.code === 200) {
-
-    }else if(Array.isArray(response.data)){
-      //如果后端直接返回数据
+      // 标准响应格式：{ code: 200, data: [...] }
+      orgList.value = response.data.data || []
+    } else if(Array.isArray(response.data)){
+      // 如果后端直接返回数据
       orgList.value = response.data
-
-
+    } else {
+      // 其他情况设为空数组
+      orgList.value = []
     }
-
-    // if (response.data && response.data.data) {
-    //   orgList.value = response.data.data
-    // } else {
-    //   // 模拟数据
-    //   orgList.value = [
-    //     // { id: 1, name: '总公司' },
-    //     // { id: 2, name: '北京分公司' },
-    //     // { id: 3, name: '上海分公司' }
-    //   ]
-    // }
   } catch (error) {
     console.error('加载组织列表失败', error)
+    ElMessage.error('加载组织列表失败')
   }
 }
 
@@ -460,18 +452,56 @@ const handleAdd = () => {
 }
 
 // 编辑
-const handleEdit = (row: Department) => {
+const handleEdit = async (row: Department) => {
   isEditMode.value = true
-  deptForm.id = row.id
-  deptForm.orgId = row.orgId
-  deptForm.parentId = row.parentId
-  deptForm.name = row.name
-  deptForm.code = row.code
-  deptForm.leader = row.leader
-  deptForm.tel = row.tel
-  deptForm.email = row.email
-  deptForm.remark = row.remark || ''
-  deptForm.status = row.status
+
+  try {
+    // 获取部门详细信息
+    const response = await departmentApi.getById(row.id)
+
+    if(response.data && response.data.code === 200) {
+      // 标准响应格式
+      const deptDetail = response.data.data
+
+      deptForm.id = deptDetail.id
+      deptForm.orgId = deptDetail.orgId
+      deptForm.parentId = deptDetail.parentId
+      deptForm.name = deptDetail.name
+      deptForm.code = deptDetail.code
+      deptForm.leader = deptDetail.leader
+      deptForm.tel = deptDetail.tel
+      deptForm.email = deptDetail.email
+      deptForm.remark = deptDetail.remark || deptDetail.description || ''
+      deptForm.status = deptDetail.status?.toString() || '1'
+    } else {
+      // 如果后端直接返回数据
+      const deptDetail = response.data
+      deptForm.id = deptDetail.id
+      deptForm.orgId = deptDetail.orgId
+      deptForm.parentId = deptDetail.parentId
+      deptForm.name = deptDetail.name
+      deptForm.code = deptDetail.code
+      deptForm.leader = deptDetail.leader
+      deptForm.tel = deptDetail.tel
+      deptForm.email = deptDetail.email
+      deptForm.remark = deptDetail.remark || deptDetail.description || ''
+      deptForm.status = deptDetail.status?.toString() || '1'
+    }
+  } catch (error) {
+    console.error('获取部门详情失败', error)
+    // 如果获取详情失败，使用传入的row数据作为备选
+    deptForm.id = row.id
+    deptForm.orgId = row.orgId
+    deptForm.parentId = row.parentId
+    deptForm.name = row.name
+    deptForm.code = row.code
+    deptForm.leader = row.leader
+    deptForm.tel = row.tel
+    deptForm.email = row.email
+    deptForm.remark = row.remark || ''
+    deptForm.status = row.status
+  }
+
   dialogVisible.value = true
 }
 
@@ -495,6 +525,11 @@ const handleDelete = (row: Department) => {
 
 // 批量删除
 const handleBatchDelete = () => {
+  if (selectedRows.value.length === 0) {
+    ElMessage.warning('请先选择要删除的部门')
+    return
+  }
+
   ElMessageBox.confirm(`确定要删除选中的 ${selectedRows.value.length} 个部门吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',

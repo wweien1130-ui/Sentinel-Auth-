@@ -58,6 +58,12 @@
             <if test="parentId != null">
                 AND d.parent_id = #{parentId}
             </if>
+            <if test="orgId != null">
+                AND d.parent_id = #{orgId}
+            </if>
+            <if test="leader != null and leader != ''">
+                AND o.leader LIKE CONCAT('%', #{leader}, '%')
+            </if>
         </where>
         ORDER BY d.level ASC, d.order_num ASC
     </select>

@@ -33,6 +33,11 @@ public class DepartmentDTO {
     private Long parentId;
 
     /**
+     * 所属组织ID（对应parent_id）
+     */
+    private Long orgId;
+
+    /**
      * 部门层级
      */
     private Integer level;
@@ -46,6 +51,11 @@ public class DepartmentDTO {
      * 部门描述
      */
     private String description;
+
+    /**
+     * 备注（与description字段对应，用于前端显示）
+     */
+    private String remark;
 
     /**
      * 部门负责人ID
@@ -121,12 +131,24 @@ public class DepartmentDTO {
     private static DepartmentDTO fromEntity(Departments departments) {
         DepartmentDTO dto = new DepartmentDTO();
         BeanUtils.copyProperties(departments, dto);
+        
+        // 设置orgId为parentId的值
+        dto.setOrgId(departments.getParentId());
+        
+        // 设置remark字段（与description字段相同）
+        dto.setRemark(departments.getDescription());
         return dto;
     }
 
     public static DepartmentDTO fromEntity(Departments departments, Organization organization) {
         DepartmentDTO dto = new DepartmentDTO();
         BeanUtils.copyProperties(departments, dto);
+        
+        // 设置orgId为parentId的值
+        dto.setOrgId(departments.getParentId());
+        
+        // 设置remark字段（与description字段相同）
+        dto.setRemark(departments.getDescription());
 
         if(organization != null){
             dto.organization = organization;

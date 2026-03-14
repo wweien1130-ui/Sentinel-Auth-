@@ -45,14 +45,33 @@ public class DepartmentsController {
     @PostMapping("/add")
     public R<Void> add(@RequestBody DepartmentDTO params){
         iDepartmentsService.add(params);
-        return R.success();
+        return R.success("新增部门成功");
     }
 
     @PostMapping("/update")
     public R<Void> update(@RequestBody DepartmentDTO params){
         iDepartmentsService.Update(params);
-        return R.success();
+        return R.success("更新部门成功");
     }
 
+    @DeleteMapping("/delete/{id}")
+    public R<Void> delete(@PathVariable Long id){
+        iDepartmentsService.deleteById(id);
+        return R.success("删除部门成功");
+    }
+
+    @DeleteMapping("/batchDelete")
+    public R<Void> batchDelete(@RequestBody List<Long> ids){
+        for (Long id : ids) {
+            iDepartmentsService.deleteById(id);  // 使用自定义删除方法以处理关联信息
+        }
+        return R.success("批量删除部门成功");
+    }
+
+    @GetMapping("/{id}")
+    public R<DepartmentDTO> getById(@PathVariable Long id){
+        DepartmentDTO department = iDepartmentsService.getById(id);
+        return R.data(department);
+    }
 
 }
