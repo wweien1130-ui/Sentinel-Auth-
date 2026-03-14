@@ -19,7 +19,7 @@ public class OpenApiConfig {
         return new Docket(DocumentationType.SWAGGER_2)  // 使用Swagger 2.0以确保兼容性
                 .apiInfo(apiInfo())
                 .select()
-                .apis(RequestHandlerSelectors.basePackage("com.example.demo.controller"))
+                .apis(RequestHandlerSelectors.basePackage("com.example.demo.Controller"))
                 .paths(PathSelectors.any())
                 .build();
     }

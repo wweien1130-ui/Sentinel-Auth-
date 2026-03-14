@@ -8,6 +8,13 @@ import com.example.demo.response.R;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +30,7 @@ import java.util.Map;
  * @author author
  * @since 2026-03-10
  */
+@Tag(name = "用户管理", description = "用户信息的增删改查及头像上传管理")
 @RestController
 @RequestMapping("/users")
 public class UsersController {
@@ -38,6 +46,20 @@ public class UsersController {
      * @param pageSize 每页大小（前端固定传递）
      * @returns R<PageInfo<List<users>>>
      */
+    @Operation(
+        summary = "分页查询用户列表",
+        description = "分页查询用户信息列表，支持多条件筛选",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "查询成功", 
+                content = @Content(schema = @Schema(implementation = PageInfo.class))),
+            @ApiResponse(responseCode = "500", description = "查询失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "params", description = "查询条件", required = true),
+        @Parameter(name = "pageNum", description = "页码", required = true),
+        @Parameter(name = "pageSize", description = "每页数量", required = true)
+    })
     @PostMapping("/list")
     public R<PageInfo<UserListDTO>>  queryPageList(
             @RequestBody Map<String,Object> params,
@@ -49,6 +71,17 @@ public class UsersController {
     }
 
 
+    @Operation(
+        summary = "新增用户（JSON格式）",
+        description = "通过JSON格式新增用户信息",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "新增成功"),
+            @ApiResponse(responseCode = "500", description = "新增失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "userAddDTO", description = "用户信息", required = true)
+    })
     @PostMapping(value = "/addWithAvatar", consumes = "application/json")
     public R<Void> addWithAvatar(@RequestBody UserAddDTO userAddDTO){
         usersService.addWithAvatar(userAddDTO);
@@ -57,6 +90,18 @@ public class UsersController {
 
 
 
+    @Operation(
+        summary = "新增用户（表单格式）",
+        description = "通过表单格式新增用户信息，支持头像上传",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "新增成功"),
+            @ApiResponse(responseCode = "500", description = "新增失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "users", description = "用户信息JSON字符串", required = true),
+        @Parameter(name = "file", description = "头像文件", required = false)
+    })
     @PostMapping(value = "/addWithAvatar", consumes = "multipart/form-data")
     public R<Void> addWithAvatarAndFile(@RequestParam("users")String usersJson,
                                  @RequestParam(value = "file",required = false)
@@ -83,6 +128,18 @@ public class UsersController {
 
 
 
+    @Operation(
+        summary = "更新用户（JSON格式）",
+        description = "通过JSON格式更新用户信息",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "更新成功", 
+                content = @Content(schema = @Schema(implementation = UserListDTO.class))),
+            @ApiResponse(responseCode = "500", description = "更新失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "userAddDTO", description = "用户信息", required = true)
+    })
     @PostMapping(value = "/updateWithAvatar", consumes = "application/json")
     public R<UserListDTO>  updateWithAvatar(@RequestBody UserAddDTO userAddDTO){
         UserListDTO userListDTO = usersService.updateWithAvatar(userAddDTO);
@@ -90,6 +147,19 @@ public class UsersController {
     }
 
 
+    @Operation(
+        summary = "更新用户（表单格式）",
+        description = "通过表单格式更新用户信息，支持头像上传",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "更新成功", 
+                content = @Content(schema = @Schema(implementation = String.class))),
+            @ApiResponse(responseCode = "500", description = "更新失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "users", description = "用户信息JSON字符串", required = true),
+        @Parameter(name = "file", description = "头像文件", required = false)
+    })
     @PostMapping(value = "/updateWithAvatar", consumes = "multipart/form-data")
     public R<String> updateWithAvatarAndFile(@RequestParam("users")String usersJson,
                                  @RequestParam(value = "file",required = false)
@@ -117,6 +187,18 @@ public class UsersController {
     }
 
 
+    @Operation(
+        summary = "删除用户",
+        description = "根据ID删除指定的用户信息",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "删除成功", 
+                content = @Content(schema = @Schema(implementation = UserListDTO.class))),
+            @ApiResponse(responseCode = "500", description = "删除失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "id", description = "用户ID", required = true)
+    })
     @DeleteMapping("/delete/{id}")
     public R<UserListDTO>  deleteWithAvatar(@PathVariable Integer id){
         usersService.removeById((id));
@@ -124,15 +206,24 @@ public class UsersController {
     }
 
 
+    @Operation(
+        summary = "批量删除用户",
+        description = "根据ID列表批量删除用户信息",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "批量删除成功", 
+                content = @Content(schema = @Schema(implementation = UserListDTO.class))),
+            @ApiResponse(responseCode = "500", description = "批量删除失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "ids", description = "用户ID列表", required = true)
+    })
     @DeleteMapping("/batchDelete")
     public R<UserListDTO>  batchDelete(@RequestBody List<Integer> ids){
         usersService.removeByIds(ids);
         return R.success("批量删除成功");
 
     }
-
-
-
 
 
 }

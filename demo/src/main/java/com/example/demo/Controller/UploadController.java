@@ -3,6 +3,11 @@ package com.example.demo.Controller;
 import com.example.demo.response.R;
 import com.example.demo.util.AliyunOSSOperator;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Objects;
 
 @RestController
-@Tag(name = "阿里云OSS文件上传")
+@Tag(name = "文件上传管理", description = "阿里云OSS文件上传管理")
 @Slf4j
 public class UploadController {
     //    本地磁盘文件上传
@@ -49,7 +54,18 @@ public class UploadController {
     @Autowired
     private AliyunOSSOperator aliyunOSSOperator;
     //    阿里云OSS文件上传
-    @Operation(summary = "文件上传", description = "上传文件到阿里云OSS")
+    @Operation(
+        summary = "文件上传",
+        description = "上传文件到阿里云OSS",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "上传成功", 
+                content = @Content(schema = @Schema(implementation = String.class))),
+            @ApiResponse(responseCode = "500", description = "上传失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "file", description = "上传的文件", required = true)
+    })
     @PostMapping("/upload")
     public R<String> upload(MultipartFile file) throws Exception {
         log.info("文件上传:{}",file.getOriginalFilename());
