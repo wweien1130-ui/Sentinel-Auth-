@@ -20,6 +20,15 @@ export const organizationApi = {
     return post(`/organization/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
+
+  /**
+   * 查询所有组织列表
+   * @returns R<List<Organization>>
+   */
+  queryAllList:()=>{
+    return get('/organization/list', {})
+  },
+
   /**
    * 新增组织
    * @param params 组织信息

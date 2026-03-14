@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.Mapper.DepartmentsMapper">
+
+    <select id="selectDepartmentWithOrganization" resultType="com.example.demo.DTO.OrganizeDTO.DepartmentDTO">
+        SELECT
+        d.id,
+        d.name,
+        d.code,
+        d.parent_id as parentId,
+        d.level,
+        d.order_num as orderNum,
+        d.description,
+        d.leader_id as leaderId,
+        d.contact_info as contactInfo,
+        d.status,
+        d.created_by as createdBy,
+        d.updated_by as updatedBy,
+        d.created_at as createdAt,
+        d.updated_at as updatedAt,
+
+
+
+
+
+        -- 直接映射组织相关信息到DepartmentDTO的字段
+        o.name as orgName,
+        o.leader as leader,
+        o.tel as tel,
+        o.email as email,
+        o.status as organizationStatus,
+        o.create_time as createTime,
+        -- 同时保留嵌套对象映射
+
+        o.id as "organization.id",
+        o.name as "organization.name",
+        o.code as "organization.code",
+        o.type as "organization.type",
+        o.leader as "organization.leader",
+        o.tel as "organization.tel",
+        o.email as "organization.email",
+        o.address as "organization.address",
+        o.status as "organization.status",
+        o.create_time as "organization.createTime",
+        o.update_time as "organization.updateTime"
+        FROM departments d
+        LEFT JOIN organization o ON d.parent_id = o.id
+        <where>
+            <if test="name != null and name != ''">
+                AND d.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="code != null and code != ''">
+                AND d.code LIKE CONCAT('%', #{code}, '%')
+            </if>
+            <if test="status != null">
+                AND d.status = #{status}
+            </if>
+            <if test="parentId != null">
+                AND d.parent_id = #{parentId}
+            </if>
+        </where>
+        ORDER BY d.level ASC, d.order_num ASC
+    </select>
+    <select id="selectAllDepartmentWithOrganization"
+            resultType="com.example.demo.DTO.OrganizeDTO.DepartmentDTO">
+        SELECT
+        d.id,
+        d.name,
+        d.code,
+        d.parent_id as parentId,
+        d.level,
+        d.order_num as orderNum,
+        d.description as remark,
+        d.leader_id as leaderId,
+        d.contact_info as contactInfo,
+        d.status,
+        d.created_by as createdBy,
+        d.updated_by as updatedBy,
+        d.created_at as createdAt,
+        d.updated_at as updatedAt,
+        -- 直接映射组织相关信息到DepartmentDTO的字段
+        o.name as orgName,
+        o.leader as leader,
+        o.tel as tel,
+        o.email as email,
+        o.status as organizationStatus,
+        o.create_time as createTime,
+        -- 同时保留嵌套对象映射
+        o.id as "organization.id",
+        o.name as "organization.name",
+        o.code as "organization.code",
+        o.type as "organization.type",
+        o.leader as "organization.leader",
+        o.tel as "organization.tel",
+        o.email as "organization.email",
+        o.address as "organization.address",
+        o.status as "organization.status",
+        o.create_time as "organization.createTime",
+        o.update_time as "organization.updateTime"
+        FROM departments d
+        LEFT JOIN organization o ON d.parent_id = o.id
+<!--        <where>-->
+<!--            <if test="name != null and name != ''">-->
+<!--                AND d.name LIKE CONCAT('%', #{name}, '%')-->
+<!--            </if>-->
+<!--            <if test="code != null and code != ''">-->
+<!--                AND d.code LIKE CONCAT('%', #{code}, '%')-->
+<!--            </if>-->
+<!--            <if test="status != null">-->
+<!--                AND d.status = #{status}-->
+<!--            </if>-->
+<!--            <if test="parentId != null">-->
+<!--                AND d.parent_id = #{parentId}-->
+<!--            </if>-->
+<!--        </where>-->
+        ORDER BY d.created_at ASC
+
+    </select>
+
+</mapper>

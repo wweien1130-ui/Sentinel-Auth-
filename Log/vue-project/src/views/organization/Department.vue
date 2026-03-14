@@ -348,23 +348,38 @@ const loadData = async () => {
       name: queryForm.name,
       leader: queryForm.leader
     }
-    
+
     // 处理日期范围
     if (dateRange.value && dateRange.value.length === 2) {
       params['dateRange'] = dateRange.value
     }
 
     const response = await departmentApi.queryPageList(params, queryForm.pageNum, queryForm.pageSize)
-    
-    // 处理后端返回的数据结构 R<PageInfo<List<Department>>>
-    if (response.data && response.data.data) {
-      tableData.value = response.data.data.list || []
-      total.value = Number(response.data.data.total) || 0
-    } else {
-      tableData.value = []
-      total.value = 0
+
+    if(response.data && response.data.code === 200){
+      if(response.data.data){
+        tableData.value = response.data.data.list || []
+        total.value = response.data.data.total || 0
+      }else{
+        tableData.value = response.data.list || []
+        total.value = response.data.total || 0
+      }
+    }else if(response.data && Array.isArray(response.data.list)){
+      tableData.value = response.data.list || []
+      total.value = response.data.total || 0
     }
-  } catch (error) {
+
+
+    // // 处理后端返回的数据结构 R<PageInfo<List<Department>>>
+    // if (response.data && response.data.data) {
+    //   tableData.value = response.data.data.list || []
+    //   total.value = Number(response.data.data.total) || 0
+    // } else {
+    //   tableData.value = []
+    //   total.value = 0
+    // }
+  }
+  catch (error) {
     ElMessage.error('加载部门列表失败')
     console.error(error)
   } finally {
@@ -375,17 +390,27 @@ const loadData = async () => {
 // 加载组织列表
 const loadOrgList = async () => {
   try {
-    const response = await organizationApi.getTree()
-    if (response.data && response.data.data) {
-      orgList.value = response.data.data
-    } else {
-      // 模拟数据
-      orgList.value = [
-        { id: 1, name: '总公司' },
-        { id: 2, name: '北京分公司' },
-        { id: 3, name: '上海分公司' }
-      ]
+    const response = await organizationApi.queryAllList()
+
+    if(response.data && response.data.code === 200) {
+
+    }else if(Array.isArray(response.data)){
+      //如果后端直接返回数据
+      orgList.value = response.data
+
+
     }
+
+    // if (response.data && response.data.data) {
+    //   orgList.value = response.data.data
+    // } else {
+    //   // 模拟数据
+    //   orgList.value = [
+    //     // { id: 1, name: '总公司' },
+    //     // { id: 2, name: '北京分公司' },
+    //     // { id: 3, name: '上海分公司' }
+    //   ]
+    // }
   } catch (error) {
     console.error('加载组织列表失败', error)
   }
@@ -395,9 +420,15 @@ const loadOrgList = async () => {
 const loadDeptList = async () => {
   try {
     const response = await departmentApi.getAllDepartments()
-    if (response.data && response.data.data) {
-      deptList.value = response.data.data
+    // 简化响应格式处理
+    if (response.data && response.data.code === 200) {
+      // 标准响应格式：{ code: 200, data: [...] }
+      deptList.value = response.data.data || []
+    } else if (Array.isArray(response.data)) {
+      // 直接返回数组格式
+      deptList.value = response.data
     } else {
+      // 其他情况设为空数组
       deptList.value = []
     }
   } catch (error) {
@@ -495,9 +526,9 @@ const handleSubmit = () => {
 
     try {
       submitLoading.value = true
-      
+
       const params = { ...deptForm }
-      
+
       if (isEditMode.value) {
         await departmentApi.update(params)
         ElMessage.success('修改成功')
@@ -505,7 +536,7 @@ const handleSubmit = () => {
         await departmentApi.add(params)
         ElMessage.success('新增成功')
       }
-      
+
       dialogVisible.value = false
       loadData()
     } catch (error) {
