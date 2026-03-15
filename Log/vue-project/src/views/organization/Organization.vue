@@ -120,8 +120,8 @@
                 {{ selectedOrg.address || '-' }}
               </el-descriptions-item>
               <el-descriptions-item label="状态">
-                <el-tag :type="selectedOrg.status === '1' ? 'success' : 'danger'">
-                  {{ selectedOrg.status === '1' ? '启用' : '禁用' }}
+                <el-tag :type="(selectedOrg.status as any) === true || (selectedOrg.status as any) === 1 || (selectedOrg.status as any) === '1' ? 'success' : 'danger'">
+                  {{ (selectedOrg.status as any) === true || (selectedOrg.status as any) === 1 || (selectedOrg.status as any) === '1' ? '启用' : '禁用' }}
                 </el-tag>
               </el-descriptions-item>
               <el-descriptions-item label="创建时间">
@@ -195,8 +195,8 @@
           <el-table-column prop="email" label="邮箱" width="180" />
           <el-table-column prop="status" label="状态" width="80">
             <template #default="{ row }">
-              <el-tag :type="row.status === '1' ? 'success' : 'danger'">
-                {{ row.status === '1' ? '启用' : '禁用' }}
+              <el-tag :type="(row.status as any) === true || (row.status as any) === 1 || (row.status as any) === '1' ? 'success' : 'danger'">
+                {{ (row.status as any) === true || (row.status as any) === 1 || (row.status as any) === '1' ? '启用' : '禁用' }}
               </el-tag>
             </template>
           </el-table-column>
@@ -314,8 +314,8 @@
 
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="orgForm.status">
-            <el-radio label="1">启用</el-radio>
-            <el-radio label="0">禁用</el-radio>
+            <el-radio :label="1">启用</el-radio>
+            <el-radio :label="0">禁用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -359,7 +359,7 @@ interface Organization {
   tel: string
   email: string
   address: string
-  status: string
+  status: string | number | boolean
   createTime: string
   children?: Organization[]
 }
@@ -415,7 +415,7 @@ const orgForm = reactive({
   tel: '',
   email: '',
   address: '',
-  status: '1'
+  status: 1 as number | boolean
 })
 
 // 树配置
@@ -643,7 +643,7 @@ const handleEdit = (row: Organization) => {
   orgForm.tel = row.tel || ''
   orgForm.email = row.email || ''
   orgForm.address = row.address || ''
-  orgForm.status = row.status
+  orgForm.status = (row.status as any) === true ? 1 : ((row.status as any) === false ? 0 : (typeof row.status === 'number' ? row.status : Number(row.status) || 1))
   dialogVisible.value = true
 }
 
@@ -703,7 +703,7 @@ const handleEditOrg = () => {
   orgForm.tel = selectedOrg.value.tel || ''
   orgForm.email = selectedOrg.value.email || ''
   orgForm.address = selectedOrg.value.address || ''
-  orgForm.status = selectedOrg.value.status
+  orgForm.status = (selectedOrg.value.status as any) === true ? 1 : ((selectedOrg.value.status as any) === false ? 0 : (typeof selectedOrg.value.status === 'number' ? selectedOrg.value.status : Number(selectedOrg.value.status) || 1))
   dialogVisible.value = true
 }
 
@@ -725,23 +725,42 @@ const handleDeleteOrg = () => {
 }
 
 // 提交表单
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (!formRef.value) return
 
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (!valid) return
 
     submitLoading.value = true
-    setTimeout(() => {
-      submitLoading.value = false
-      dialogVisible.value = false
-      ElMessage.success(isEditMode.value ? '修改成功' : '新增成功')
-      if (currentView.value === 'list') {
-        loadOrgList()
+    try {
+      // 确保status是数字类型
+      const formData = {
+        ...orgForm,
+        status: (orgForm.status as any) === true ? 1 : ((orgForm.status as any) === false ? 0 : orgForm.status)
+      };
+
+      if (isEditMode.value) {
+        // 编辑模式
+        await organizationApi.update(formData);
+        ElMessage.success('修改成功');
+      } else {
+        // 新增模式
+        await organizationApi.add(formData);
+        ElMessage.success('新增成功');
       }
-      loadOrgTree()
-    }, 500)
-  })
+
+      dialogVisible.value = false;
+      if (currentView.value === 'list') {
+        loadOrgList();
+      }
+      loadOrgTree();
+    } catch (error) {
+      ElMessage.error(isEditMode.value ? '修改失败' : '新增失败');
+      console.error(error);
+    } finally {
+      submitLoading.value = false;
+    }
+  });
 }
 
 // 重置表单
@@ -755,7 +774,7 @@ const resetForm = () => {
   orgForm.tel = ''
   orgForm.email = ''
   orgForm.address = ''
-  orgForm.status = '1'
+  orgForm.status = 1 as number
   formRef.value?.clearValidate()
 }
 
