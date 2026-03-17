@@ -1,5 +1,6 @@
 package com.example.demo.Entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -44,7 +45,18 @@ public class Positions implements Serializable {
     /**
      * 职级
      */
-    private Integer level;
+    private String level;
+
+
+    @TableField(exist = false)
+    private String deptName;
+
+
+    /**
+     * 职位级别
+     * **/
+   @TableField("level_type")
+    private String levelType;
 
     /**
      * 职位描述
@@ -60,6 +72,20 @@ public class Positions implements Serializable {
      * 最大人数限制，0表示无限制
      */
     private Integer maxPersonnel;
+
+
+    /**
+     * 编制人数
+     * **/
+    @TableField("head_count")
+    private Integer headcount;
+
+    /**
+     * 当前人数
+     * **/
+
+    @TableField("current_count")
+    private Integer currentCount;
 
     /**
      * 状态：0-禁用，1-启用
@@ -85,6 +111,9 @@ public class Positions implements Serializable {
      * 更新时间
      */
     private LocalDateTime updatedAt;
+
+
+
 
 
 }

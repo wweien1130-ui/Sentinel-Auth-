@@ -3,6 +3,8 @@ package com.example.demo.Mapper;
 import com.example.demo.Entity.Positions;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
+import java.util.List;
+
 /**
  * <p>
  * 职位表 Mapper 接口
@@ -13,4 +15,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface PositionsMapper extends BaseMapper<Positions> {
 
+    List<Positions> selectPositionWithDepartment(Positions params);
+
+    List<Positions> selectAllPositions();
 }

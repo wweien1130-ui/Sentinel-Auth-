@@ -7,7 +7,7 @@
 
     <div class="department-content">
       <!-- 搜索表单 -->
-      <el-form :inline="true" :model="queryForm" class="search-form">
+      <el-form :inline="true" :model="queryForm" class="search-form" @keyup.enter="handleSearch">
         <el-form-item label="所属组织">
           <el-select
             v-model="queryForm.orgId"
@@ -93,13 +93,16 @@
 
         <el-table-column prop="id" label="ID" width="80" align="center" header-align="center" />
 
+
+
         <el-table-column prop="name" label="部门名称" align="center" header-align="center" />
 
         <el-table-column prop="code" label="部门编码" align="center" header-align="center" />
 
         <el-table-column prop="orgName" label="所属组织" align="center" header-align="center" />
 
-        <el-table-column prop="leader" label="负责人" align="center" header-align="center" />
+
+        <el-table-column prop="leader" label="组织负责人" align="center" header-align="center" />
 
         <el-table-column prop="tel" label="联系电话" align="center" header-align="center" />
 

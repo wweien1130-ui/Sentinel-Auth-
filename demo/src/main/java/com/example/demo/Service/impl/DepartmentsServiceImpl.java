@@ -62,14 +62,15 @@ public class DepartmentsServiceImpl extends ServiceImpl<DepartmentsMapper, Depar
         BeanUtils.copyProperties(department, dto);
         
         // 设置orgId为parentId的值
-        dto.setOrgId(department.getParentId());
+        dto.setOrgId(department.getOrgId());
+        dto.setParentId(department.getParentId());
         
         // 设置remark字段（与description字段相同）
         dto.setRemark(department.getDescription());
         
         // 如果有组织信息，也关联过来
-        if (department.getParentId() != null && department.getParentId() > 0) {
-            Organization organization = organizationMapper.selectById(department.getParentId());
+        if (department.getOrgId() != null && department.getOrgId() > 0) {
+            Organization organization = organizationMapper.selectById(department.getOrgId());
             if (organization != null) {
                 dto.setOrgName(organization.getName());
                 dto.setLeader(organization.getLeader());
@@ -92,7 +93,7 @@ public class DepartmentsServiceImpl extends ServiceImpl<DepartmentsMapper, Depar
         
         // 特殊处理orgId到parentId的映射
         if (params.getOrgId() != null) {
-            department.setParentId(params.getOrgId());
+            department.setOrgId(params.getOrgId());
         }
         
         // 处理备注字段映射：如果提供了remark，则将其赋值给description
@@ -112,9 +113,9 @@ public class DepartmentsServiceImpl extends ServiceImpl<DepartmentsMapper, Depar
         departmentsMapper.insert(department);
         
         // 如果选择了组织，且需要同步更新组织信息
-        if (department.getParentId() != null && department.getParentId() > 0) {
+        if (department.getOrgId() != null && department.getOrgId() > 0) {
             // 获取对应的组织信息并更新相关字段
-            Organization organization = organizationMapper.selectById(department.getParentId());
+            Organization organization = organizationMapper.selectById(department.getOrgId());
             if (organization != null) {
                 // 更新组织表中的相关信息
                 if (params.getLeader() != null) {
@@ -142,7 +143,7 @@ public class DepartmentsServiceImpl extends ServiceImpl<DepartmentsMapper, Depar
         
         // 特殊处理orgId到parentId的映射
         if (params.getOrgId() != null) {
-            department.setParentId(params.getOrgId());
+            department.setOrgId(params.getOrgId());
         }
         
         // 处理备注字段映射：如果提供了remark，则将其赋值给description
@@ -157,9 +158,9 @@ public class DepartmentsServiceImpl extends ServiceImpl<DepartmentsMapper, Depar
         departmentsMapper.updateById(department);
         
         // 如果部门信息变更影响到关联的组织信息，则同步更新组织表
-        if (department.getParentId() != null && department.getParentId() > 0) {
+        if (department.getOrgId() != null && department.getOrgId() > 0) {
             // 获取对应的组织信息
-            Organization organization = organizationMapper.selectById(department.getParentId());
+            Organization organization = organizationMapper.selectById(department.getOrgId());
             if (organization != null) {
                 // 更新组织表中的相关信息
                 organization.setLeader(params.getLeader());  // 部门负责人对应组织负责人

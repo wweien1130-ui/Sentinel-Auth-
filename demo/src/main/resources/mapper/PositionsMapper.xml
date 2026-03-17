@@ -2,4 +2,63 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.demo.Mapper.PositionsMapper">
 
+    <select id="selectPositionWithDepartment" resultType="com.example.demo.Entity.Positions"
+            parameterType="com.example.demo.Entity.Positions">
+
+        select
+            p.id,
+            p.name,
+            p.code,
+            p.dept_id,
+            d.name as deptName,
+            p.level_type,
+            p.level,
+            p.head_count,
+            p.current_count,
+        p.status,
+        p.description,
+        p.max_personnel as maxPersonnel,
+        p.created_at as createdAt,
+        p.updated_at as updatedAt,
+        p.created_by as createdBy,
+        p.updated_by as updatedBy
+        from
+            positions p
+        left join departments d
+        on p.dept_id = d.id
+
+        <where>
+            <if test="deptId != null">
+                AND p.dept_id = #{deptId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="code != null and code != ''">
+                AND p.code LIKE CONCAT('%', #{code}, '%')
+            </if>
+            <if test="deptName != null and deptName != ''">
+                AND d.name = #{deptName}
+            </if>
+            <if test="levelType != null and levelType != ''">
+                AND p.level_type LIKE CONCAT(#{levelType}, '%')
+            </if>
+<!--            <if test="level != null and level != ''">-->
+<!--                AND p.level = #{level}-->
+<!--            </if>-->
+            <if test="status != null">
+                AND p.status = #{status}
+            </if>
+        </where>
+        order by p.created_at asc
+
+    </select>
+    <select id="selectAllPositions" resultType="com.example.demo.Entity.Positions">
+        select
+            p.id,
+            p.name
+        from
+            positions p
+        order by p.created_at asc
+    </select>
 </mapper>

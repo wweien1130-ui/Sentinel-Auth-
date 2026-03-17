@@ -8,6 +8,8 @@ import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
 @Data
 public class DepartmentDTO {
 
@@ -127,6 +129,15 @@ public class DepartmentDTO {
      * 组织信息
      */
     private Organization organization;
+
+
+
+    /**
+     * 日期范围查询（格式：["开始日期", "结束日期"]）
+     * 用于前端的时间范围查询
+     */
+    private List<String> dateRange;
+
 
     private static DepartmentDTO fromEntity(Departments departments) {
         DepartmentDTO dto = new DepartmentDTO();

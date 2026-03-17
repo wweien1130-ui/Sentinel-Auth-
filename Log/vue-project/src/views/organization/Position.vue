@@ -44,6 +44,8 @@
           >
             <el-option label="技术序列" value="P" />
             <el-option label="管理序列" value="M" />
+            <el-option label="专业序列" value="S" />
+
           </el-select>
         </el-form-item>
 
@@ -112,8 +114,8 @@
 
         <el-table-column label="状态" align="center" header-align="center">
           <template #default="scope">
-            <el-tag :type="scope.row.status === '1' ? 'success' : 'danger'">
-              {{ scope.row.status === '1' ? '启用' : '禁用' }}
+            <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
+              {{ scope.row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -189,27 +191,32 @@
 
         <el-form-item label="职位级别" prop="level">
           <el-select v-model="positionForm.level" placeholder="请选择职位级别" style="width: 100%">
-            <el-option-group label="技术序列">
+            <!-- 技术序列 (P) -->
+            <el-option-group label="技术序列 (P)">
               <el-option label="P1 - 初级工程师" value="P1" />
-              <el-option label="P2 - 工程师" value="P2" />
+              <el-option label="P2 - 中级工程师" value="P2" />
               <el-option label="P3 - 高级工程师" value="P3" />
               <el-option label="P4 - 资深工程师" value="P4" />
-              <el-option label="P5 - 专家工程师" value="P5" />
-              <el-option label="P6 - 高级专家" value="P6" />
-              <el-option label="P7 - 资深专家" value="P7" />
-              <el-option label="P8 - 研究员" value="P8" />
-              <el-option label="P9 - 高级研究员" value="P9" />
+              <el-option label="P5 - 架构师" value="P5" />
+              <el-option label="P6 - 首席架构师" value="P6" />
             </el-option-group>
-            <el-option-group label="管理序列">
+
+            <!-- 管理序列 (M) -->
+            <el-option-group label="管理序列 (M)">
               <el-option label="M1 - 主管" value="M1" />
               <el-option label="M2 - 经理" value="M2" />
               <el-option label="M3 - 高级经理" value="M3" />
               <el-option label="M4 - 总监" value="M4" />
               <el-option label="M5 - 高级总监" value="M5" />
-              <el-option label="M6 - 副总裁" value="M6" />
-              <el-option label="M7 - 总裁" value="M7" />
-              <el-option label="M8 - 首席执行官" value="M8" />
-              <el-option label="M9 - 董事长" value="M9" />
+            </el-option-group>
+
+            <!-- 专业序列 (S) -->
+            <el-option-group label="专业序列 (S)">
+              <el-option label="S1 - 专员" value="S1" />
+              <el-option label="S2 - 高级专员" value="S2" />
+              <el-option label="S3 - 专家" value="S3" />
+              <el-option label="S4 - 资深专家" value="S4" />
+              <el-option label="S5 - 首席专家" value="S5" />
             </el-option-group>
           </el-select>
         </el-form-item>
@@ -234,8 +241,8 @@
 
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="positionForm.status">
-            <el-radio label="1">启用</el-radio>
-            <el-radio label="0">禁用</el-radio>
+            <el-radio label=1>启用</el-radio>
+            <el-radio label=0>禁用</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -272,8 +279,8 @@ interface Position {
   description: string
   headcount: number
   currentCount: number
-  status: string
-  createTime: string
+  status: string | number
+  createdAt: string
 }
 
 // 列表数据
@@ -313,7 +320,7 @@ const positionForm = reactive({
   level: '',
   description: '',
   headcount: 0,
-  status: '1'
+  status: 1
 })
 
 // 表单验证规则
@@ -340,20 +347,36 @@ const dialogTitle = computed(() => {
 
 // 获取级别类型标签
 const getLevelTypeTag = (levelType: string) => {
-  if (levelType === 'P') return ''
-  if (levelType === 'M') return 'warning'
-  return ''
+  if (levelType === 'P' || levelType.startsWith('P')) return 'success'
+  if (levelType === 'M' || levelType.startsWith('M')) return 'warning'
+  if (levelType === 'S' || levelType.startsWith('S')) return 'info'
+  return 'success'
 }
 
 // 获取级别文本
 const getLevelText = (level: string) => {
   const levelMap: Record<string, string> = {
-    'P1': 'P1 初级', 'P2': 'P2 中级', 'P3': 'P3 高级',
-    'P4': 'P4 资深', 'P5': 'P5 专家', 'P6': 'P6 高级专家',
-    'P7': 'P7 资深专家', 'P8': 'P8 研究员', 'P9': 'P9 高级研究员',
-    'M1': 'M1 主管', 'M2': 'M2 经理', 'M3': 'M3 高级经理',
-    'M4': 'M4 总监', 'M5': 'M5 高级总监', 'M6': 'M6 副总裁',
-    'M7': 'M7 总裁', 'M8': 'M8CEO', 'M9': 'M9 董事长'
+    // 技术序列
+    'P1': '初级工程师',
+    'P2': '中级工程师',
+    'P3': '高级工程师',
+    'P4': '资深工程师',
+    'P5': '架构师',
+    'P6': '首席架构师',
+
+    // 管理序列
+    'M1': '主管',
+    'M2': '经理',
+    'M3': '高级经理',
+    'M4': '总监',
+    'M5': '高级总监',
+
+    // 专业序列
+    'S1': '专员',
+    'S2': '高级专员',
+    'S3': '专家',
+    'S4': '资深专家',
+    'S5': '首席专家'
   }
   return levelMap[level] || level
 }
@@ -377,9 +400,53 @@ const loadData = async () => {
     }
 
     const response = await positionApi.queryPageList(params, queryForm.pageNum, queryForm.pageSize)
-    
+
     // 处理后端返回的数据结构 R<PageInfo<List<Position>>>
-    if (response.data && response.data.data) {
+
+    /*if(response.data.data && response.data.code === 200){
+      if(response.data.data){
+        tableData.value = response.data.data.list || []
+        total.value = Number(response.data.data.total) || 0
+      }else{
+        tableData.value = response.data.list || []
+        total.value = Number(response.data.total) || 0
+      }
+    }else if(Array.isArray(response.data.data)){
+      total.value = Number(response.data.data.total) || 0
+      total.value = Number(response.data.data.total) || 0
+    }else {
+      // 模拟数据
+      tableData.value = [
+        {
+          id: 1, deptId: 1, deptName: '技术部', name: '高级 Java 工程师',
+          code: 'JAVA-SENIOR', level: 'P3', levelType: 'P',
+          description: '负责 Java 后端开发', headcount: 10, currentCount: 8,
+          status: 1, createdAt: '2024-01-01 10:00:00'
+        },
+        {
+          id: 2, deptId: 1, deptName: '技术部', name: '技术经理',
+          code: 'TECH-MGR', level: 'M2', levelType: 'M',
+          description: '负责技术团队管理', headcount: 2, currentCount: 2,
+          status: 1, createdAt: '2024-01-02 10:00:00'
+        }
+      ]
+      total.value = 2
+    }*/
+
+// response.data 就是 PageInfo 对象，包含 list 和 total 字段
+    if (response.data && response.data.code === 200 && response.data.data) {
+      tableData.value = response.data.data.list || []
+      total.value = Number(response.data.data.total) || 0
+    } else if (response.data && response.data.list) {
+      // 兼容其他返回格式
+      tableData.value = response.data.list || []
+      total.value = Number(response.data.total) || 0
+    } else {
+      // 没有数据
+      tableData.value = []
+      total.value = 0
+    }
+    /*if (response.data && response.data.data) {
       tableData.value = response.data.data.list || []
       total.value = Number(response.data.data.total) || 0
     } else {
@@ -389,17 +456,17 @@ const loadData = async () => {
           id: 1, deptId: 1, deptName: '技术部', name: '高级 Java 工程师',
           code: 'JAVA-SENIOR', level: 'P3', levelType: 'P',
           description: '负责 Java 后端开发', headcount: 10, currentCount: 8,
-          status: '1', createTime: '2024-01-01 10:00:00'
+          status: 1, createdAt: '2024-01-01 10:00:00'
         },
         {
           id: 2, deptId: 1, deptName: '技术部', name: '技术经理',
           code: 'TECH-MGR', level: 'M2', levelType: 'M',
           description: '负责技术团队管理', headcount: 2, currentCount: 2,
-          status: '1', createTime: '2024-01-02 10:00:00'
+          status: 1, createdAt: '2024-01-02 10:00:00'
         }
       ]
       total.value = 2
-    }
+    }*/
   } catch (error) {
     ElMessage.error('加载职位列表失败')
     console.error(error)
@@ -412,16 +479,12 @@ const loadData = async () => {
 const loadDeptList = async () => {
   try {
     const response = await departmentApi.getAllDepartments()
-    if (response.data && response.data.data) {
-      deptList.value = response.data.data
-    } else {
-      // 模拟数据
-      deptList.value = [
-        { id: 1, name: '技术部' },
-        { id: 2, name: '产品部' },
-        { id: 3, name: '运营部' },
-        { id: 4, name: '市场部' }
-      ]
+    if (response.data  && response.data.code === 200) {
+      deptList.value = response.data.data || []
+    } else if(Array.isArray(response.data)){
+      deptList.value = response.data
+    }else{
+      deptList.value = []
     }
   } catch (error) {
     console.error('加载部门列表失败', error)
@@ -460,7 +523,7 @@ const handleEdit = (row: Position) => {
   positionForm.level = row.level
   positionForm.description = row.description || ''
   positionForm.headcount = row.headcount
-  positionForm.status = row.status
+  positionForm.status = row.status as number
   dialogVisible.value = true
 }
 
@@ -510,17 +573,18 @@ const handleSelectionChange = (selection: Position[]) => {
 const handleSubmit = () => {
   if (!formRef.value) return
 
+
   formRef.value.validate(async (valid) => {
     if (!valid) return
 
     try {
       submitLoading.value = true
-      
+
       const params = {
         ...positionForm,
-        levelType: positionForm.level.startsWith('P') ? 'P' : 'M'
+        levelType: positionForm.level.charAt(0)  // 取第一个字符作为levelType
       }
-      
+
       if (isEditMode.value) {
         await positionApi.update(params)
         ElMessage.success('修改成功')
@@ -528,7 +592,7 @@ const handleSubmit = () => {
         await positionApi.add(params)
         ElMessage.success('新增成功')
       }
-      
+
       dialogVisible.value = false
       loadData()
     } catch (error) {
@@ -549,7 +613,7 @@ const resetForm = () => {
   positionForm.level = ''
   positionForm.description = ''
   positionForm.headcount = 0
-  positionForm.status = '1'
+  positionForm.status = 1
   formRef.value?.clearValidate()
 }
 

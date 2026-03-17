@@ -31,6 +31,8 @@ public class Departments implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
+
+    private Long orgId;
     /**
      * 部门名称
      */

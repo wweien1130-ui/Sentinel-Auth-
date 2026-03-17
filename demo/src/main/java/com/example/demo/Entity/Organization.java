@@ -39,6 +39,8 @@ public class Organization implements Serializable {
      */
     private Long parentId;
 
+
+
     /**
      * 组织名称
      */
