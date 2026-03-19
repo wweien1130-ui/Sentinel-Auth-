@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.Mapper.UserRolesMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.example.demo.Entity.UserRoles">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="role_id" property="roleId"/>
+        <result column="assigned_by" property="assignedBy"/>
+        <result column="assigned_at" property="assignedAt"/>
+    </resultMap>
+
+    <!-- 根据用户ID查询角色ID列表 -->
+    <select id="selectRoleIdsByUserId" resultType="java.lang.Long">
+        SELECT role_id FROM user_roles WHERE user_id = #{userId}
+    </select>
+
+    <!-- 根据角色ID删除用户角色关联 -->
+    <delete id="deleteByRoleId" parameterType="java.lang.Long">
+        DELETE FROM user_roles WHERE role_id = #{roleId}
+    </delete>
+
+</mapper>

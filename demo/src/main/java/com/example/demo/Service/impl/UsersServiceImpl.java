@@ -5,6 +5,7 @@ import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
 import com.example.demo.Entity.Users;
 import com.example.demo.Mapper.UsersMapper;
+import com.example.demo.Service.IUserRolesService;
 import com.example.demo.Service.IUsersService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.util.AliyunOSSOperator;
@@ -39,6 +40,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
     @Autowired
     private PasswordUtil passwordUtil;
 
+    @Autowired
+    private IUserRolesService userRolesService;
 
     @Autowired
     private AliyunOSSOperator aliyunOSSOperator;
@@ -203,5 +206,10 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
 
         usersMapper.updateById(users);
         return UserListDTO.fromEntity(users);
+    }
+
+    @Override
+    public List<Long> getRoleIdsByUserId(Long userId) {
+        return userRolesService.getRoleIdsByUserId(userId);
     }
 }
