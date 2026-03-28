@@ -1,5 +1,6 @@
 package com.example.demo.Mapper;
 
+import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.UserRoles;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
@@ -30,4 +31,6 @@ public interface UserRolesMapper extends BaseMapper<UserRoles> {
      * @param roleId 角色ID
      */
     void deleteByRoleId(@Param("roleId") Long roleId);
+
+    List<Roles> selectRolesByUserId(Integer userId);
 }

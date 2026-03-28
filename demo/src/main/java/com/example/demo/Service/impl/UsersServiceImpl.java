@@ -3,6 +3,7 @@ package com.example.demo.Service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
+import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.Users;
 import com.example.demo.Mapper.UsersMapper;
 import com.example.demo.Service.IUserRolesService;
@@ -91,6 +92,12 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
         List<UserListDTO> list = usersList.stream().map(
                 UserListDTO::fromEntity
         ).toList();
+
+        // 查询每个用户的角色信息
+        for (UserListDTO userDTO : list) {
+            List<String> roles = userRolesService.getUserRoles(userDTO.getId());
+            userDTO.setRoles(roles);
+        }
 
 
         PageInfo<UserListDTO> pageInfo = new PageInfo<>(list);
@@ -211,5 +218,18 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
     @Override
     public List<Long> getRoleIdsByUserId(Long userId) {
         return userRolesService.getRoleIdsByUserId(userId);
+    }
+
+    @Override
+    public List<Roles> queryUserRoles(Integer userId) {
+
+        return userRolesService.queryUserRoles(userId);
+    }
+
+    @Override
+    public void assignRoles(Integer userId, List<Integer> roleIds) {
+        userRolesService.assignRolesToUser(Long.valueOf(userId), roleIds.stream().map(Integer::longValue).toList());
+
+
     }
 }

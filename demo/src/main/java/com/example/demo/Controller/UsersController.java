@@ -3,6 +3,7 @@ package com.example.demo.Controller;
 
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
+import com.example.demo.Entity.Roles;
 import com.example.demo.Service.IUsersService;
 import com.example.demo.response.R;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -224,6 +225,33 @@ public class UsersController {
         return R.success("批量删除成功");
 
     }
+
+
+    @Operation(
+        summary = "根据用户ID查询用户对应角色",
+        description = "根据用户ID查询用户对应的角色",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "查询成功", 
+                content = @Content(schema = @Schema(implementation = Roles.class))),
+            @ApiResponse(responseCode = "500", description = "查询失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "userId", description = "用户ID", required = true)
+    })
+    @GetMapping("/queryUserRoles/{userId}")
+    public R<List<Roles>> queryUserRoles(@PathVariable Integer userId){
+        return R.data(usersService.queryUserRoles(userId));
+    }
+
+
+    @PostMapping("/assignRoles/{userId}")
+    public R<String> assignRoles(@PathVariable Integer userId, @RequestBody List<Integer> roleIds){
+        usersService.assignRoles(userId, roleIds);
+        return R.success("角色分配成功");
+    }
+
+
 
 
 }

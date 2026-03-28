@@ -45,11 +45,31 @@
         />
       </el-form-item>
 
+
+
+
       <el-form-item label="性别" prop="sex">
         <el-radio-group v-model="formData.sex">
           <el-radio label="男">男</el-radio>
           <el-radio label="女">女</el-radio>
         </el-radio-group>
+      </el-form-item>
+
+      
+      <el-form-item label="角色" prop="roleIds">
+      <el-select
+        v-model="formData.roleIds"
+        multiple
+        placeholder="请选择角色"
+        style="width: 100%"
+      >
+        <el-option
+          v-for="role in roleList"
+          :key="role.id"
+          :label="role.roleName"
+          :value="role.id"
+        />
+      </el-select>
       </el-form-item>
 
       <el-form-item label="电话" prop="tel">
@@ -97,13 +117,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { userApi } from '@/api/user-api'
 import type { UploadProps } from 'element-plus'
 import type { UploadAjaxError } from 'element-plus/es/components/upload/src/ajax'
-
+import { roleApi } from '@/api/role-api'  // 引入角色 API
+import { tr } from 'element-plus/es/locales.mjs'
 // 定义 emits
 const emit = defineEmits(['operation-completed'])
 
@@ -120,6 +141,10 @@ const uploadAction = ref('/myAPI/admin/uploadAvatar')
 // 待上传的文件
 let pendingFile: File | null = null
 
+// 角色列表
+const roleList = ref<any[]>([])
+
+
 // 表单数据
 const formData = reactive({
   id: null as number | null,
@@ -128,7 +153,8 @@ const formData = reactive({
   name: '',
   sex: '男',
   tel: '',
-  headurl: ''
+  headurl: '',
+  roleIds: [] as number[]
 })
 
 // 表单验证规则
@@ -150,6 +176,11 @@ const formRules: FormRules = {
   tel: [
     { required: true, message: '请输入电话', trigger: 'blur' },
     { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+  ],
+  roleIds:[
+    {
+      required:true ,message:'请选择角色',trigger:'blue'
+    }
   ]
 }
 
@@ -170,6 +201,8 @@ const openDialog = (row?: any) => {
     formData.sex = row.sex
     formData.tel = row.tel
     formData.headurl = row.headurl || ''
+    //加载用户角色
+    loadUserRoles(row.id)
   } else {
     isEditMode.value = false
     // 新增模式，重置表单
@@ -177,6 +210,24 @@ const openDialog = (row?: any) => {
   }
   dialogVisible.value = true
 }
+
+
+//加载用户的角色
+const loadUserRoles = async(userId:number) =>{
+  try{
+    // TODO: 调用 API 加载用户角色
+    const response = await userApi.queryUserRoles(userId)
+    if(response.data){
+      formData.roleIds = response.data.map((item: { roleId: any }) => item.roleId)
+    }
+  }catch(error){
+    ElMessage.error('加载用户角色失败'+error)
+  }
+}
+
+
+
+
 
 // 重置表单
 const resetForm = () => {
@@ -258,15 +309,32 @@ const handleSubmit = async () => {
         headurl: formData.headurl
       }
 
-      if (isEditMode.value) {
-        // 编辑模式
-        await userApi.update(params, pendingFile || undefined)
+      // if (isEditMode.value) {
+      //   // 编辑模式
+      //   await userApi.update(params, pendingFile || undefined)
+      //   ElMessage.success('修改成功')
+      // } else {
+      //   // 新增模式
+      //   await userApi.add(params, pendingFile || undefined)
+      //   ElMessage.success('新增成功')
+      // }
+      let  userId:number
+      if(isEditMode.value){
+        //编辑模式
+        await userApi.update(params,pendingFile || undefined)
+        userId = formData.id as number
         ElMessage.success('修改成功')
-      } else {
-        // 新增模式
-        await userApi.add(params, pendingFile || undefined)
+      }else{
+        //新增模式
+        const response = await userApi.add(params,pendingFile || undefined)
+        userId = response.data //假设返回的是用户id
         ElMessage.success('新增成功')
       }
+
+      //分配角色
+      await userApi.assignRoles(userId,formData.roleIds)
+      ElMessage.success('分配角色成功')
+
 
       dialogVisible.value = false
       emit('operation-completed')
@@ -278,6 +346,24 @@ const handleSubmit = async () => {
     }
   })
 }
+
+
+
+//加载角色列表
+const loadRoles = async()=>{
+  try {
+    const response = await roleApi.queryAllList()
+    if(response.data){
+      roleList.value = response.data
+    }
+  }catch(error){
+    ElMessage.error('加载角色列表失败'+error)
+  }
+}
+
+onMounted(()=>{
+  loadRoles()
+})
 
 // 暴露方法给父组件
 defineExpose({

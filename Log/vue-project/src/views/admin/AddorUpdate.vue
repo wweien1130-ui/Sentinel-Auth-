@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="dialogVisible"
-    title="新增/编辑管理员"
+    title="编辑管理员"
     width="500"
   >
     <el-form ref="formDefault" :model="form" :rules="rules" label-width="auto" style="max-width: 600px">
@@ -14,6 +14,18 @@
       <el-form-item label="姓名" prop="name">
         <el-input v-model="form.name" style="width: 50%"/>
       </el-form-item>
+
+      <el-form-item label="角色" prop="roles">
+        <el-select v-model="form.roles" multiple placeholder="请选择角色" style="width: 50%">
+          <el-option
+            v-for="role in roleList"
+            :key="role.id"
+            :label="role.roleName"
+            :value="role.id"
+          />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="性别" prop="sex">
         <el-select v-model="form.sex" placeholder="请选择性别" style="width: 50%">
           <el-option label="男" value="男" />
@@ -37,6 +49,9 @@
           <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
         </el-upload>
       </el-form-item>
+
+
+
     </el-form>
 
     <template #footer>
@@ -60,6 +75,7 @@ import { useUserStore } from '@/stores/userStore'
 // import { uploadAvatar, uploadFile } from '@/api/Upload-api'
 import type { UploadProps, UploadRawFile } from 'element-plus'
 import type {UploadAjaxError} from "element-plus/es/components/upload/src/ajax";
+import { roleApi } from '@/api/role-api'
 
 // 定义 emits
 const emit = defineEmits(['operationCompleted']);
@@ -90,6 +106,7 @@ interface FormData {
   sex: string
   tel: string
   headurl: string
+  roles: number[]
 }
 
 // 表单数据
@@ -100,8 +117,13 @@ const form = reactive<FormData>({
   name: '',
   sex: '',
   tel: '',
-  headurl: ''
+  headurl: '',
+  roles: []
 })
+
+
+// 角色列表
+const roleList = ref<{ id: number; roleName: string }[]>([])
 
 // 存储待上传的文件
 let pendingFile: File | null = null
@@ -220,22 +242,51 @@ const formDefault = ref()
 function resetForm(){
   Object.keys(form).forEach((key) => {
     const formKey = key as keyof FormData
-    form[formKey] = key === 'id' ? null : ''
-  })
+    if (key === 'id') {
+      form[formKey] = null
+    } else if (key === 'roles') {
+      form[formKey] = []
+    } else {
+      form[formKey] = ''
+    }  })
   imageUrl.value = ''
 }
 
 // 显示对话框  - 支持新增和编辑模式
-function showModel(data: Partial<FormData> | null = null) {
-  if (data) {
+async function showModel(data: Partial<FormData> | null = null) {
+  console.log('showModel 被调用, data:', data)
+
+  // 先加载角色列表
+  try {
+    const rolesRes = await roleApi.queryAllList()
+    roleList.value = rolesRes.data || []
+  } catch (e) {
+    ElMessage.error('获取角色列表失败')
+  }  if (data) {
     // 编辑模式
     isEditMode.value = true
-    // 填充表单数据
-    Object.assign(form, data)
-    // 如果有头像URL，显示预览
+    // 先排除 roles 字段，其他字段用 Object.assign
+    const { roles: userRoles, ...restData } = data
+    Object.assign(form, restData)
+
     if (data.headurl) {
       imageUrl.value = data.headurl
     }
+
+    // 单独处理角色匹配
+    if (data.id && userRoles && userRoles.length > 0) {
+      console.log('用户角色数据:', userRoles)
+      console.log('角色列表:', roleList.value)
+      const roleIdList: number[] = roleList.value
+        .filter((role: { id: number; roleName: string }) => userRoles.includes(role.roleName))
+        .map((role: { id: number; roleName: string }) => role.id)
+      console.log('匹配到的角色ID:', roleIdList)
+
+      form.roles = roleIdList
+    } else {
+      console.log('未进入角色匹配逻辑 - data.id:', data.id, 'userRoles:', userRoles)
+    }
+
   } else {
     // 新增模式
     isEditMode.value = false
@@ -279,9 +330,17 @@ function onSubmit(){
           apiCall = adminApi.add(form, pendingFile || undefined);
         }
 
-        apiCall.then(response => {
+        apiCall.then(async response => {
           // 清除待上传的文件
           pendingFile = null;
+
+          // 保存用户角色
+          try {
+            const userId = isEditMode.value ? form.id : response.data
+            await adminApi.assignRoles(userId, form.roles)
+          } catch (roleError) {
+            console.error('保存角色失败:', roleError)
+          }
 
           ElMessage.success(isEditMode.value ? '编辑成功' : '添加成功')
           dialogVisible.value = false

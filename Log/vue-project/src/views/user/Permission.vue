@@ -76,7 +76,7 @@
               </el-icon>
               <span>{{ node.label }}</span>
               <el-tag v-if="data.type" size="small" style="margin-left: 10px">
-                {{ data.type }}
+                {{ getPermissionTypeName(data.type) }}
               </el-tag>
             </span>
           </template>
@@ -100,7 +100,7 @@
           <el-table-column prop="type" label="类型" width="100">
             <template #default="scope">
               <el-tag :type="getPermissionTypeTag(scope.row.type)">
-                {{ scope.row.type }}
+                {{ getPermissionTypeName(scope.row.type) }}
               </el-tag>
             </template>
           </el-table-column>
@@ -144,13 +144,43 @@ import {
 import {roleApi} from "@/api/role-api.ts";
 import {permissionApi} from "@/api/permission-api.ts";
 
+//角色类型接口
+interface Role {
+  id:number,
+  roleName:string,
+  roleCode:string,
+}
+
 // 角色列表
-const roleList = ref([
-  { id: 1, roleName: '超级管理员', roleCode: 'super_admin' },
+/*const roleList = ref([
+
+ /!* { id: 1, roleName: '超级管理员', roleCode: 'super_admin' },
   { id: 2, roleName: '管理员', roleCode: 'admin' },
   { id: 3, roleName: '普通用户', roleCode: 'user' },
-  { id: 4, roleName: '访客', roleCode: 'guest' }
-])
+  { id: 4, roleName: '访客', roleCode: 'guest' }*!/
+])*/
+const roleList = ref<Role[]>([])
+
+// 获取角色列表
+const loadRoleList = async () => {
+  try {
+    const res = await roleApi.queryAllList()
+    roleList.value = res.data || []
+  } catch (error) {
+    ElMessage.error('获取角色列表失败')
+  }
+}
+
+// 获取权限树
+const loadPermissionTree = async () => {
+  try {
+    const res = await permissionApi.queryTreeList()
+    permissionTree.value = res.data || []
+  } catch (error) {
+    ElMessage.error('获取权限树失败')
+  }
+}
+
 
 // 选中的角色 ID
 const selectedRoleId = ref<number | null>(null)
@@ -346,6 +376,20 @@ const getPermissionTypeTag = (type: string) => {
   return typeMap[type] || ''
 }
 
+
+// 获取权限类型中文名称
+const getPermissionTypeName = (type: string) => {
+  const typeNameMap: Record<string, string> = {
+    'MENU': '菜单',
+    'menu': '菜单',
+    'BUTTON': '按钮',
+    'button': '按钮',
+    'API': '接口',
+    'api': '接口'
+  }
+  return typeNameMap[type] || type
+}
+
 // 处理角色变化
 const handleRoleChange = (roleId: number) => {
   ElMessage.success(`已选择角色：${roleList.value.find(r => r.id === roleId)?.roleName}`)
@@ -521,8 +565,10 @@ const handleRemovePermission = (permission: any) => {
 
 // 应该是这样获取数据
 onMounted(async () => {
-  const response = await permissionApi.queryTreeList()  // 从数据库获取真实数据
-  permissionTree.value = response.data  // 动态填充
+  await Promise.all([
+    loadRoleList(),
+    loadPermissionTree()
+  ])
 })
 </script>
 

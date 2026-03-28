@@ -58,5 +58,26 @@ export const userApi = {
    */
   batchDelete: (ids: number[]) => {
     return del('users/batchDelete', ids)
+  },
+
+  /**
+   * 根据id查询用户对应角色
+   * @param userId 用户 ID
+   * @returns R<List<role>>
+   */
+  queryUserRoles: (userId: number) => {
+    return get(`users/queryUserRoles/${userId}`, {})
+  },
+
+  
+  /**
+   * 分配用户对应的角色
+   * @param userId 用户 ID
+   * @param roleIds 角色 ID 数组
+   * @returns R<>
+   */
+  assignRoles: (userId: number, roleIds: number[]) => {
+    return post(`users/assignRoles/${userId}`, roleIds)
   }
+
 }

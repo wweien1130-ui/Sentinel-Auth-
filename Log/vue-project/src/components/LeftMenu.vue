@@ -53,10 +53,10 @@
           <el-icon><List /></el-icon>
           <span>用户列表</span>
         </el-menu-item>
-        <el-menu-item index="3-2" route="/user/add">
-          <el-icon><Plus /></el-icon>
-          <span>新增用户</span>
-        </el-menu-item>
+<!--        <el-menu-item index="3-2" route="/user/add">-->
+<!--          <el-icon><Plus /></el-icon>-->
+<!--          <span>新增用户</span>-->
+<!--        </el-menu-item>-->
         <el-menu-item index="3-3" route="/user/role">
           <el-icon><Lock /></el-icon>
           <span>角色管理</span>

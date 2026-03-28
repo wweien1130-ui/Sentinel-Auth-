@@ -1,5 +1,6 @@
 package com.example.demo.Service;
 
+import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.UserRoles;
 import com.baomidou.mybatisplus.extension.service.IService;
 import java.util.List;
@@ -39,4 +40,13 @@ public interface IUserRolesService extends IService<UserRoles> {
      * @param roleId 角色ID
      */
     void deleteByRoleId(Long roleId);
+
+    List<Roles> queryUserRoles(Integer userId);
+
+    /**
+     * 获取用户角色名称列表
+     * @param userId 用户ID
+     * @return 角色名称列表
+     */
+    List<String> getUserRoles(Long userId);
 }

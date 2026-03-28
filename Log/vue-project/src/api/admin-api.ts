@@ -74,7 +74,31 @@ export const adminApi = {
    * **/
   batchDelete:(ids:number[])=>{
     return del('admin/batchDelete', ids)
+  },
+
+
+  /**
+   * 获取用户角色列表
+   * @param userId 用户ID
+   * @returns
+   * **/
+  getUserRoles: (userId: number) => {
+    return get(`users/queryUserRoles/${userId}`, {})
+  },
+
+
+  /**
+   * 分配用户角色
+   * @param userId 用户ID
+   * @param roleIds 角色ID列表
+   * @returns
+   * **/
+  assignRoles: (userId: number, roleIds: number[]) => {
+    return post(`users/assignRoles/${userId}`, roleIds)
   }
+
+
+
 
 
 }

@@ -13,7 +13,7 @@
 
             <el-form-item>
                 <el-button @click="onSearch()" type="primary">查询</el-button>
-                <el-button @click="add()" type="danger">新增</el-button>
+<!--                <el-button @click="add()" type="danger">新增</el-button>-->
                 <el-button type="danger" @click="batchDelete()"  :disabled="selectedRows.length === 0">批量删除</el-button>
             </el-form-item>
 
@@ -33,12 +33,19 @@
 
 
               <el-table-column type="selection" width="55" />
-                <el-table-column header-align="center" prop="username" align="center" label="用户名" />
+                <el-table-column header-align="center" prop="username" align="center" label="用户 名" />
                 <el-table-column header-align="center" prop="name" align="center" label="姓名" />
                 <el-table-column header-align="center" prop="sex" align="center" label="性别" />
                 <el-table-column header-align="center" prop="tel"  align="center"label="电话" />
 <!--                <el-table-column header-align="center" prop="headurl" align="center" label="头像" />-->
-
+                <el-table-column header-align="center" align="center" label="角色" width="150">
+                  <template #default="scope">
+                    <el-tag v-for="role in scope.row.roles" :key="role" size="small" style="margin-right: 4px">
+                      {{ role }}
+                    </el-tag>
+                    <span v-if="!scope.row.roles || scope.row.roles.length === 0" style="color: #999">暂无</span>
+                  </template>
+                </el-table-column>
 
               <el-table-column header-align="center" align="center" label="头像">
                 <template #default="scope">
@@ -108,6 +115,7 @@ interface Admin {
   sex: string;
   tel: string;
   headurl: string;
+  roles?:string;
 }
 
 
@@ -147,6 +155,17 @@ async function getList() {
         let responseModel = await adminApi.queryPageList(queryForm, queryForm.pagenum,queryForm.pafesize)
         tableData.value = responseModel.data.list
         total.value = Number(responseModel.data.total) || 0
+
+      // 获取每个用户的角色信息
+      for (const admin of tableData.value) {
+        try {
+          const rolesRes = await adminApi.getUserRoles(admin.id)
+          admin.roles = rolesRes.data?.map((r: any) => r.roleName) || []
+        } catch (e) {
+          admin.roles = []
+        }
+      }
+
     } catch(err) {
         console.error('获取列表数据失败:', err)
     } finally {
@@ -161,9 +180,9 @@ function onSearch(){
 }
 
 // 新增
-function add(){
-    operateRef.value.showModel()
-}
+// function add(){
+//     operateRef.value.showModel()
+// }
 
 // 编辑
 function Edit(row : any){

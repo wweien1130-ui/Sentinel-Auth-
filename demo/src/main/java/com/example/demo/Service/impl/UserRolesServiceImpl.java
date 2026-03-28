@@ -1,5 +1,6 @@
 package com.example.demo.Service.impl;
 
+import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.UserRoles;
 import com.example.demo.Mapper.UserRolesMapper;
 import com.example.demo.Service.IUserRolesService;
@@ -57,5 +58,16 @@ public class UserRolesServiceImpl extends ServiceImpl<UserRolesMapper, UserRoles
     @Override
     public void deleteByRoleId(Long roleId) {
         userRolesMapper.deleteByRoleId(roleId);
+    }
+
+    @Override
+    public List<Roles> queryUserRoles(Integer userId) {
+        return userRolesMapper.selectRolesByUserId(userId);
+    }
+
+    @Override
+    public List<String> getUserRoles(Long userId) {
+        List<Roles> roles = userRolesMapper.selectRolesByUserId(userId.intValue());
+        return roles.stream().map(Roles::getRoleName).toList();
     }
 }

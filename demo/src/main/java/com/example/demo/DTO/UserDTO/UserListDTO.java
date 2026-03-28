@@ -6,6 +6,7 @@ import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 public class UserListDTO {
@@ -59,8 +60,16 @@ public class UserListDTO {
     @TableField(exist = false)
     private LocalDate endTime;
 
+    /**
+     * 角色列表
+     */
+    @TableField(exist = false)
+    private List<String> roles;
 
-    public static UserListDTO fromEntity(Users entity) {
+
+
+
+public static UserListDTO fromEntity(Users entity) {
         UserListDTO dto = new UserListDTO();
         BeanUtils.copyProperties(entity,dto);
         return dto;

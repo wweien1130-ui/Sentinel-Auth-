@@ -11,6 +11,17 @@
         <result column="assigned_at" property="assignedAt"/>
     </resultMap>
 
+    <!-- Roles结果映射 -->
+    <resultMap id="RolesResultMap" type="com.example.demo.Entity.Roles">
+        <id column="id" property="id"/>
+        <result column="name" property="roleName"/>
+        <result column="code" property="roleCode"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
     <!-- 根据用户ID查询角色ID列表 -->
     <select id="selectRoleIdsByUserId" resultType="java.lang.Long">
         SELECT role_id FROM user_roles WHERE user_id = #{userId}
@@ -20,5 +31,12 @@
     <delete id="deleteByRoleId" parameterType="java.lang.Long">
         DELETE FROM user_roles WHERE role_id = #{roleId}
     </delete>
+
+    <select id="selectRolesByUserId" resultMap="RolesResultMap">
+        select r.*
+        from roles r
+        inner join user_roles ur on r.id = ur.role_id
+        where ur.user_id = #{userId}
+    </select>
 
 </mapper>

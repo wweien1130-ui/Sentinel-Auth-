@@ -2,6 +2,7 @@ package com.example.demo.Service;
 
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
+import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.Users;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.github.pagehelper.PageInfo;
@@ -35,4 +36,19 @@ public interface IUsersService extends IService<Users> {
      * @return 角色ID列表
      */
     List<Long> getRoleIdsByUserId(Long userId);
+
+    /**
+     * 根据用户ID查询用户对应的角色
+     * @param userId 用户ID
+     * @return 角色列表
+     */
+    List<Roles> queryUserRoles(Integer userId);
+
+
+    /**
+     * 为用户分配角色
+     * @param userId 用户ID
+     * @param roleIds 角色ID列表
+     */
+    void assignRoles(Integer userId, List<Integer> roleIds);
 }
