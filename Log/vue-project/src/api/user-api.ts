@@ -78,6 +78,14 @@ export const userApi = {
    */
   assignRoles: (userId: number, roleIds: number[]) => {
     return post(`users/assignRoles/${userId}`, roleIds)
+  },
+
+  /**
+   * 获取用户统计数据
+   * @returns R<UserStatisticsDTO>
+   */
+  getUserStatistics: () => {
+    return get('users/statistics', {})
   }
 
 }

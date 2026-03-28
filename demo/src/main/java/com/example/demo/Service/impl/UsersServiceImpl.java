@@ -3,11 +3,15 @@ package com.example.demo.Service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
+import com.example.demo.DTO.UserDTO.UserStatisticsDTO;
 import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.Users;
 import com.example.demo.Mapper.UsersMapper;
 import com.example.demo.Service.IUserRolesService;
 import com.example.demo.Service.IUsersService;
+import com.example.demo.Service.IRolesService;
+import com.example.demo.Service.IDepartmentsService;
+import com.example.demo.Service.IPositionsService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.util.AliyunOSSOperator;
 import com.example.demo.util.PasswordUtil;
@@ -46,6 +50,15 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
 
     @Autowired
     private AliyunOSSOperator aliyunOSSOperator;
+
+    @Autowired
+    private IRolesService rolesService;
+
+    @Autowired
+    private IDepartmentsService departmentsService;
+
+    @Autowired
+    private IPositionsService positionsService;
 
 
 
@@ -231,5 +244,56 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
         userRolesService.assignRolesToUser(Long.valueOf(userId), roleIds.stream().map(Integer::longValue).toList());
 
 
+    }
+
+    @Override
+    public UserStatisticsDTO getUserStatistics() {
+        UserStatisticsDTO statisticsDTO = new UserStatisticsDTO();
+        
+        // 计算总用户数
+        long totalUsers = count();
+        statisticsDTO.setTotalUsers(totalUsers);
+        
+        // 计算活跃用户数（这里假设最近30天有登录的用户为活跃用户）
+        // 注意：实际项目中需要根据具体的活跃定义来实现
+        LambdaQueryWrapper<Users> activeQuery = new LambdaQueryWrapper<>();
+        // 这里暂时使用总用户数作为活跃用户数，实际项目中需要根据登录记录计算
+        statisticsDTO.setActiveUsers(totalUsers);
+        
+        // 计算角色数量
+        long roleCount = rolesService.count();
+        statisticsDTO.setRoleCount(roleCount);
+        
+        // 计算部门数量
+        long departmentCount = departmentsService.count();
+        statisticsDTO.setDepartmentCount(departmentCount);
+        
+        // 计算职位数量
+        long positionCount = positionsService.count();
+        statisticsDTO.setPositionCount(positionCount);
+        
+        // 计算今日新增用户数
+        LambdaQueryWrapper<Users> todayQuery = new LambdaQueryWrapper<>();
+        String today = java.time.LocalDate.now().toString();
+        todayQuery.ge(Users::getCreatedAt, today + " 00:00:00");
+        todayQuery.lt(Users::getCreatedAt, today + " 23:59:59");
+        long todayNewUsers = count(todayQuery);
+        statisticsDTO.setTodayNewUsers(todayNewUsers);
+        
+        // 计算最近7天新增用户数
+        LambdaQueryWrapper<Users> sevenDaysQuery = new LambdaQueryWrapper<>();
+        String sevenDaysAgo = java.time.LocalDate.now().minusDays(7).toString();
+        sevenDaysQuery.ge(Users::getCreatedAt, sevenDaysAgo + " 00:00:00");
+        long sevenDaysNewUsers = count(sevenDaysQuery);
+        statisticsDTO.setSevenDaysNewUsers(sevenDaysNewUsers);
+        
+        // 计算最近30天新增用户数
+        LambdaQueryWrapper<Users> thirtyDaysQuery = new LambdaQueryWrapper<>();
+        String thirtyDaysAgo = java.time.LocalDate.now().minusDays(30).toString();
+        thirtyDaysQuery.ge(Users::getCreatedAt, thirtyDaysAgo + " 00:00:00");
+        long thirtyDaysNewUsers = count(thirtyDaysQuery);
+        statisticsDTO.setThirtyDaysNewUsers(thirtyDaysNewUsers);
+        
+        return statisticsDTO;
     }
 }

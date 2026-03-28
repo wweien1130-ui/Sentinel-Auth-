@@ -51,4 +51,10 @@ public interface IUsersService extends IService<Users> {
      * @param roleIds 角色ID列表
      */
     void assignRoles(Integer userId, List<Integer> roleIds);
+    
+    /**
+     * 获取用户统计数据
+     * @return 用户统计信息
+     */
+    com.example.demo.DTO.UserDTO.UserStatisticsDTO getUserStatistics();
 }

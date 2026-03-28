@@ -3,6 +3,7 @@ package com.example.demo.Controller;
 
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
+import com.example.demo.DTO.UserDTO.UserStatisticsDTO;
 import com.example.demo.Entity.Roles;
 import com.example.demo.Service.IUsersService;
 import com.example.demo.response.R;
@@ -249,6 +250,21 @@ public class UsersController {
     public R<String> assignRoles(@PathVariable Integer userId, @RequestBody List<Integer> roleIds){
         usersService.assignRoles(userId, roleIds);
         return R.success("角色分配成功");
+    }
+
+    @Operation(
+        summary = "获取用户统计数据",
+        description = "获取用户相关的统计数据，包括总用户数、活跃用户数、角色数量、部门数量、职位数量、今日新增用户数、最近7天新增用户数和最近30天新增用户数",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "查询成功", 
+                content = @Content(schema = @Schema(implementation = UserStatisticsDTO.class))),
+            @ApiResponse(responseCode = "500", description = "查询失败")
+        }
+    )
+    @GetMapping("/statistics")
+    public R<UserStatisticsDTO> getUserStatistics(){
+        UserStatisticsDTO statistics = usersService.getUserStatistics();
+        return R.data(statistics);
     }
 
 
