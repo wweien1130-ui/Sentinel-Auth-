@@ -33,7 +33,7 @@
     </delete>
 
     <select id="selectRolesByUserId" resultMap="RolesResultMap">
-        select r.*
+        select r.id
         from roles r
         inner join user_roles ur on r.id = ur.role_id
         where ur.user_id = #{userId}

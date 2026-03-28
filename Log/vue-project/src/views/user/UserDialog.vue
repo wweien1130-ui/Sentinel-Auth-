@@ -55,11 +55,12 @@
         </el-radio-group>
       </el-form-item>
 
-      
+
       <el-form-item label="角色" prop="roleIds">
       <el-select
         v-model="formData.roleIds"
         multiple
+
         placeholder="请选择角色"
         style="width: 100%"
       >
@@ -179,7 +180,7 @@ const formRules: FormRules = {
   ],
   roleIds:[
     {
-      required:true ,message:'请选择角色',trigger:'blue'
+      required:true ,message:'请选择角色',trigger:'blur'
     }
   ]
 }
@@ -190,7 +191,8 @@ const dialogTitle = computed(() => {
 })
 
 // 打开对话框
-const openDialog = (row?: any) => {
+const openDialog =async (row?: any) => {
+  await loadRoles()
   if (row) {
     isEditMode.value = true
     // 编辑模式，填充表单数据
@@ -202,7 +204,7 @@ const openDialog = (row?: any) => {
     formData.tel = row.tel
     formData.headurl = row.headurl || ''
     //加载用户角色
-    loadUserRoles(row.id)
+    await loadUserRoles(row.id)
   } else {
     isEditMode.value = false
     // 新增模式，重置表单
@@ -218,7 +220,8 @@ const loadUserRoles = async(userId:number) =>{
     // TODO: 调用 API 加载用户角色
     const response = await userApi.queryUserRoles(userId)
     if(response.data){
-      formData.roleIds = response.data.map((item: { roleId: any }) => item.roleId)
+      // formData.roleIds = response.data.map((item: { id: any }) => Number(item.id))
+    formData.roleIds = response.data.map((item: { id: any }) => Number(response.data[0].id))
     }
   }catch(error){
     ElMessage.error('加载用户角色失败'+error)

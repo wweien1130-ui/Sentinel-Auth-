@@ -252,48 +252,49 @@ function resetForm(){
   imageUrl.value = ''
 }
 
-// 显示对话框  - 支持新增和编辑模式
-async function showModel(data: Partial<FormData> | null = null) {
-  console.log('showModel 被调用, data:', data)
-
-  // 先加载角色列表
+async function showModel(data: any = null) {
+  // 1. 无论新增还是编辑，先确保全量角色列表加载完成
   try {
     const rolesRes = await roleApi.queryAllList()
+    // 关键点：检查这里是 rolesRes.data 还是 rolesRes.data.list
     roleList.value = rolesRes.data || []
+    console.log('1. 全量角色列表加载成功:', roleList.value)
   } catch (e) {
     ElMessage.error('获取角色列表失败')
-  }  if (data) {
+    return
+  }
+
+  if (data) {
     // 编辑模式
     isEditMode.value = true
-    // 先排除 roles 字段，其他字段用 Object.assign
-    const { roles: userRoles, ...restData } = data
+
+    // 2. 基础数据回显（先不处理 roles）
+    const { roles: rawRoles, ...restData } = data
     Object.assign(form, restData)
+
+    // 3. 关键：将字符串数组 ["访客"] 转换为 ID 数组 [5]
+    if (rawRoles && Array.isArray(rawRoles)) {
+      console.log('2. 正在处理用户原始角色名称:', rawRoles)
+
+      // 在加载好的全量 roleList 中寻找名称匹配的 ID
+      const matchedIds = roleList.value
+        .filter(r => rawRoles.includes(r.roleName))
+        .map(r => r.id)
+
+      form.roles = matchedIds
+      console.log('3. 转换后的角色 ID 列表:', form.roles)
+    }
 
     if (data.headurl) {
       imageUrl.value = data.headurl
     }
-
-    // 单独处理角色匹配
-    if (data.id && userRoles && userRoles.length > 0) {
-      console.log('用户角色数据:', userRoles)
-      console.log('角色列表:', roleList.value)
-      const roleIdList: number[] = roleList.value
-        .filter((role: { id: number; roleName: string }) => userRoles.includes(role.roleName))
-        .map((role: { id: number; roleName: string }) => role.id)
-      console.log('匹配到的角色ID:', roleIdList)
-
-      form.roles = roleIdList
-    } else {
-      console.log('未进入角色匹配逻辑 - data.id:', data.id, 'userRoles:', userRoles)
-    }
-
   } else {
     // 新增模式
     isEditMode.value = false
-    // 重置表单
     resetForm()
   }
   dialogVisible.value = true
+
 }
 
 // 提交表单
@@ -397,6 +398,14 @@ function onSubmit(){
 // 公开父组件方法可以调用的方法
 defineExpose({
   showModel
+})
+
+
+import { onMounted } from 'vue'
+
+onMounted(async () => {
+  const rolesRes = await roleApi.queryAllList()
+  roleList.value = rolesRes.data || [] // 或者是 rolesRes.data.list
 })
 </script>
 
