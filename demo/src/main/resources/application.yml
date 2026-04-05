@@ -82,6 +82,14 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 开启SQL日志输出
   #为MyBatis引用的实体类配置别名包
   type-aliases-package: com.example.demo.entity
+  # 全局策略配置
+  global-config:
+    db-config:
+      # 自动建表
+      table-underline: true
+      # 逻辑删除配置
+      logic-delete-value: 1
+      logic-not-delete-value: 0
 
 
 ############## Sa-Token 配置 (文档: https://sa-token.cc) ##############
