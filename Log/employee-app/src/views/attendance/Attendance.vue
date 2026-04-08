@@ -115,7 +115,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Check } from '@element-plus/icons-vue'
-import {checkInOut, getMonthlyAttendance} from "@/api/attendance-api.ts";
+import {checkInOut, getMonthlyAttendance, getTodayAttendance} from "@/api/attendance-api";
 
 const currentTime = ref('')
 const todayStatus = ref('未打卡')
@@ -179,10 +179,29 @@ const getAttendanceRecords = async () => {
       attendanceRecords.value = response.data
       calculateStats()
     }
-    
-    calculateStats()
   } catch (error) {
     ElMessage.error('获取考勤记录失败')
+  }
+}
+
+const getTodayAttendanceStatus = async () => {
+  try {
+    const response = await getTodayAttendance()
+    if (response.code === 200 && response.data) {
+      const record = response.data
+      hasCheckIn.value = !!record.checkInTime
+      hasCheckOut.value = !!record.checkOutTime
+      
+      if (record.checkInTime && record.checkOutTime) {
+        todayStatus.value = '已完成今日打卡'
+      } else if (record.checkInTime) {
+        todayStatus.value = '已打卡上班'
+      } else {
+        todayStatus.value = '未打卡'
+      }
+    }
+  } catch (error) {
+    console.error('获取今日考勤状态失败:', error)
   }
 }
 
@@ -203,6 +222,10 @@ const calculateStats = () => {
         stats.value.late++
         break
       case '早退':
+        stats.value.earlyLeave++
+        break
+      case '迟到早退':
+        stats.value.late++
         stats.value.earlyLeave++
         break
       case '缺勤':
@@ -229,6 +252,8 @@ const getStatusType = (status: string) => {
       return 'warning'
     case '早退':
       return 'warning'
+    case '迟到早退':
+      return 'danger'
     case '缺勤':
       return 'danger'
     default:
@@ -236,9 +261,11 @@ const getStatusType = (status: string) => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   updateCurrentTime()
   setInterval(updateCurrentTime, 1000)
+  
+  await getTodayAttendanceStatus()
   getAttendanceRecords()
 })
 </script>

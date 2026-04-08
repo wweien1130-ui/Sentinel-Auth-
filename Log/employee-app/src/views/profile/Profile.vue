@@ -85,7 +85,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getUserProfile } from '@/api/dashboard-api'
+import { getUserProfile, changePasswordAPI, updateContactInfo } from '@/api/profile-api'
 
 const userInfo = ref({
   name: '',
@@ -147,17 +147,17 @@ const changePassword = async () => {
     if (valid) {
       try {
         // 调用修改密码API
-        // const response = await changePassword(passwordForm.value)
-        // if (response.code === 200) {
+        const response = await changePasswordAPI(passwordForm.value)
+        if (response.code === 200) {
           ElMessage.success('密码修改成功')
           passwordForm.value = {
             oldPassword: '',
             newPassword: '',
             confirmPassword: ''
           }
-        // } else {
-        //   ElMessage.error('修改失败，请重试')
-        // }
+        } else {
+          ElMessage.error('修改失败，请重试')
+        }
       } catch (error) {
         ElMessage.error('修改失败，请重试')
       }
@@ -172,14 +172,14 @@ const updateContact = async () => {
     if (valid) {
       try {
         // 调用更新联系方式API
-        // const response = await updateContactInfo(contactForm.value)
-        // if (response.code === 200) {
+        const response = await updateContactInfo(contactForm.value)
+        if (response.code === 200) {
           ElMessage.success('联系方式更新成功')
           userInfo.value.email = contactForm.value.email
           userInfo.value.phone = contactForm.value.phone
-        // } else {
-        //   ElMessage.error('更新失败，请重试')
-        // }
+        } else {
+          ElMessage.error('更新失败，请重试')
+        }
       } catch (error) {
         ElMessage.error('更新失败，请重试')
       }
@@ -199,7 +199,7 @@ onMounted(async () => {
         position: profileRes.data.position || '',
         email: profileRes.data.email || '',
         phone: profileRes.data.tel || profileRes.data.phone || '',
-        joinDate: '',
+        joinDate: profileRes.data.createAt || '',
         workYears: 0
       }
       contactForm.value.email = userInfo.value.email

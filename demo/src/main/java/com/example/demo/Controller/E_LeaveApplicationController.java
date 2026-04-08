@@ -29,35 +29,35 @@ public class E_LeaveApplicationController {
 
     @Operation(summary = "提交请假申请", description = "员工提交请假申请")
     @PostMapping("/submit")
-    public R<LeaveApplication> submitApplication(@RequestBody LeaveApplication leaveApplication) {
+    public R<LeaveApplication> submitLeaveApplication(@RequestBody LeaveApplication leaveApplication) {
         Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
         leaveApplication.setUserId(userId);
         LeaveApplication application = leaveApplicationService.submitApplication(leaveApplication);
         return R.data(application);
     }
 
-    @Operation(summary = "获取我的请假列表", description = "获取用户的请假申请列表")
-    @GetMapping("/my-applications")
-    public R<List<LeaveApplication>> getMyApplications(@RequestParam(required = false) String status) {
-        Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
-        List<LeaveApplication> applications = leaveApplicationService.getUserApplications(userId, status);
-        return R.data(applications);
+        @Operation(summary = "获取我的请假列表", description = "获取用户的请假申请列表")
+        @GetMapping("/my-applications")
+        public R<List<LeaveApplication>> getUserLeaveApplications(@RequestParam(required = false) String status) {
+            Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
+            List<LeaveApplication> applications = leaveApplicationService.getUserApplications(userId, status);
+            return R.data(applications);
     }
 
     @Operation(summary = "获取待审批列表", description = "获取用户需要审批的请假申请列表")
     @GetMapping("/approval-list")
-    public R<List<LeaveApplication>> getApprovalList() {
+    public R<List<LeaveApplication>> getApprovalLeaveCount() {
         Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
         List<LeaveApplication> applications = leaveApplicationService.getApprovalApplications(userId);
         return R.data(applications);
     }
 
-    @Operation(summary = "审批请假申请", description = "审批员工的请假申请")
+    /*@Operation(summary = "审批请假申请", description = "审批员工的请假申请")
     @PostMapping("/approve")
     public R<LeaveApplication> approveApplication(@RequestParam Long applicationId, @RequestParam String status, @RequestParam(required = false) String opinion) {
         Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
         LeaveApplication application = leaveApplicationService.approveApplication(applicationId, userId, status, opinion);
         return R.data(application);
-    }
+    }*/
 
 }

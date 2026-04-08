@@ -61,10 +61,12 @@ public class LeaveApplicationServiceImpl extends ServiceImpl<LeaveApplicationMap
     }
 
     @Override
-    public List<LeaveApplication> getApprovalApplications(Long approverId) {
+    public List<LeaveApplication> getApprovalApplications(Long userId) {
         // 这里简化处理，实际应该根据审批人权限获取需要审批的申请
         // 例如：审批人是部门负责人，需要审批部门内员工的请假申请
         return list(new LambdaQueryWrapper<LeaveApplication>()
+                .eq(LeaveApplication::getUserId, userId)
+
                 .eq(LeaveApplication::getStatus, "待审批")
                 .orderByDesc(LeaveApplication::getCreatedAt));
     }

@@ -32,8 +32,10 @@ public enum ResponseCode {
     PASSWORD_UPDATE_SUCCESS(1007,"修改密码成功,但保存日志失败"),
     ADMIN_NOT_EXIST(4005,"管理员不存在"),
 
-    FORCE_LOGOUT_ERROR(4008,"没有提供有效的token，无法执行强制下线操作");
+    FORCE_LOGOUT_ERROR(4008,"没有提供有效的token，无法执行强制下线操作"),
 
+    CONTACT_INFO_UPDATE_SUCCESS(1008,"更新联系信息成功"),
+    NEW_PASSWORD_ERROR(4004,"新密码和旧密码不能相同");
 
 
 

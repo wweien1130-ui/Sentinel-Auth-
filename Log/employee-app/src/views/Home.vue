@@ -76,6 +76,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { HomeFilled, Calendar, Ticket, Money, User, Menu, ArrowDown } from '@element-plus/icons-vue'
+import { getUserProfile } from '@/api/profile-api'
 
 const router = useRouter()
 const route = useRoute()
@@ -102,7 +103,9 @@ const handleLogout = () => {
 
 onMounted(() => {
   // 这里可以获取用户信息
-  // getUserInfo()
+  getUserProfile().then(res => {
+    userInfo.value = res.data
+  })
 })
 </script>
 

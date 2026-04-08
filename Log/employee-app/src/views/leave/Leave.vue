@@ -70,7 +70,7 @@
       </div>
     </el-card>
 
-    <el-card class="approval-card" v-if="hasApprovalPermission">
+<!--    <el-card class="approval-card" v-if="hasApprovalPermission">
       <template #header>
         <div class="card-header">
           <span>待审批请假</span>
@@ -99,13 +99,14 @@
           </el-table-column>
         </el-table>
       </div>
-    </el-card>
+    </el-card>-->
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { submitLeaveApplication, getUserLeaveApplications } from '@/api/leave-api'
 
 const leaveFormRef = ref()
 const leaveForm = ref({
@@ -124,8 +125,9 @@ const rules = {
 
 const leaveStatus = ref('')
 const myLeaveList = ref([])
-const approvalList = ref([])
-const hasApprovalPermission = ref(true) // 模拟有审批权限
+// const approvalList = ref([])
+// const hasApprovalPermission = ref(true) // 模拟有审批权限
+
 
 const handleSubmit = async () => {
   if (!leaveFormRef.value) return
@@ -134,8 +136,8 @@ const handleSubmit = async () => {
     if (valid) {
       try {
         // 调用提交请假申请API
-        // const response = await submitLeaveApplication(leaveForm.value)
-        // if (response.code === 200) {
+        const response = await submitLeaveApplication(leaveForm.value)
+        if (response.code === 200) {
           ElMessage.success('请假申请提交成功')
           leaveForm.value = {
             leaveType: '',
@@ -144,9 +146,9 @@ const handleSubmit = async () => {
             reason: ''
           }
           getMyLeaveList()
-        // } else {
-        //   ElMessage.error('提交失败，请重试')
-        // }
+        } else {
+          ElMessage.error('提交失败，请重试')
+        }
       } catch (error) {
         ElMessage.error('提交失败，请重试')
       }
@@ -157,52 +159,52 @@ const handleSubmit = async () => {
 const getMyLeaveList = async () => {
   try {
     // 调用API获取我的请假记录
-    // const response = await getUserLeaveApplications(leaveStatus.value)
-    // if (response.code === 200) {
-    //   myLeaveList.value = response.data
-    // }
+    const response = await getUserLeaveApplications()
+    if (response.code === 200) {
+      myLeaveList.value = response.data || []
+    }
     
-    myLeaveList.value = []
+    // myLeaveList.value = []
   } catch (error) {
     ElMessage.error('获取请假记录失败')
   }
 }
 
-const getApprovalList = async () => {
+/*const getApprovalList = async () => {
   try {
     // 调用API获取待审批列表
-    // const response = await getApprovalLeaveApplications()
-    // if (response.code === 200) {
-    //   approvalList.value = response.data
-    // }
+    const response = await getApprovalLeaveApplications()
+    if (response.code === 200) {
+      approvalList.value = response.data
+    }
     
     approvalList.value = []
   } catch (error) {
     ElMessage.error('获取待审批列表失败')
   }
-}
+}*/
 
-const handleApprove = async (row: any, status: string) => {
+/*const handleApprove = async (row: any, status: string) => {
   ElMessageBox.prompt('请输入审批意见', '审批', {
     confirmButtonText: '确定',
     cancelButtonText: '取消'
   }).then(async ( { value } ) => {
     try {
       // 调用审批API
-      // const response = await approveLeaveApplication(row.id, status, value)
-      // if (response.code === 200) {
+      const response = await approveLeaveApplication(row.id, status, value)
+      if (response.code === 200) {
         ElMessage.success('审批成功')
         getApprovalList()
-      // } else {
-      //   ElMessage.error('审批失败，请重试')
-      // }
+      } else {
+        ElMessage.error('审批失败，请重试')
+      }
     } catch (error) {
       ElMessage.error('审批失败，请重试')
     }
   }).catch(() => {
     // 取消操作
   })
-}
+}*/
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString)
@@ -224,9 +226,9 @@ const getStatusType = (status: string) => {
 
 onMounted(() => {
   getMyLeaveList()
-  if (hasApprovalPermission.value) {
-    getApprovalList()
-  }
+  // if (hasApprovalPermission.value) {
+  //   getApprovalList()
+  // }
 })
 </script>
 

@@ -2,7 +2,9 @@ package com.example.demo.Controller;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.example.demo.DTO.ChangePasswordDTO;
 import com.example.demo.DTO.OrganizeDTO.DepartmentDTO;
+import com.example.demo.DTO.UserDTO.UserListDTO;
 import com.example.demo.Entity.AttendanceRecord;
 import com.example.demo.Entity.Departments;
 import com.example.demo.Entity.LeaveApplication;
@@ -14,6 +16,8 @@ import com.example.demo.Service.ILeaveApplicationService;
 import com.example.demo.Service.IPositionsService;
 import com.example.demo.Service.IUsersService;
 import com.example.demo.response.R;
+import com.example.demo.response.ResponseCode;
+import com.example.demo.util.PasswordUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +45,9 @@ public class E_EmployeeController {
 
     @Autowired
     private IPositionsService positionsService;
+
+    @Autowired
+    private PasswordUtil passwordUtil;
 
     @Operation(summary = "获取当前用户信息", description = "获取当前登录用户的基本信息")
     @GetMapping("/info")
@@ -74,7 +81,7 @@ public class E_EmployeeController {
             result.put("tel", user.getTel());
             result.put("employeeId", user.getId());
             result.put("sex", user.getSex());
-            result.put("birthDate", user.getBirthDate());
+            result.put("createAt", user.getCreatedAt());
             result.put("headurl", user.getHeadurl());
             
             // 获取部门名称
@@ -197,4 +204,39 @@ public class E_EmployeeController {
         List<Map<String, Object>> activities = attendanceRecordService.getRecentActivities(userId);
         return R.data(activities);
     }
+
+
+    @Operation(summary = "修改密码", description = "修改用户密码")
+    @PostMapping("/change-password")
+    public R<Void> changePasswordAPI (@RequestBody ChangePasswordDTO changePasswordDTO) {
+        Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
+        Users user = usersService.getById(userId);
+        //1.验证旧密码是否正确
+        if(!passwordUtil.validatePassword(changePasswordDTO.getOldPassword(),user.getUserpwd())){
+            return R.fail(ResponseCode.OLD_PASSWORD_ERROR);
+        }
+
+        //2.验证旧密码和新密码是否相同
+        if(changePasswordDTO.getOldPassword().equals(changePasswordDTO.getNewPassword())){
+            return R.fail(ResponseCode.NEW_PASSWORD_ERROR);
+        }
+
+        //3.插入新密码到数据库
+        user.setUserpwd(passwordUtil.encodePassword(changePasswordDTO.getNewPassword()));
+        usersService.updateById(user);
+        return R.success(ResponseCode.PASSWORD_UPDATE_SUCCESS.getMessage());
+    }
+
+
+    @Operation(summary = "更新联系信息", description = "更新用户联系信息")
+    @PostMapping("/update-contact")
+    public R<Void> updateContactInfo (@RequestBody UserListDTO userListDTO) {
+        Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
+        Users user = usersService.getById(userId);
+        user.setTel(userListDTO.getTel());
+        user.setEmail(userListDTO.getEmail());
+        usersService.updateById(user);
+        return R.success(ResponseCode.CONTACT_INFO_UPDATE_SUCCESS.getMessage());
+    }
+
 }

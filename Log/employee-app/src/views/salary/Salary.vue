@@ -112,6 +112,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { getSalaryByMonth, generateSalary, getSalaryList } from '@/api/salary-api'
+
 
 const selectedMonth = ref(new Date())
 const dateRange = ref([])
@@ -121,12 +123,12 @@ const salaryHistory = ref([])
 const getSalarySlip = async () => {
   try {
     // 调用API获取工资条
-    // const response = await getSalaryByMonth(selectedMonth.value)
-    // if (response.code === 200) {
-    //   salarySlip.value = response.data
-    // }
+    const response = await getSalaryByMonth(selectedMonth.value)
+    if (response.code === 200) {
+      salarySlip.value = response.data || null
+    }
     
-    salarySlip.value = null
+    // salarySlip.value = null
   } catch (error) {
     ElMessage.error('获取工资条失败')
   }
@@ -135,13 +137,13 @@ const getSalarySlip = async () => {
 const generateSalarySlip = async () => {
   try {
     // 调用API生成工资条
-    // const response = await generateSalary(selectedMonth.value)
-    // if (response.code === 200) {
+    const response = await generateSalary(selectedMonth.value)
+    if (response.code === 200) {
       ElMessage.success('工资条生成成功')
       getSalarySlip()
-    // } else {
-    //   ElMessage.error('生成失败，请重试')
-    // }
+    } else {
+      ElMessage.error('生成失败，请重试')
+    }
   } catch (error) {
     ElMessage.error('生成失败，请重试')
   }
@@ -151,13 +153,10 @@ const getSalaryHistory = async () => {
   if (!dateRange.value || dateRange.value.length !== 2) return
   
   try {
-    // 调用API获取工资历史
-    // const response = await getSalaryList(dateRange.value[0], dateRange.value[1])
-    // if (response.code === 200) {
-    //   salaryHistory.value = response.data
-    // }
-    
-    salaryHistory.value = []
+    const response = await getSalaryList(dateRange.value[0], dateRange.value[1])
+    if (response.code === 200) {
+      salaryHistory.value = response.data || []
+    }
   } catch (error) {
     ElMessage.error('获取工资历史失败')
   }
@@ -178,7 +177,15 @@ onMounted(() => {
   const end = new Date()
   const start = new Date()
   start.setMonth(start.getMonth() - 3)
-  dateRange.value = [start, end]
+  
+  // 转换为字符串格式 YYYY-MM-01
+  const formatDate = (d: Date) => {
+    const year = d.getFullYear()
+    const month = d.getMonth() + 1
+    return `${year}-${month.toString().padStart(2, '0')}-01`
+  }
+  
+  dateRange.value = [formatDate(start), formatDate(end)]
   getSalaryHistory()
 })
 </script>

@@ -42,6 +42,12 @@ public class UserListDTO {
     private String tel;
 
     /**
+     * 邮箱
+     */
+    @TableField("email")
+    private String email;
+
+    /**
      * 头像URL
      */
     @TableField("headurl")

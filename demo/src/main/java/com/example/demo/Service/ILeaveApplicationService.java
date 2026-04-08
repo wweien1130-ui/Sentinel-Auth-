@@ -42,9 +42,9 @@ public interface ILeaveApplicationService extends IService<LeaveApplication> {
 
     /**
      * 获取用户需要审批的请假申请列表
-     * @param approverId 审批人ID
+     * @param userId 审批人ID
      * @return 待审批列表
      */
-    List<LeaveApplication> getApprovalApplications(Long approverId);
+    List<LeaveApplication> getApprovalApplications(Long userId);
 
 }

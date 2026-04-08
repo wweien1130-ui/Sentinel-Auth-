@@ -29,7 +29,7 @@ public class E_SalarySlipController {
     private ISalarySlipService salarySlipService;
 
     @Operation(summary = "获取我的工资条", description = "获取用户指定月份的工资条")
-    @GetMapping("/get-by-month")
+    @GetMapping("/by-month")
     public R<SalarySlip> getSalaryByMonth(@RequestParam String month) {
         Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
         LocalDate salaryMonth = LocalDate.parse(month);
@@ -53,7 +53,7 @@ public class E_SalarySlipController {
 
     @Operation(summary = "生成工资条", description = "为用户生成指定月份的工资条")
     @PostMapping("/generate")
-    public R<SalarySlip> generateSalarySlip(@RequestParam String month) {
+    public R<SalarySlip> generateSalary(@RequestParam String month) {
         Long userId = Long.parseLong(StpUtil.getLoginIdAsString());
         LocalDate salaryMonth = LocalDate.parse(month);
         SalarySlip slip = salarySlipService.generateSalarySlip(userId, salaryMonth);
