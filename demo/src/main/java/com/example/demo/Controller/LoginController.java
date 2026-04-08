@@ -34,7 +34,8 @@ public class LoginController {
     @CrossOrigin
     public R<String> Login(@RequestBody LoginDTO loginDTO){
 
-        return loginService.login(loginDTO);
+        String  login = loginService.login(loginDTO);
+        return R.data(login);
     }
 
 

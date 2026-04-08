@@ -1,10 +1,12 @@
 package com.example.demo.Controller;
 
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
 import com.example.demo.DTO.UserDTO.UserStatisticsDTO;
 import com.example.demo.Entity.Roles;
+import com.example.demo.Entity.Users;
 import com.example.demo.Service.IUsersService;
 import com.example.demo.response.R;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -265,6 +267,15 @@ public class UsersController {
     public R<UserStatisticsDTO> getUserStatistics(){
         UserStatisticsDTO statistics = usersService.getUserStatistics();
         return R.data(statistics);
+    }
+
+
+    @Tag(name = "员工端-用户信息",description = "获取当前登录用户信息")
+    @GetMapping("/info")
+    public R<Users> getCurrentUserInfo(){
+        long l = Long.parseLong(StpUtil.getLoginIdAsString());
+        Users users = usersService.getById(l);
+        return R.data(users);
     }
 
 

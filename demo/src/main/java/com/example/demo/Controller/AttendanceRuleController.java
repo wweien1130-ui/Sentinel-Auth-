@@ -21,7 +21,8 @@ import java.util.List;
 @Tag(name = "企业端-考勤规则管理", description = "考勤规则相关接口")
 @RestController
 @RequestMapping("/enterprise/attendance-rule")
-public class AttendanceRuleController {
+public class
+AttendanceRuleController {
 
     @Autowired
     private IAttendanceRuleService attendanceRuleService;

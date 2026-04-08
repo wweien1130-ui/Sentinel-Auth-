@@ -43,7 +43,7 @@ public class LoginServiceImpl implements LoginService {
 
 
     @Override
-    public R<String> login(LoginDTO loginDTO) {
+    public String login(LoginDTO loginDTO) {
         if(StringUtils.isBlank(loginDTO.getCaptureId()) || StringUtils.isBlank(loginDTO.getCaptcha()) ){
             throw new BussinessException(ResponseCode.CAPTURE_ERROR);
         }
@@ -98,7 +98,7 @@ public class LoginServiceImpl implements LoginService {
         /**
          * 这里是直接根据用户id创建一个token，前缀为
          * **/
-        return R.data(tokenValue);
+        return tokenValue;
 
     }
 }
