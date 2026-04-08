@@ -126,16 +126,7 @@ const getSalarySlip = async () => {
     //   salarySlip.value = response.data
     // }
     
-    // 模拟数据
-    salarySlip.value = {
-      id: 1,
-      baseSalary: 5000,
-      bonus: 1000,
-      allowance: 500,
-      deduction: 200,
-      total: 6300,
-      status: '已发放'
-    }
+    salarySlip.value = null
   } catch (error) {
     ElMessage.error('获取工资条失败')
   }
@@ -166,12 +157,7 @@ const getSalaryHistory = async () => {
     //   salaryHistory.value = response.data
     // }
     
-    // 模拟数据
-    salaryHistory.value = [
-      { salaryMonth: '2026-03', baseSalary: 5000, bonus: 1200, allowance: 500, deduction: 200, total: 6500, status: '已发放' },
-      { salaryMonth: '2026-02', baseSalary: 5000, bonus: 800, allowance: 500, deduction: 200, total: 6100, status: '已发放' },
-      { salaryMonth: '2026-01', baseSalary: 5000, bonus: 1000, allowance: 500, deduction: 200, total: 6300, status: '已发放' }
-    ]
+    salaryHistory.value = []
   } catch (error) {
     ElMessage.error('获取工资历史失败')
   }

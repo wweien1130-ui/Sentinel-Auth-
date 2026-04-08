@@ -22,7 +22,7 @@ import java.util.List;
 @Tag(name = "员工端-请假管理", description = "请假申请相关接口")
 @RestController
 @RequestMapping("/employee/leave")
-public class LeaveApplicationController {
+public class E_LeaveApplicationController {
 
     @Autowired
     private ILeaveApplicationService leaveApplicationService;

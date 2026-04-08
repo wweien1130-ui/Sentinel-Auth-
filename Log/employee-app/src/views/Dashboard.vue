@@ -79,7 +79,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { Calendar, Ticket, Money, Clock, Check, Close, Warning } from '@element-plus/icons-vue'
-import { getTodayAttendance, getApprovalLeaveCount, getSalaryByMonth ,getUserInfo} from '@/api/dashboard-api'
+import { getUserProfile, getTodayAttendance, getApprovalLeaveCount, getSalaryByMonth, getAttendanceStats } from '@/api/dashboard-api'
 import { ElMessage } from 'element-plus'
 
 const userInfo = ref({ name: '员工' })
@@ -97,42 +97,35 @@ const today = computed(() => {
   })
 })
 
-const recentActivities = ref([
-  {
-    time: '今天 09:00',
-    type: 'success',
-    icon: Check,
-    content: '上班打卡'
-  },
-  {
-    time: '昨天 18:00',
-    type: 'success',
-    icon: Check,
-    content: '下班打卡'
-  },
-  {
-    time: '3天前',
-    type: 'warning',
-    icon: Warning,
-    content: '提交请假申请'
-  },
-  {
-    time: '1周前',
-    type: 'info',
-    icon: Money,
-    content: '发放上月工资'
-  }
-])
+const recentActivities = ref([])
 
 const getDashboardData = async () => {
   try {
 
-    //获取用户信息
-    const userRes = await getUserInfo()
-    if(userRes.code === 200 && userRes.data){
-      userInfo.value = userRes.data
+    // 获取用户信息和最近活动
+    const profileRes = await getUserProfile()
+    if (profileRes.code === 200 && profileRes.data) {
+      userInfo.value = profileRes.data
+      if (profileRes.data.activities) {
+        const iconMap: Record<string, any> = {
+          success: Check,
+          warning: Warning,
+          info: Money
+        }
+        recentActivities.value = profileRes.data.activities.slice(0, 5).map((item: any) => ({
+          time: item.time || '',
+          type: item.type || 'info',
+          icon: iconMap[item.type] || Money,
+          content: item.content || ''
+        }))
+      }
     }
 
+    // 获取考勤统计（工作时长）
+    const statsRes = await getAttendanceStats()
+    if (statsRes.code === 200 && statsRes.data) {
+      workHours.value = (statsRes.data.totalHours || '0') + '小时'
+    }
 
     // 获取今日考勤
     const attendanceRes = await getTodayAttendance()
@@ -165,10 +158,6 @@ const getDashboardData = async () => {
     } else {
       salaryStatus.value = '未发放'
     }
-
-    // 计算本月工作时长（从考勤记录中计算）
-    // 这里可以后续完善
-    workHours.value = '计算中...'
 
   } catch (error) {
     console.error('获取仪表盘数据失败:', error)

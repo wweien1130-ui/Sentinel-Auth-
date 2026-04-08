@@ -21,7 +21,7 @@ import java.util.List;
 @Tag(name = "企业端-工资模板管理", description = "工资模板相关接口")
 @RestController
 @RequestMapping("/enterprise/salary-template")
-public class SalaryTemplateController {
+public class C_SalaryTemplateController {
 
     @Autowired
     private ISalaryTemplateService salaryTemplateService;

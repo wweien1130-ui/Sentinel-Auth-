@@ -23,7 +23,7 @@ import java.util.List;
 @Tag(name = "员工端-工资管理", description = "工资条相关接口")
 @RestController
 @RequestMapping("/employee/salary")
-public class SalarySlipController {
+public class E_SalarySlipController {
 
     @Autowired
     private ISalarySlipService salarySlipService;

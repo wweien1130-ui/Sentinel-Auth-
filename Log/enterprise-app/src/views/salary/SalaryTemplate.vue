@@ -70,35 +70,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 
-const templates = ref([
-  {
-    id: 1,
-    templateName: '普通员工模板',
-    description: '适用于普通员工的工资模板',
-    baseSalary: 5000,
-    allowance: 1000,
-    performanceCoefficient: 1.0,
-    status: true
-  },
-  {
-    id: 2,
-    templateName: '管理人员模板',
-    description: '适用于管理人员的工资模板',
-    baseSalary: 8000,
-    allowance: 2000,
-    performanceCoefficient: 1.2,
-    status: true
-  },
-  {
-    id: 3,
-    templateName: '技术人员模板',
-    description: '适用于技术人员的工资模板',
-    baseSalary: 10000,
-    allowance: 3000,
-    performanceCoefficient: 1.5,
-    status: true
-  }
-])
+const templates = ref([])
 
 const dialogVisible = ref(false)
 const dialogType = ref('add')

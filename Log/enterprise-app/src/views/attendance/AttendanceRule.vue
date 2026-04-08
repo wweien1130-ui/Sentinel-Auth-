@@ -75,32 +75,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 
-const rules = ref([
-  {
-    id: 1,
-    ruleName: '迟到规则',
-    ruleType: 'LATE',
-    description: '员工迟到的处理规则',
-    ruleDetail: '迟到10分钟内扣除10元，迟到30分钟内扣除20元，迟到1小时以上按旷工处理',
-    status: true
-  },
-  {
-    id: 2,
-    ruleName: '早退规则',
-    ruleType: 'EARLY_LEAVE',
-    description: '员工早退的处理规则',
-    ruleDetail: '早退10分钟内扣除10元，早退30分钟内扣除20元，早退1小时以上按旷工处理',
-    status: true
-  },
-  {
-    id: 3,
-    ruleName: '旷工规则',
-    ruleType: 'ABSENT',
-    description: '员工旷工的处理规则',
-    ruleDetail: '旷工一天扣除3天工资，连续旷工3天以上视为自动离职',
-    status: true
-  }
-])
+const rules = ref([])
 
 const dialogVisible = ref(false)
 const dialogType = ref('add')

@@ -114,51 +114,9 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 
-const employees = ref([
-  {
-    id: 1,
-    name: '张三',
-    employeeId: 'EMP001',
-    departmentId: 1,
-    departmentName: '技术部',
-    position: '前端开发',
-    phone: '13800138001',
-    email: 'zhangsan@example.com',
-    hireDate: '2023-01-01',
-    status: true
-  },
-  {
-    id: 2,
-    name: '李四',
-    employeeId: 'EMP002',
-    departmentId: 1,
-    departmentName: '技术部',
-    position: '后端开发',
-    phone: '13800138002',
-    email: 'lisi@example.com',
-    hireDate: '2023-02-01',
-    status: true
-  },
-  {
-    id: 3,
-    name: '王五',
-    employeeId: 'EMP003',
-    departmentId: 2,
-    departmentName: '人力资源部',
-    position: 'HR专员',
-    phone: '13800138003',
-    email: 'wangwu@example.com',
-    hireDate: '2023-03-01',
-    status: true
-  }
-])
+const employees = ref([])
 
-const departments = ref([
-  { id: 1, name: '技术部' },
-  { id: 2, name: '人力资源部' },
-  { id: 3, name: '财务部' },
-  { id: 4, name: '市场部' }
-])
+const departments = ref([])
 
 const searchForm = ref({
   name: '',

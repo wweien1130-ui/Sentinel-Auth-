@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -76,6 +79,39 @@ public class AttendanceRecordServiceImpl extends ServiceImpl<AttendanceRecordMap
                 .eq(AttendanceRecord::getUserId, userId)
                 .eq(AttendanceRecord::getWorkDate, date)
                 .last("LIMIT 1"));
+    }
+
+    @Override
+    public List<Map<String, Object>> getRecentActivities(Long userId) {
+        List<Map<String,Object>> activities = new ArrayList<>();
+
+        //获取最近7天的考考勤记录
+        LocalDate today = LocalDate.now();
+        List<AttendanceRecord> records = this.list(
+                new LambdaQueryWrapper<AttendanceRecord>()
+                        .eq(AttendanceRecord::getUserId,userId)
+                        .between(AttendanceRecord::getWorkDate,today.minusDays(7),today)
+                        .orderByDesc(AttendanceRecord::getWorkDate)
+        );
+
+        for (AttendanceRecord record : records) {
+            Map<String ,Object> activity = new HashMap<>();
+            activity.put("time",record.getWorkDate().toString());
+            if(record.getCheckInTime() != null){
+                activity.put("type","success");
+                activity.put("content","上班打卡 :"+record.getCheckInTime());
+            }
+            if(record.getCheckOutTime() != null){
+                activity.put("type","success");
+                activity.put("content","下班打卡 :"+record.getCheckOutTime());
+            }
+            if(record.getStatus() != null && !record.getStatus().equals("正常")){
+                activity.put("type","warning");
+                activity.put("content","考勤异常 :"+record.getStatus());
+            }
+            activities.add(activity);
+        }
+        return activities;
     }
 
     /**

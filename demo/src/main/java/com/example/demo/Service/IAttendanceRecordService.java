@@ -5,6 +5,7 @@ import com.example.demo.Entity.AttendanceRecord;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -41,4 +42,10 @@ public interface IAttendanceRecordService extends IService<AttendanceRecord> {
      */
     AttendanceRecord getAttendanceByDate(Long userId, LocalDate date);
 
+    /**
+     * 获取用户最近活动
+     * @param userId 用户ID
+     * @return 最近活动列表
+     */
+    List<Map<String, Object>> getRecentActivities(Long userId);
 }

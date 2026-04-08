@@ -105,12 +105,12 @@
 import { ref, computed, onMounted } from 'vue'
 import { UserFilled, OfficeBuilding, Calendar, Ticket, Check, Warning, InfoFilled } from '@element-plus/icons-vue'
 
-const userInfo = ref({ name: '企业管理员' })
+const userInfo = ref({ name: '' })
 const stats = ref({
-  employeeCount: 100,
-  departmentCount: 10,
-  attendanceRate: 95,
-  leaveCount: 5
+  employeeCount: 0,
+  departmentCount: 0,
+  attendanceRate: 0,
+  leaveCount: 0
 })
 
 const today = computed(() => {
@@ -122,32 +122,7 @@ const today = computed(() => {
   })
 })
 
-const recentActivities = ref([
-  {
-    time: '今天 10:00',
-    type: 'success',
-    icon: Check,
-    content: '更新了考勤规则'
-  },
-  {
-    time: '昨天 15:30',
-    type: 'warning',
-    icon: Warning,
-    content: '审批了3个请假申请'
-  },
-  {
-    time: '3天前',
-    type: 'info',
-    icon: InfoFilled,
-    content: '添加了新员工'
-  },
-  {
-    time: '1周前',
-    type: 'success',
-    icon: Check,
-    content: '发布了上月工资'
-  }
-])
+const recentActivities = ref([])
 
 onMounted(() => {
   // 这里可以获取真实数据

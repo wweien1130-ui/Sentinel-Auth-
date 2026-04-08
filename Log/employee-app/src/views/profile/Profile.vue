@@ -85,16 +85,17 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { getUserProfile } from '@/api/dashboard-api'
 
 const userInfo = ref({
-  name: '员工',
-  employeeId: 'EMP001',
-  department: '技术部',
-  position: '前端开发工程师',
-  email: 'employee@example.com',
-  phone: '13800138000',
-  joinDate: '2024-01-01',
-  workYears: 2
+  name: '',
+  employeeId: '',
+  department: '',
+  position: '',
+  email: '',
+  phone: '',
+  joinDate: '',
+  workYears: 0
 })
 
 const passwordFormRef = ref()
@@ -186,10 +187,27 @@ const updateContact = async () => {
   })
 }
 
-onMounted(() => {
-  // 初始化表单数据
-  contactForm.value.email = userInfo.value.email
-  contactForm.value.phone = userInfo.value.phone
+onMounted(async () => {
+  // 获取用户信息
+  try {
+    const profileRes = await getUserProfile()
+    if (profileRes.code === 200 && profileRes.data) {
+      userInfo.value = {
+        name: profileRes.data.name || '',
+        employeeId: profileRes.data.employeeId || '',
+        department: profileRes.data.department || '',
+        position: profileRes.data.position || '',
+        email: profileRes.data.email || '',
+        phone: profileRes.data.tel || profileRes.data.phone || '',
+        joinDate: '',
+        workYears: 0
+      }
+      contactForm.value.email = userInfo.value.email
+      contactForm.value.phone = userInfo.value.phone
+    }
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+  }
 })
 </script>
 

@@ -162,12 +162,7 @@ const getMyLeaveList = async () => {
     //   myLeaveList.value = response.data
     // }
     
-    // 模拟数据
-    myLeaveList.value = [
-      { id: 1, leaveType: '事假', startDate: '2026-04-10', endDate: '2026-04-12', reason: '家中有事', status: '待审批', approvalOpinion: '' },
-      { id: 2, leaveType: '病假', startDate: '2026-03-20', endDate: '2026-03-22', reason: '感冒发烧', status: '已批准', approvalOpinion: '同意' },
-      { id: 3, leaveType: '年假', startDate: '2026-02-01', endDate: '2026-02-05', reason: '春节回家', status: '已批准', approvalOpinion: '同意' }
-    ]
+    myLeaveList.value = []
   } catch (error) {
     ElMessage.error('获取请假记录失败')
   }
@@ -181,11 +176,7 @@ const getApprovalList = async () => {
     //   approvalList.value = response.data
     // }
     
-    // 模拟数据
-    approvalList.value = [
-      { id: 4, userName: '张三', leaveType: '事假', startDate: '2026-04-15', endDate: '2026-04-16', reason: '家中有事' },
-      { id: 5, userName: '李四', leaveType: '病假', startDate: '2026-04-18', endDate: '2026-04-19', reason: '身体不适' }
-    ]
+    approvalList.value = []
   } catch (error) {
     ElMessage.error('获取待审批列表失败')
   }

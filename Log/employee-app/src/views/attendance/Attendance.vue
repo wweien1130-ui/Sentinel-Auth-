@@ -180,14 +180,6 @@ const getAttendanceRecords = async () => {
       calculateStats()
     }
     
-    // 模拟数据
-   /* attendanceRecords.value = [
-      { workDate: '2026-04-01', checkInTime: '09:00', checkOutTime: '18:00', status: '正常' },
-      { workDate: '2026-04-02', checkInTime: '09:15', checkOutTime: '18:00', status: '迟到' },
-      { workDate: '2026-04-03', checkInTime: '09:00', checkOutTime: '17:30', status: '早退' },
-      { workDate: '2026-04-04', checkInTime: null, checkOutTime: null, status: '缺勤' },
-      { workDate: '2026-04-05', checkInTime: '08:50', checkOutTime: null, status: '正常' }
-    ]*/
     calculateStats()
   } catch (error) {
     ElMessage.error('获取考勤记录失败')

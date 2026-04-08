@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/enterprise/attendance-rule")
 public class
-AttendanceRuleController {
+C_AttendanceRuleController {
 
     @Autowired
     private IAttendanceRuleService attendanceRuleService;
