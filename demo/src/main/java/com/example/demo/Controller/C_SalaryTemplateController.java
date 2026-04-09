@@ -54,4 +54,11 @@ public class C_SalaryTemplateController {
         return R.data(result);
     }
 
+    @Operation(summary = "删除工资模板", description = "删除指定的工资模板")
+    @DeleteMapping("/{templateId}")
+    public R<Boolean> deleteTemplate(@PathVariable Long templateId) {
+        boolean result = salaryTemplateService.deleteTemplate(templateId);
+        return R.data(result);
+    }
+
 }

@@ -48,4 +48,7 @@ public interface IAttendanceRecordService extends IService<AttendanceRecord> {
      * @return 最近活动列表
      */
     List<Map<String, Object>> getRecentActivities(Long userId);
+
+    Double getAttendanceRate();
+
 }

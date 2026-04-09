@@ -44,4 +44,11 @@ public interface ISalaryTemplateService extends IService<SalaryTemplate> {
      */
     boolean activateTemplate(Long templateId);
 
+    /**
+     * 删除工资模板
+     * @param templateId 模板ID
+     * @return 删除结果
+     */
+    boolean deleteTemplate(Long templateId);
+
 }

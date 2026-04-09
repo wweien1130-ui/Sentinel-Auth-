@@ -1,6 +1,7 @@
 package com.example.demo.Service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.Entity.AttendanceRecord;
 import com.example.demo.Entity.AttendanceRule;
@@ -121,6 +122,18 @@ public class AttendanceRecordServiceImpl extends ServiceImpl<AttendanceRecordMap
             activities.add(activity);
         }
         return activities;
+    }
+
+    @Override
+    public Double getAttendanceRate() {
+
+
+
+        LambdaQueryWrapper<AttendanceRecord> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(AttendanceRecord::getStatus,"正常");
+
+        List<AttendanceRecord> list = list(queryWrapper);
+        return (double) list.size() / list().size();
     }
 
     /**

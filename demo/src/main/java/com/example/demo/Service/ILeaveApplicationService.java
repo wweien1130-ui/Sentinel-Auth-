@@ -47,4 +47,6 @@ public interface ILeaveApplicationService extends IService<LeaveApplication> {
      */
     List<LeaveApplication> getApprovalApplications(Long userId);
 
+    Integer getLeaveCount();
+
 }

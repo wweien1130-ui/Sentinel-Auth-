@@ -55,4 +55,11 @@ C_AttendanceRuleController {
         return R.data(result);
     }
 
+    @Operation(summary = "删除考勤规则", description = "删除指定的考勤规则")
+    @DeleteMapping("/{ruleId}")
+    public R<Boolean> deleteRule(@PathVariable Long ruleId) {
+        boolean result = attendanceRuleService.deleteRule(ruleId);
+        return R.data(result);
+    }
+
 }

@@ -70,4 +70,9 @@ public class AttendanceRuleServiceImpl extends ServiceImpl<AttendanceRuleMapper,
         return updateById(rule);
     }
 
+    @Override
+    public boolean deleteRule(Long ruleId) {
+        return removeById(ruleId);
+    }
+
 }

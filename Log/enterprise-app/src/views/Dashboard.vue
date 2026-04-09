@@ -104,6 +104,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { UserFilled, OfficeBuilding, Calendar, Ticket, Check, Warning, InfoFilled } from '@element-plus/icons-vue'
+import { getEmployeeCount, getDepartmentCount, getTodayAttendance, getLeaveCount } from '@/api/dashboard-api'
 
 const userInfo = ref({ name: '' })
 const stats = ref({
@@ -122,11 +123,47 @@ const today = computed(() => {
   })
 })
 
+const getDashboardData = async () =>{
+  try {
+    //获取员工总数
+    const Emcount = await getEmployeeCount()
+    if(Emcount.code === 200 && Emcount.data){
+      stats.value.employeeCount = Emcount.data || 0
+    }
+
+
+
+    //获取部门数量
+    const Depcount = await getDepartmentCount()
+    if(Depcount.code === 200 && Depcount.data){
+      stats.value.departmentCount = Depcount.data || 0
+    }
+
+
+    //获取今日考勤率
+    const attendanceRes = await getTodayAttendance()
+    if(attendanceRes.code === 200 && attendanceRes.data) {
+      stats.value.attendanceRate = attendanceRes.data * 100 || 0
+    }
+
+    //获取待审批请假数量
+    const leaveRes = await getLeaveCount()
+    if(leaveRes.code === 200 && leaveRes.data) {
+      stats.value.leaveCount = leaveRes.data || 0
+    }
+
+
+  }
+  catch (error) {
+    console.error('获取仪表盘数据失败:', error)
+  }
+}
+
 const recentActivities = ref([])
 
 onMounted(() => {
   // 这里可以获取真实数据
-  // getDashboardData()
+  getDashboardData()
 })
 </script>
 

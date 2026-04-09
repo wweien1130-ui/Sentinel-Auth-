@@ -9,21 +9,30 @@
       </template>
       <div class="template-content">
         <el-table :data="templates" style="width: 100%">
-          <el-table-column prop="templateName" label="模板名称" width="180" />
-          <el-table-column prop="description" label="模板描述" />
-          <el-table-column prop="baseSalary" label="基本工资" width="120" />
-          <el-table-column prop="allowance" label="津贴" width="100" />
-          <el-table-column prop="status" label="状态" width="100">
+          <el-table-column prop="positionLevel" label="职级" width="120" />
+          <el-table-column prop="baseSalary" label="基本工资" width="120">
             <template #default="scope">
-              <el-tag :type="scope.row.status ? 'success' : 'danger'">
-                {{ scope.row.status ? '启用' : '禁用' }}
+              ¥{{ scope.row.baseSalary }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="allowance" label="津贴" width="100">
+            <template #default="scope">
+              ¥{{ scope.row.allowance }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="description" label="描述" />
+          <el-table-column prop="isActive" label="状态" width="100">
+            <template #default="scope">
+              <el-tag :type="scope.row.isActive === 1 ? 'success' : 'danger'">
+                {{ scope.row.isActive === 1 ? '启用' : '禁用' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right">
+          <el-table-column label="操作" width="200" fixed="right">
             <template #default="scope">
               <el-button size="small" @click="openEditTemplateDialog(scope.row)">编辑</el-button>
-              <el-button size="small" type="danger" @click="deleteTemplate(scope.row.id)">删除</el-button>
+              <el-button size="small" type="success" @click="activateTemplate(scope.row)" :disabled="scope.row.isActive === 1">激活</el-button>
+              <el-button size="small" type="danger" @click="deleteTemplate(scope.row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -36,24 +45,21 @@
       :title="dialogType === 'add' ? '添加工资模板' : '编辑工资模板'"
       width="500px"
     >
-      <el-form :model="templateForm" :rules="rules" ref="templateFormRef" label-width="120px">
-        <el-form-item label="模板名称" prop="templateName">
-          <el-input v-model="templateForm.templateName" placeholder="请输入模板名称" />
+      <el-form :model="templateForm" :rules="rulesForm" ref="templateFormRef" label-width="120px">
+        <el-form-item label="职级" prop="positionLevel">
+          <el-input v-model="templateForm.positionLevel" placeholder="请输入职级" />
         </el-form-item>
-        <el-form-item label="模板描述" prop="description">
-          <el-input v-model="templateForm.description" type="textarea" placeholder="请输入模板描述" />
+        <el-form-item label="描述" prop="description">
+          <el-input v-model="templateForm.description" type="textarea" placeholder="请输入描述" />
         </el-form-item>
         <el-form-item label="基本工资" prop="baseSalary">
-          <el-input v-model.number="templateForm.baseSalary" type="number" placeholder="请输入基本工资" />
+          <el-input-number v-model="templateForm.baseSalary" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="津贴" prop="allowance">
-          <el-input v-model.number="templateForm.allowance" type="number" placeholder="请输入津贴" />
-        </el-form-item>
-        <el-form-item label="绩效系数" prop="performanceCoefficient">
-          <el-input v-model.number="templateForm.performanceCoefficient" type="number" placeholder="请输入绩效系数" />
+          <el-input-number v-model="templateForm.allowance" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-switch v-model="templateForm.status" />
+          <el-switch v-model="templateForm.isActive" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -68,45 +74,64 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getSalaryTemplateList, saveSalaryTemplate, activateSalaryTemplate, deleteSalaryTemplate } from '@/api/salary-template-api'
 
 const templates = ref([])
+const orgId = ref<number>(1)
 
 const dialogVisible = ref(false)
 const dialogType = ref('add')
 const templateFormRef = ref()
 const templateForm = ref({
-  id: 0,
-  templateName: '',
+  templateId: 0,
+  orgId: 1,
+  positionLevel: '',
   description: '',
   baseSalary: 0,
   allowance: 0,
-  performanceCoefficient: 1.0,
-  status: true
+  isActive: 1
 })
 
-const rules = {
-  templateName: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
+const rulesForm = {
+  positionLevel: [{ required: true, message: '请输入职级', trigger: 'blur' }],
   baseSalary: [{ required: true, message: '请输入基本工资', trigger: 'blur' }]
+}
+
+const loadTemplates = async () => {
+  try {
+    const res = await getSalaryTemplateList(orgId.value)
+    templates.value = res.data || []
+  } catch (error) {
+    console.error('加载工资模板失败:', error)
+  }
 }
 
 const openAddTemplateDialog = () => {
   dialogType.value = 'add'
   templateForm.value = {
-    id: 0,
-    templateName: '',
+    templateId: 0,
+    orgId: orgId.value,
+    positionLevel: '',
     description: '',
     baseSalary: 0,
     allowance: 0,
-    performanceCoefficient: 1.0,
-    status: true
+    isActive: 1
   }
   dialogVisible.value = true
 }
 
 const openEditTemplateDialog = (row: any) => {
   dialogType.value = 'edit'
-  templateForm.value = { ...row }
+  templateForm.value = {
+    templateId: row.templateId,
+    orgId: row.orgId,
+    positionLevel: row.positionLevel,
+    description: row.description || '',
+    baseSalary: row.baseSalary,
+    allowance: row.allowance,
+    isActive: row.isActive
+  }
   dialogVisible.value = true
 }
 
@@ -116,29 +141,12 @@ const saveTemplate = async () => {
   await templateFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
       try {
-        if (dialogType.value === 'add') {
-          // 调用添加模板API
-          // const response = await addSalaryTemplate(templateForm.value)
-          // if (response.code === 200) {
-            templates.value.push({ ...templateForm.value, id: Date.now() })
-            ElMessage.success('添加成功')
-          // } else {
-          //   ElMessage.error('添加失败，请重试')
-          // }
-        } else {
-          // 调用更新模板API
-          // const response = await updateSalaryTemplate(templateForm.value)
-          // if (response.code === 200) {
-            const index = templates.value.findIndex(t => t.id === templateForm.value.id)
-            if (index !== -1) {
-              templates.value[index] = { ...templateForm.value }
-            }
-            ElMessage.success('更新成功')
-          // } else {
-          //   ElMessage.error('更新失败，请重试')
-          // }
+        const res = await saveSalaryTemplate(templateForm.value)
+        if (res.code === 200) {
+          ElMessage.success(dialogType.value === 'add' ? '添加成功' : '更新成功')
+          dialogVisible.value = false
+          loadTemplates()
         }
-        dialogVisible.value = false
       } catch (error) {
         ElMessage.error('操作失败，请重试')
       }
@@ -146,20 +154,40 @@ const saveTemplate = async () => {
   })
 }
 
-const deleteTemplate = (id: number) => {
-  // 调用删除模板API
-  // const response = await deleteSalaryTemplate(id)
-  // if (response.code === 200) {
-    templates.value = templates.value.filter(t => t.id !== id)
-    ElMessage.success('删除成功')
-  // } else {
-  //   ElMessage.error('删除失败，请重试')
-  // }
+const activateTemplate = async (row: any) => {
+  try {
+    const res = await activateSalaryTemplate(row.templateId)
+    if (res.code === 200) {
+      ElMessage.success('激活成功')
+      loadTemplates()
+    }
+  } catch (error) {
+    ElMessage.error('激活失败，请重试')
+  }
+}
+
+const deleteTemplate = async (row: any) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这个工资模板吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    const res = await deleteSalaryTemplate(row.templateId)
+    if (res.code === 200) {
+      ElMessage.success('删除成功')
+      loadTemplates()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败，请重试')
+    }
+  }
 }
 
 onMounted(() => {
-  // 加载工资模板
-  // loadSalaryTemplates()
+  loadTemplates()
 })
 </script>
 

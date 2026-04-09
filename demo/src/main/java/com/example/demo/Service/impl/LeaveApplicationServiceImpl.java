@@ -71,4 +71,13 @@ public class LeaveApplicationServiceImpl extends ServiceImpl<LeaveApplicationMap
                 .orderByDesc(LeaveApplication::getCreatedAt));
     }
 
+    @Override
+    public Integer getLeaveCount() {
+        LambdaQueryWrapper<LeaveApplication> queryWrapper = new LambdaQueryWrapper<LeaveApplication>()
+                .eq(LeaveApplication::getStatus, "待审批");
+
+        List<LeaveApplication> list = list(queryWrapper);
+        return list.size();
+    }
+
 }

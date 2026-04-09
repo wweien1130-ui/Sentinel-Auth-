@@ -72,4 +72,9 @@ public class SalaryTemplateServiceImpl extends ServiceImpl<SalaryTemplateMapper,
         return updateById(template);
     }
 
+    @Override
+    public boolean deleteTemplate(Long templateId) {
+        return removeById(templateId);
+    }
+
 }

@@ -43,4 +43,11 @@ public interface IAttendanceRuleService extends IService<AttendanceRule> {
      */
     boolean activateRule(Long ruleId);
 
+    /**
+     * 删除考勤规则
+     * @param ruleId 规则ID
+     * @return 删除结果
+     */
+    boolean deleteRule(Long ruleId);
+
 }

@@ -9,24 +9,23 @@
       </template>
       <div class="rule-content">
         <el-table :data="rules" style="width: 100%">
-          <el-table-column prop="ruleName" label="规则名称" width="180" />
-          <el-table-column prop="ruleType" label="规则类型" width="120">
+          <el-table-column prop="workStartTime" label="上班时间" width="120" />
+          <el-table-column prop="workEndTime" label="下班时间" width="120" />
+          <el-table-column prop="lateTolerance" label="迟到容忍(分钟)" width="140" />
+          <el-table-column prop="earlyLeaveTolerance" label="早退容忍(分钟)" width="150" />
+          <el-table-column prop="overtimeStartTime" label="加班开始时间" width="130" />
+          <el-table-column prop="isActive" label="状态" width="100">
             <template #default="scope">
-              {{ getRuleTypeText(scope.row.ruleType) }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="description" label="规则描述" />
-          <el-table-column prop="status" label="状态" width="100">
-            <template #default="scope">
-              <el-tag :type="scope.row.status ? 'success' : 'danger'">
-                {{ scope.row.status ? '启用' : '禁用' }}
+              <el-tag :type="scope.row.isActive === 1 ? 'success' : 'danger'">
+                {{ scope.row.isActive === 1 ? '启用' : '禁用' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right">
+          <el-table-column label="操作" width="200" fixed="right">
             <template #default="scope">
               <el-button size="small" @click="openEditRuleDialog(scope.row)">编辑</el-button>
-              <el-button size="small" type="danger" @click="deleteRule(scope.row.id)">删除</el-button>
+              <el-button size="small" type="success" @click="activateRule(scope.row)" :disabled="scope.row.isActive === 1">激活</el-button>
+              <el-button size="small" type="danger" @click="deleteRule(scope.row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -39,26 +38,24 @@
       :title="dialogType === 'add' ? '添加考勤规则' : '编辑考勤规则'"
       width="500px"
     >
-      <el-form :model="ruleForm" :rules="rules" ref="ruleFormRef" label-width="120px">
-        <el-form-item label="规则名称" prop="ruleName">
-          <el-input v-model="ruleForm.ruleName" placeholder="请输入规则名称" />
+      <el-form :model="ruleForm" :rules="rulesForm" ref="ruleFormRef" label-width="140px">
+        <el-form-item label="上班时间" prop="workStartTime">
+          <el-input v-model="ruleForm.workStartTime" placeholder="如: 09:00:00" />
         </el-form-item>
-        <el-form-item label="规则类型" prop="ruleType">
-          <el-select v-model="ruleForm.ruleType" placeholder="请选择规则类型">
-            <el-option label="迟到规则" value="LATE" />
-            <el-option label="早退规则" value="EARLY_LEAVE" />
-            <el-option label="旷工规则" value="ABSENT" />
-            <el-option label="加班规则" value="OVERTIME" />
-          </el-select>
+        <el-form-item label="下班时间" prop="workEndTime">
+          <el-input v-model="ruleForm.workEndTime" placeholder="如: 18:00:00" />
         </el-form-item>
-        <el-form-item label="规则描述" prop="description">
-          <el-input v-model="ruleForm.description" type="textarea" placeholder="请输入规则描述" />
+        <el-form-item label="迟到容忍(分钟)" prop="lateTolerance">
+          <el-input-number v-model="ruleForm.lateTolerance" :min="0" />
         </el-form-item>
-        <el-form-item label="规则详情" prop="ruleDetail">
-          <el-input v-model="ruleForm.ruleDetail" type="textarea" placeholder="请输入规则详情" />
+        <el-form-item label="早退容忍(分钟)" prop="earlyLeaveTolerance">
+          <el-input-number v-model="ruleForm.earlyLeaveTolerance" :min="0" />
+        </el-form-item>
+        <el-form-item label="加班开始时间" prop="overtimeStartTime">
+          <el-input v-model="ruleForm.overtimeStartTime" placeholder="如: 20:00:00" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-switch v-model="ruleForm.status" />
+          <el-switch v-model="ruleForm.isActive" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -73,21 +70,39 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getAttendanceRuleList, saveAttendanceRule, activateAttendanceRule, deleteAttendanceRule } from '@/api/attendance-rule-api'
 
 const rules = ref([])
+const orgId = ref<number>(1)
 
 const dialogVisible = ref(false)
 const dialogType = ref('add')
 const ruleFormRef = ref()
 const ruleForm = ref({
-  id: 0,
-  ruleName: '',
-  ruleType: '',
-  description: '',
-  ruleDetail: '',
-  status: true
+  ruleId: 0,
+  orgId: 1,
+  workStartTime: '',
+  workEndTime: '',
+  lateTolerance: 0,
+  earlyLeaveTolerance: 0,
+  overtimeStartTime: '',
+  isActive: 1
 })
+
+const rulesForm = {
+  workStartTime: [{ required: true, message: '请输入上班时间', trigger: 'blur' }],
+  workEndTime: [{ required: true, message: '请输入下班时间', trigger: 'blur' }]
+}
+
+const loadRules = async () => {
+  try {
+    const res = await getAttendanceRuleList(orgId.value)
+    rules.value = res.data || []
+  } catch (error) {
+    console.error('加载考勤规则失败:', error)
+  }
+}
 
 const getRuleTypeText = (type: string) => {
   const typeMap: Record<string, string> = {
@@ -102,19 +117,30 @@ const getRuleTypeText = (type: string) => {
 const openAddRuleDialog = () => {
   dialogType.value = 'add'
   ruleForm.value = {
-    id: 0,
-    ruleName: '',
-    ruleType: '',
-    description: '',
-    ruleDetail: '',
-    status: true
+    ruleId: 0,
+    orgId: orgId.value,
+    workStartTime: '',
+    workEndTime: '',
+    lateTolerance: 0,
+    earlyLeaveTolerance: 0,
+    overtimeStartTime: '',
+    isActive: 1
   }
   dialogVisible.value = true
 }
 
 const openEditRuleDialog = (row: any) => {
   dialogType.value = 'edit'
-  ruleForm.value = { ...row }
+  ruleForm.value = { 
+    ruleId: row.ruleId,
+    orgId: row.orgId,
+    workStartTime: row.workStartTime || '',
+    workEndTime: row.workEndTime || '',
+    lateTolerance: row.lateTolerance || 0,
+    earlyLeaveTolerance: row.earlyLeaveTolerance || 0,
+    overtimeStartTime: row.overtimeStartTime || '',
+    isActive: row.isActive
+  }
   dialogVisible.value = true
 }
 
@@ -124,29 +150,12 @@ const saveRule = async () => {
   await ruleFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
       try {
-        if (dialogType.value === 'add') {
-          // 调用添加规则API
-          // const response = await addAttendanceRule(ruleForm.value)
-          // if (response.code === 200) {
-            rules.value.push({ ...ruleForm.value, id: Date.now() })
-            ElMessage.success('添加成功')
-          // } else {
-          //   ElMessage.error('添加失败，请重试')
-          // }
-        } else {
-          // 调用更新规则API
-          // const response = await updateAttendanceRule(ruleForm.value)
-          // if (response.code === 200) {
-            const index = rules.value.findIndex(r => r.id === ruleForm.value.id)
-            if (index !== -1) {
-              rules.value[index] = { ...ruleForm.value }
-            }
-            ElMessage.success('更新成功')
-          // } else {
-          //   ElMessage.error('更新失败，请重试')
-          // }
+        const res = await saveAttendanceRule(ruleForm.value)
+        if (res.code === 200) {
+          ElMessage.success(dialogType.value === 'add' ? '添加成功' : '更新成功')
+          dialogVisible.value = false
+          loadRules()
         }
-        dialogVisible.value = false
       } catch (error) {
         ElMessage.error('操作失败，请重试')
       }
@@ -154,20 +163,40 @@ const saveRule = async () => {
   })
 }
 
-const deleteRule = (id: number) => {
-  // 调用删除规则API
-  // const response = await deleteAttendanceRule(id)
-  // if (response.code === 200) {
-    rules.value = rules.value.filter(r => r.id !== id)
-    ElMessage.success('删除成功')
-  // } else {
-  //   ElMessage.error('删除失败，请重试')
-  // }
+const activateRule = async (row: any) => {
+  try {
+    const res = await activateAttendanceRule(row.ruleId)
+    if (res.code === 200) {
+      ElMessage.success('激活成功')
+      loadRules()
+    }
+  } catch (error) {
+    ElMessage.error('激活失败，请重试')
+  }
+}
+
+const deleteRule = async (row: any) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条考勤规则吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    const res = await deleteAttendanceRule(row.ruleId)
+    if (res.code === 200) {
+      ElMessage.success('删除成功')
+      loadRules()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败，请重试')
+    }
+  }
 }
 
 onMounted(() => {
-  // 加载考勤规则
-  // loadAttendanceRules()
+  loadRules()
 })
 </script>
 
