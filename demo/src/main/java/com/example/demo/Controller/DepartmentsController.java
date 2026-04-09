@@ -3,7 +3,9 @@ package com.example.demo.Controller;
 
 import com.example.demo.DTO.OrganizeDTO.DepartmentDTO;
 import com.example.demo.Entity.Departments;
+import com.example.demo.Entity.Users;
 import com.example.demo.Service.IDepartmentsService;
+import com.example.demo.Service.IUsersService;
 import com.example.demo.response.R;
 import com.github.pagehelper.PageInfo;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,7 +18,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -33,6 +39,9 @@ public class DepartmentsController {
 
     @Autowired
     private IDepartmentsService iDepartmentsService;
+
+    @Autowired
+    private IUsersService iUsersService;
 
     @Operation(
         summary = "分页查询部门列表",
@@ -158,6 +167,39 @@ public class DepartmentsController {
     public R<DepartmentDTO> getById(@PathVariable Long id){
         DepartmentDTO department = iDepartmentsService.getById(id);
         return R.data(department);
+    }
+
+    @Operation(
+        summary = "获取部门人员分布",
+        description = "获取各部门的人员数量分布",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "查询成功",
+                content = @Content(schema = @Schema(implementation = List.class))),
+            @ApiResponse(responseCode = "500", description = "查询失败")
+        }
+    )
+    @GetMapping("/distribution")
+    public R<List<Map<String, Object>>> getDepartmentDistribution(){
+        List<DepartmentDTO> departments = iDepartmentsService.getAllDepartments();
+        
+        List<Map<String, Object>> result = new ArrayList<>();
+        
+        for (DepartmentDTO dept : departments) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("name", dept.getName());
+            item.put("value", 0);
+            
+            if (dept.getId() != null) {
+                Long count = iUsersService.count(
+                    new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Users>()
+                        .eq(Users::getDepartmentId, dept.getId())
+                );
+                item.put("value", count);
+            }
+            result.add(item);
+        }
+        
+        return R.data(result);
     }
 
 }

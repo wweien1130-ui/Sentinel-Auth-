@@ -163,4 +163,22 @@ public class OperationLogController {
         }
      }
 
+    @Operation(
+        summary = "获取最近操作日志",
+        description = "获取最近的系统操作日志记录",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "查询成功",
+                content = @Content(schema = @Schema(implementation = List.class))),
+            @ApiResponse(responseCode = "500", description = "查询失败")
+        }
+    )
+    @Parameters({
+        @Parameter(name = "limit", description = "返回记录数，默认10", required = false)
+    })
+    @GetMapping("/recent")
+    public R<List<OperationLog>> getRecentLogs(@RequestParam(defaultValue = "10") Integer limit){
+        List<OperationLog> logs = operationLogService.getRecentLogs(limit);
+        return R.data(logs);
+    }
+
 }

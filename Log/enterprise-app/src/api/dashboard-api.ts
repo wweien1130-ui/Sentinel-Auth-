@@ -28,3 +28,26 @@ export const getLeaveCount = () => {
         method: 'get'
     })
 }
+
+export const getDepartmentDistribution = () => {
+  return request({
+    url: '/department/distribution',
+    method: 'get'
+  })
+}
+
+export const getRecentOperationLogs = (limit: number = 10) => {
+  return request({
+    url: '/log/recent',
+    method: 'get',
+    params: { limit }
+  })
+}
+
+export const getAttendanceStats = (year?: number, month?: number) => {
+  return request({
+    url: '/enterprise/attendance/stats',
+    method: 'get',
+    params: { year, month }
+  })
+}

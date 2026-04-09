@@ -126,14 +126,20 @@ public class AttendanceRecordServiceImpl extends ServiceImpl<AttendanceRecordMap
 
     @Override
     public Double getAttendanceRate() {
-
-
-
-        LambdaQueryWrapper<AttendanceRecord> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(AttendanceRecord::getStatus,"正常");
-
-        List<AttendanceRecord> list = list(queryWrapper);
-        return (double) list.size() / list().size();
+        LocalDate today = LocalDate.now();
+        
+        List<AttendanceRecord> todayRecords = list(new LambdaQueryWrapper<AttendanceRecord>()
+                .eq(AttendanceRecord::getWorkDate, today));
+        
+        if (todayRecords.isEmpty()) {
+            return 0.0;
+        }
+        
+        long normalCount = todayRecords.stream()
+                .filter(r -> "正常".equals(r.getStatus()))
+                .count();
+        
+        return (double) normalCount / todayRecords.size();
     }
 
     /**

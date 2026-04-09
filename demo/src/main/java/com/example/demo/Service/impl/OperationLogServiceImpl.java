@@ -123,5 +123,13 @@ public class OperationLogServiceImpl extends ServiceImpl<OperationLogMapper,Oper
         }
     }
 
-
+    @Override
+    public List<OperationLog> getRecentLogs(Integer limit) {
+        LambdaQueryWrapper<OperationLog> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByDesc(OperationLog::getOperationTime);
+        if (limit != null && limit > 0) {
+            queryWrapper.last("LIMIT " + limit);
+        }
+        return this.list(queryWrapper);
+    }
 }

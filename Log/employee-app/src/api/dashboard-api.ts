@@ -20,7 +20,17 @@ export const getApprovalLeaveCount = () => {
 
 export const getSalaryByMonth = (year: number, month: number) => {
   const salaryMonth = `${year}-${String(month).padStart(2, '0')}-01`
-  return request.get('/salary-slip/get-by-month', {
-    params: { salaryMonth }
+  return request.get('/employee/salary/by-month', {
+    params: { month: salaryMonth }
+  })
+}
+
+export const getDepartmentDistribution = () => {
+  return request.get('/department/distribution')
+}
+
+export const getRecentOperationLogs = (limit: number = 10) => {
+  return request.get('/log/recent', {
+    params: { limit }
   })
 }
