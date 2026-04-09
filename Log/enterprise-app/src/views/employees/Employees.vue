@@ -28,7 +28,7 @@
           <el-table-column prop="name" label="员工姓名" width="120" />
           <el-table-column prop="employeeId" label="员工编号" width="120" />
           <el-table-column prop="departmentName" label="所属部门" width="150" />
-          <el-table-column prop="position" label="职位" width="120" />
+          <el-table-column prop="positionName" label="职位" width="120" />
           <el-table-column prop="phone" label="联系电话" width="150" />
           <el-table-column prop="email" label="邮箱" />
           <el-table-column prop="status" label="状态" width="100">
@@ -75,12 +75,14 @@
           <el-input v-model="employeeForm.employeeId" placeholder="请输入员工编号" />
         </el-form-item>
         <el-form-item label="所属部门" prop="departmentId">
-          <el-select v-model="employeeForm.departmentId" placeholder="请选择部门">
+          <el-select v-model="employeeForm.departmentId" placeholder="请选择所属部门">
             <el-option v-for="dept in departments" :key="dept.id" :label="dept.name" :value="dept.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="职位" prop="position">
-          <el-input v-model="employeeForm.position" placeholder="请输入职位" />
+        <el-form-item label="职位" prop="positionId">
+          <el-select v-model="employeeForm.positionId" placeholder="请选择职位">
+            <el-option v-for="pos in positions" :key="pos.id" :label="pos.name" :value="pos.id" />
+          </el-select>
         </el-form-item>
         <el-form-item label="联系电话" prop="phone">
           <el-input v-model="employeeForm.phone" placeholder="请输入联系电话" />
@@ -112,11 +114,14 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getEmployeeList, addEmployee, updateEmployee, deleteEmployee, getEmployeeById, getAllPositions } from '@/api/employee-api'
+import { getAllDepartments } from '@/api/department-api'
 
 const employees = ref([])
 
-const departments = ref([])
+const departments = ref<any[]>([])
+const positions = ref<any[]>([])
 
 const searchForm = ref({
   name: '',
@@ -125,7 +130,7 @@ const searchForm = ref({
 
 const currentPage = ref(1)
 const pageSize = ref(10)
-const total = ref(3)
+const total = ref(0)
 
 const dialogVisible = ref(false)
 const dialogType = ref('add')
@@ -135,7 +140,7 @@ const employeeForm = ref({
   name: '',
   employeeId: '',
   departmentId: '',
-  position: '',
+  positionId: '',
   phone: '',
   email: '',
   hireDate: '',
@@ -146,20 +151,76 @@ const rules = {
   name: [{ required: true, message: '请输入员工姓名', trigger: 'blur' }],
   employeeId: [{ required: true, message: '请输入员工编号', trigger: 'blur' }],
   departmentId: [{ required: true, message: '请选择所属部门', trigger: 'blur' }],
-  position: [{ required: true, message: '请输入职位', trigger: 'blur' }],
+  positionId: [{ required: true, message: '请选择职位', trigger: 'blur' }],
   phone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }],
   email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
   hireDate: [{ required: true, message: '请选择入职日期', trigger: 'blur' }]
 }
 
+const loadEmployees = async () => {
+  try {
+    const params = {
+      name: searchForm.value.name,
+      departmentId: searchForm.value.departmentId
+    }
+    const res = await getEmployeeList(params, currentPage.value, pageSize.value)
+    if (res.code === 200 && res.data) {
+      employees.value = (res.data.list || []).map((emp: any) => ({
+        id: emp.id,
+        name: emp.name,
+        employeeId: emp.username,
+        departmentId: emp.departmentId,
+        departmentName: emp.departmentName || (emp.departmentId ? getDepartmentName(emp.departmentId) : ''),
+        positionId: emp.positionId,
+        positionName: emp.positionName || (emp.positionId ? getPositionName(emp.positionId) : ''),
+        phone: emp.tel,
+        email: emp.email,
+        hireDate: emp.startTime,
+        status: emp.status === 1
+      }))
+      total.value = res.data.total || 0
+    }
+  } catch (error) {
+    console.error('加载员工列表失败:', error)
+    ElMessage.error('加载员工列表失败')
+  }
+}
+
+const getDepartmentName = (departmentId: number) => {
+  const dept = departments.value.find((d: any) => d.id === departmentId)
+  return dept ? dept.name : '-'
+}
+
+const getPositionName = (positionId: number) => {
+  const pos = positions.value.find((p: any) => p.id === positionId)
+  return pos ? pos.name : '-'
+}
+
+const loadDepartments = async () => {
+  try {
+    const res = await getAllDepartments()
+    if (res.code === 200 && res.data) {
+      departments.value = res.data || []
+    }
+  } catch (error) {
+    console.error('加载部门列表失败:', error)
+  }
+}
+
+const loadPositions = async () => {
+  try {
+    const res = await getAllPositions()
+    if (res.code === 200 && res.data) {
+      positions.value = res.data || []
+    }
+  } catch (error) {
+    console.error('加载职位列表失败:', error)
+  }
+}
+
 const search = () => {
-  // 调用搜索API
-  // const response = await searchEmployees(searchForm.value)
-  // if (response.code === 200) {
-  //   employees.value = response.data.list
-  //   total.value = response.data.total
-  // }
-  ElMessage.success('搜索成功')
+  currentPage.value = 1
+  loadEmployees()
 }
 
 const reset = () => {
@@ -172,14 +233,12 @@ const reset = () => {
 
 const handleSizeChange = (size: number) => {
   pageSize.value = size
-  // 重新加载数据
-  // loadEmployees()
+  loadEmployees()
 }
 
 const handleCurrentChange = (current: number) => {
   currentPage.value = current
-  // 重新加载数据
-  // loadEmployees()
+  loadEmployees()
 }
 
 const openAddEmployeeDialog = () => {
@@ -189,7 +248,7 @@ const openAddEmployeeDialog = () => {
     name: '',
     employeeId: '',
     departmentId: '',
-    position: '',
+    positionId: '',
     phone: '',
     email: '',
     hireDate: '',
@@ -205,9 +264,7 @@ const openEditEmployeeDialog = (row: any) => {
 }
 
 const viewEmployeeDetail = (row: any) => {
-  // 跳转到员工详情页
-  // router.push(`/home/employee-detail/${row.id}`)
-  ElMessage.success('查看员工详情')
+  ElMessage.success('查看员工详情: ' + row.name)
 }
 
 const saveEmployee = async () => {
@@ -217,30 +274,24 @@ const saveEmployee = async () => {
     if (valid) {
       try {
         if (dialogType.value === 'add') {
-          // 调用添加员工API
-          // const response = await addEmployee(employeeForm.value)
-          // if (response.code === 200) {
-            const newEmployee = { ...employeeForm.value, id: Date.now(), departmentName: departments.value.find(d => d.id === employeeForm.value.departmentId)?.name }
-            employees.value.push(newEmployee)
-            total.value++
+          const response = await addEmployee(employeeForm.value)
+          if (response.code === 200) {
             ElMessage.success('添加成功')
-          // } else {
-          //   ElMessage.error('添加失败，请重试')
-          // }
+            dialogVisible.value = false
+            loadEmployees()
+          } else {
+            ElMessage.error('添加失败，请重试')
+          }
         } else {
-          // 调用更新员工API
-          // const response = await updateEmployee(employeeForm.value)
-          // if (response.code === 200) {
-            const index = employees.value.findIndex(e => e.id === employeeForm.value.id)
-            if (index !== -1) {
-              employees.value[index] = { ...employeeForm.value, departmentName: departments.value.find(d => d.id === employeeForm.value.departmentId)?.name }
-            }
+          const response = await updateEmployee(employeeForm.value)
+          if (response.code === 200) {
             ElMessage.success('更新成功')
-          // } else {
-          //   ElMessage.error('更新失败，请重试')
-          // }
+            dialogVisible.value = false
+            loadEmployees()
+          } else {
+            ElMessage.error('更新失败，请重试')
+          }
         }
-        dialogVisible.value = false
       } catch (error) {
         ElMessage.error('操作失败，请重试')
       }
@@ -249,22 +300,29 @@ const saveEmployee = async () => {
 }
 
 const deleteEmployee = (id: number) => {
-  // 调用删除员工API
-  // const response = await deleteEmployee(id)
-  // if (response.code === 200) {
-    employees.value = employees.value.filter(e => e.id !== id)
-    total.value--
-    ElMessage.success('删除成功')
-  // } else {
-  //   ElMessage.error('删除失败，请重试')
-  // }
+  ElMessageBox.confirm('确定要删除这个员工吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const response = await deleteEmployee(id)
+      if (response.code === 200) {
+        ElMessage.success('删除成功')
+        loadEmployees()
+      } else {
+        ElMessage.error('删除失败，请重试')
+      }
+    } catch (error) {
+      ElMessage.error('删除失败，请重试')
+    }
+  }).catch(() => {})
 }
 
 onMounted(() => {
-  // 加载员工列表
-  // loadEmployees()
-  // 加载部门列表
-  // loadDepartments()
+  loadEmployees()
+  loadDepartments()
+  loadPositions()
 })
 </script>
 

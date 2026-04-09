@@ -22,7 +22,7 @@
           <el-table-column prop="name" label="部门名称" width="180" />
           <el-table-column prop="code" label="部门编码" width="120" />
           <el-table-column prop="description" label="部门描述" />
-          <el-table-column prop="parentName" label="上级部门" width="150" />
+          <el-table-column prop="orgName" label="上级组织" width="150" />
           <el-table-column prop="employeeCount" label="员工数量" width="100" />
           <el-table-column prop="status" label="状态" width="100">
             <template #default="scope">
@@ -69,8 +69,8 @@
         <el-form-item label="部门描述" prop="description">
           <el-input v-model="departmentForm.description" type="textarea" placeholder="请输入部门描述" />
         </el-form-item>
-        <el-form-item label="上级部门" prop="parentId">
-          <el-select v-model="departmentForm.parentId" placeholder="请选择上级部门">
+        <el-form-item label="上级组织" prop="parentId">
+          <el-select v-model="departmentForm.parentId" placeholder="请选择上级组织">
             <el-option label="无" value="0" />
             <el-option v-for="dept in allDepartments" :key="dept.id" :label="dept.name" :value="dept.id" />
           </el-select>
@@ -91,11 +91,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getDepartmentList, getAllDepartments, addDepartment, updateDepartment, deleteDepartment } from '@/api/department-api'
+import { getDepartmentDistribution } from '@/api/dashboard-api'
 
-const departments = ref([])
-
-const allDepartments = ref([])
+const departments = ref<any[]>([])
+const allDepartments = ref<any[]>([])
+const departmentDistribution = ref<any[]>([])
 
 const searchForm = ref({
   name: ''
@@ -103,7 +105,7 @@ const searchForm = ref({
 
 const currentPage = ref(1)
 const pageSize = ref(10)
-const total = ref(4)
+const total = ref(0)
 
 const dialogVisible = ref(false)
 const dialogType = ref('add')
@@ -122,14 +124,67 @@ const rules = {
   code: [{ required: true, message: '请输入部门编码', trigger: 'blur' }]
 }
 
+const loadDepartmentDistribution = async () => {
+  try {
+    const res = await getDepartmentDistribution()
+    if (res.code === 200 && res.data) {
+      departmentDistribution.value = res.data || []
+    }
+  } catch (error) {
+    console.error('加载部门人员分布失败:', error)
+  }
+}
+
+const loadDepartments = async () => {
+  try {
+    await loadDepartmentDistribution()
+    
+    const params = {
+      name: searchForm.value.name
+    }
+    const res = await getDepartmentList(params, currentPage.value, pageSize.value)
+    if (res.code === 200 && res.data) {
+      const distMap = new Map(departmentDistribution.value.map((d: any) => [d.name, d.value]))
+      departments.value = (res.data.list || []).map((dept: any) => ({
+        id: dept.id,
+        name: dept.name,
+        code: dept.code,
+        description: dept.description || dept.remark,
+        parentId: dept.parentId,
+        orgName: dept.orgName || '-',
+        status: dept.status === 1,
+        employeeCount: distMap.get(dept.name) || 0,
+        parentName: dept.parentName || ''
+      }))
+      total.value = res.data.total || 0
+    }
+  } catch (error) {
+    console.error('加载部门列表失败:', error)
+    ElMessage.error('加载部门列表失败')
+  }
+}
+
+const loadAllDepartments = async () => {
+  try {
+    const res = await getAllDepartments()
+    if (res.code === 200 && res.data) {
+      allDepartments.value = (res.data || []).map((dept: any) => ({
+        id: dept.id,
+        name: dept.name,
+        code: dept.code,
+        description: dept.description || dept.remark,
+        parentId: dept.parentId,
+        status: dept.status === 1
+      }))
+    }
+  } catch (error) {
+    console.error('加载全部部门失败:', error)
+  }
+}
+
 const search = () => {
-  // 调用搜索API
-  // const response = await searchDepartments(searchForm.value)
-  // if (response.code === 200) {
-  //   departments.value = response.data.list
-  //   total.value = response.data.total
-  // }
-  ElMessage.success('搜索成功')
+  currentPage.value = 1
+  loadDepartments()
 }
 
 const reset = () => {
@@ -141,14 +196,12 @@ const reset = () => {
 
 const handleSizeChange = (size: number) => {
   pageSize.value = size
-  // 重新加载数据
-  // loadDepartments()
+  loadDepartments()
 }
 
 const handleCurrentChange = (current: number) => {
   currentPage.value = current
-  // 重新加载数据
-  // loadDepartments()
+  loadDepartments()
 }
 
 const openAddDepartmentDialog = () => {
@@ -177,35 +230,26 @@ const saveDepartment = async () => {
     if (valid) {
       try {
         if (dialogType.value === 'add') {
-          // 调用添加部门API
-          // const response = await addDepartment(departmentForm.value)
-          // if (response.code === 200) {
-            const newDepartment = { ...departmentForm.value, id: Date.now(), parentName: departmentForm.value.parentId === 0 ? '无' : allDepartments.value.find(d => d.id === departmentForm.value.parentId)?.name, employeeCount: 0 }
-            departments.value.push(newDepartment)
-            allDepartments.value.push(newDepartment)
-            total.value++
+          const response = await addDepartment(departmentForm.value)
+          if (response.code === 200) {
             ElMessage.success('添加成功')
-          // } else {
-          //   ElMessage.error('添加失败，请重试')
-          // }
+            dialogVisible.value = false
+            loadDepartments()
+            loadAllDepartments()
+          } else {
+            ElMessage.error('添加失败，请重试')
+          }
         } else {
-          // 调用更新部门API
-          // const response = await updateDepartment(departmentForm.value)
-          // if (response.code === 200) {
-            const index = departments.value.findIndex(d => d.id === departmentForm.value.id)
-            if (index !== -1) {
-              departments.value[index] = { ...departmentForm.value, parentName: departmentForm.value.parentId === 0 ? '无' : allDepartments.value.find(d => d.id === departmentForm.value.parentId)?.name }
-            }
-            const allIndex = allDepartments.value.findIndex(d => d.id === departmentForm.value.id)
-            if (allIndex !== -1) {
-              allDepartments.value[allIndex] = { ...departmentForm.value }
-            }
+          const response = await updateDepartment(departmentForm.value)
+          if (response.code === 200) {
             ElMessage.success('更新成功')
-          // } else {
-          //   ElMessage.error('更新失败，请重试')
-          // }
+            dialogVisible.value = false
+            loadDepartments()
+            loadAllDepartments()
+          } else {
+            ElMessage.error('更新失败，请重试')
+          }
         }
-        dialogVisible.value = false
       } catch (error) {
         ElMessage.error('操作失败，请重试')
       }
@@ -214,21 +258,29 @@ const saveDepartment = async () => {
 }
 
 const deleteDepartment = (id: number) => {
-  // 调用删除部门API
-  // const response = await deleteDepartment(id)
-  // if (response.code === 200) {
-    departments.value = departments.value.filter(d => d.id !== id)
-    allDepartments.value = allDepartments.value.filter(d => d.id !== id)
-    total.value--
-    ElMessage.success('删除成功')
-  // } else {
-  //   ElMessage.error('删除失败，请重试')
-  // }
+  ElMessageBox.confirm('确定要删除这个部门吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const response = await deleteDepartment(id)
+      if (response.code === 200) {
+        ElMessage.success('删除成功')
+        loadDepartments()
+        loadAllDepartments()
+      } else {
+        ElMessage.error('删除失败，请重试')
+      }
+    } catch (error) {
+      ElMessage.error('删除失败，请重试')
+    }
+  }).catch(() => {})
 }
 
 onMounted(() => {
-  // 加载部门列表
-  // loadDepartments()
+  loadDepartments()
+  loadAllDepartments()
 })
 </script>
 

@@ -1,11 +1,14 @@
 package com.example.demo.Service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.example.demo.DTO.OrganizeDTO.DepartmentDTO;
 import com.example.demo.DTO.UserDTO.UserAddDTO;
 import com.example.demo.DTO.UserDTO.UserListDTO;
 import com.example.demo.DTO.UserDTO.UserStatisticsDTO;
 import com.example.demo.Entity.Roles;
 import com.example.demo.Entity.Users;
+import com.example.demo.Entity.Departments;
+import com.example.demo.Entity.Positions;
 import com.example.demo.Mapper.UsersMapper;
 import com.example.demo.Service.IUserRolesService;
 import com.example.demo.Service.IUsersService;
@@ -105,6 +108,21 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
         List<UserListDTO> list = usersList.stream().map(
                 UserListDTO::fromEntity
         ).toList();
+
+        for (UserListDTO userDTO : list) {
+            if (userDTO.getDepartmentId() != null) {
+                DepartmentDTO departmentDTO = departmentsService.getById(userDTO.getDepartmentId());
+                if (departmentDTO != null) {
+                    userDTO.setDepartmentName(departmentDTO.getName());
+                }
+            }
+            if (userDTO.getPositionId() != null) {
+                Positions pos = positionsService.getById(userDTO.getPositionId());
+                if (pos != null) {
+                    userDTO.setPositionName(pos.getName());
+                }
+            }
+        }
 
         // 查询每个用户的角色信息
         for (UserListDTO userDTO : list) {

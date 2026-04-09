@@ -60,6 +60,18 @@ public class UserListDTO {
     @TableField("status")
     private Integer status;
 
+    @TableField("department_id")
+    private Long departmentId;
+
+    @TableField("position_id")
+    private Long positionId;
+
+    @TableField(exist = false)
+    private String departmentName;
+
+    @TableField(exist = false)
+    private String positionName;
+
     @TableField(exist = false)
     private LocalDate startTime;
 

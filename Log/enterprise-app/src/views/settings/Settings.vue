@@ -76,15 +76,18 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { getAllCompanySettings, setCompanySettings } from '@/api/settings-api'
+
+const orgId = ref<number>(1)
 
 const settingsFormRef = ref()
 const settingsForm = ref({
-  companyName: '示例企业',
-  companyCode: 'EXAMPLE',
-  contactName: '张三',
-  contactPhone: '13800138000',
-  address: '北京市朝阳区',
-  description: '这是一家示例企业'
+  companyName: '',
+  companyCode: '',
+  contactName: '',
+  contactPhone: '',
+  address: '',
+  description: ''
 })
 
 const rules = {
@@ -106,19 +109,43 @@ const notificationSettings = ref({
   email: 'admin@example.com'
 })
 
+const loadSettings = async () => {
+  try {
+    const res = await getAllCompanySettings(orgId.value)
+    if (res.code === 200 && res.data) {
+      const data = res.data
+      settingsForm.value = {
+        companyName: data.companyName || '',
+        companyCode: data.companyCode || '',
+        contactName: data.contactName || '',
+        contactPhone: data.contactPhone || '',
+        address: data.address || '',
+        description: data.description || ''
+      }
+      if (data.systemName) systemSettings.value.systemName = data.systemName
+      if (data.auditLogEnabled) systemSettings.value.auditLogEnabled = data.auditLogEnabled === 'true'
+      if (data.emailEnabled) notificationSettings.value.emailEnabled = data.emailEnabled === 'true'
+      if (data.smsEnabled) notificationSettings.value.smsEnabled = data.smsEnabled === 'true'
+      if (data.email) notificationSettings.value.email = data.email
+    }
+  } catch (error) {
+    console.error('加载企业设置失败:', error)
+  }
+}
+
 const saveSettings = async () => {
   if (!settingsFormRef.value) return
   
   await settingsFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
       try {
-        // 调用保存设置API
-        // const response = await saveCompanySettings(settingsForm.value)
-        // if (response.code === 200) {
-          ElMessage.success('设置保存成功')
-        // } else {
-        //   ElMessage.error('保存失败，请重试')
-        // }
+        await setCompanySettings(orgId.value, 'companyName', settingsForm.value.companyName)
+        await setCompanySettings(orgId.value, 'companyCode', settingsForm.value.companyCode)
+        await setCompanySettings(orgId.value, 'contactName', settingsForm.value.contactName)
+        await setCompanySettings(orgId.value, 'contactPhone', settingsForm.value.contactPhone)
+        await setCompanySettings(orgId.value, 'address', settingsForm.value.address)
+        await setCompanySettings(orgId.value, 'description', settingsForm.value.description)
+        ElMessage.success('设置保存成功')
       } catch (error) {
         ElMessage.error('保存失败，请重试')
       }
@@ -127,8 +154,7 @@ const saveSettings = async () => {
 }
 
 onMounted(() => {
-  // 加载企业设置
-  // loadSettings()
+  loadSettings()
 })
 </script>
 
