@@ -62,6 +62,14 @@ public class E_EmployeeController {
             result.put("name", user.getName() != null ? user.getName() : user.getUsername());
             result.put("email", user.getEmail());
             result.put("tel", user.getTel());
+            result.put("isAdmin", user.getIsAdmin());
+            result.put("departmentId", user.getDepartmentId());
+            if (user.getDepartmentId() != null) {
+                DepartmentDTO departmentDTO = departmentsService.getById(user.getDepartmentId());
+                result.put("departmentName", departmentDTO != null ? departmentDTO.getName() : "");
+            } else {
+                result.put("departmentName", "");
+            }
         }
         return R.data(result);
     }

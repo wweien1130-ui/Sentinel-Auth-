@@ -40,6 +40,18 @@ public class LeaveApplication implements Serializable {
     private Long userId;
 
     /**
+     * 部门ID
+     */
+    @TableField("department_id")
+    private Long departmentId;
+
+    /**
+     * 申请人姓名（冗余字段，方便显示）
+     */
+    @TableField("user_name")
+    private String userName;
+
+    /**
      * 请假类型：事假/病假/年假/调休
      */
     @TableField("leave_type")

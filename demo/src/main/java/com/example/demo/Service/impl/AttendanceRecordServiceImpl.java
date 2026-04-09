@@ -85,43 +85,73 @@ public class AttendanceRecordServiceImpl extends ServiceImpl<AttendanceRecordMap
 
     @Override
     public AttendanceRecord getAttendanceByDate(Long userId, LocalDate date) {
-        return getOne(new LambdaQueryWrapper<AttendanceRecord>()
+        AttendanceRecord record = getOne(new LambdaQueryWrapper<AttendanceRecord>()
                 .eq(AttendanceRecord::getUserId, userId)
                 .eq(AttendanceRecord::getWorkDate, date)
                 .last("LIMIT 1"));
+        
+        if (record != null && date.equals(LocalDate.now())) {
+            updateAbsenceAndEarlyLeave(record);
+        }
+        
+        return record;
     }
 
     @Override
     public List<Map<String, Object>> getRecentActivities(Long userId) {
         List<Map<String,Object>> activities = new ArrayList<>();
 
-        //获取最近7天的考考勤记录
         LocalDate today = LocalDate.now();
         List<AttendanceRecord> records = this.list(
                 new LambdaQueryWrapper<AttendanceRecord>()
-                        .eq(AttendanceRecord::getUserId,userId)
-                        .between(AttendanceRecord::getWorkDate,today.minusDays(7),today)
+                        .eq(AttendanceRecord::getUserId, userId)
+                        .between(AttendanceRecord::getWorkDate, today.minusDays(7), today)
                         .orderByDesc(AttendanceRecord::getWorkDate)
         );
 
         for (AttendanceRecord record : records) {
-            Map<String ,Object> activity = new HashMap<>();
-            activity.put("time",record.getWorkDate().toString());
-            if(record.getCheckInTime() != null){
-                activity.put("type","success");
-                activity.put("content","上班打卡 :"+record.getCheckInTime());
+            if (record.getCheckInTime() != null || record.getCheckOutTime() != null) {
+                Map<String, Object> activity = new HashMap<>();
+                activity.put("time", record.getWorkDate().toString());
+                
+                if (record.getCheckInTime() != null && record.getCheckOutTime() != null) {
+                    activity.put("type", "success");
+                    activity.put("content", "完成考勤打卡");
+                } else if (record.getCheckInTime() != null) {
+                    activity.put("type", "warning");
+                    activity.put("content", "已上班打卡");
+                }
+                
+                activities.add(activity);
             }
-            if(record.getCheckOutTime() != null){
-                activity.put("type","success");
-                activity.put("content","下班打卡 :"+record.getCheckOutTime());
-            }
-            if(record.getStatus() != null && !record.getStatus().equals("正常")){
-                activity.put("type","warning");
-                activity.put("content","考勤异常 :"+record.getStatus());
-            }
-            activities.add(activity);
         }
+        
         return activities;
+    }
+
+    private void updateAbsenceAndEarlyLeave(AttendanceRecord record) {
+        AttendanceRule rule = attendanceRuleService.getActiveRule(1L);
+        if (rule == null) {
+            rule = new AttendanceRule();
+            rule.setWorkStartTime(LocalTime.of(9, 0));
+            rule.setWorkEndTime(LocalTime.of(18, 0));
+            rule.setLateTolerance(10);
+            rule.setEarlyLeaveTolerance(10);
+        }
+        
+        LocalTime now = LocalTime.now();
+        LocalTime workEnd = rule.getWorkEndTime();
+        
+        if (record.getCheckInTime() != null && record.getCheckOutTime() == null) {
+            if (now.isAfter(workEnd) || now.equals(workEnd)) {
+                LocalTime earliestEndTime = workEnd.minusMinutes(rule.getEarlyLeaveTolerance() != null ? rule.getEarlyLeaveTolerance() : 10);
+                if (now.isAfter(earliestEndTime)) {
+                    record.setStatus("早退");
+                    record.setUpdatedAt(LocalDateTime.now());
+                    updateById(record);
+                }
+            }
+        }
     }
 
     @Override

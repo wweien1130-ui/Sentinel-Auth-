@@ -60,14 +60,15 @@ public class PermissionInterceptor implements HandlerInterceptor {
      * 检查是否为公共接口（无需权限验证）
      */
     private boolean isPublicInterface(String uri) {
-        // 可以根据实际需求调整这些路径
         String[] publicPaths = {
                 "/login", "/logout", "/captcha", "/common", "/upload",
-                "/doc.html", "/v3/api-docs", "/swagger-ui", "/webjars"
+                "/doc.html", "/v3/api-docs", "/swagger-ui", "/webjars",
+                "/department/distribution", "/log/recent",
+                "/employee/"
         };
 
         for (String path : publicPaths) {
-            if (uri.startsWith(path)) {
+            if (uri.contains(path)) {
                 return true;
             }
         }

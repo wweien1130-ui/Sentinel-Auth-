@@ -9,26 +9,30 @@
       <div class="checkin-content">
         <div class="checkin-info">
           <p>当前时间：{{ currentTime }}</p>
-          <p>今日状态：{{ todayStatus }}</p>
+          <p>上班时间：{{ ruleStatus.workStartTime || '09:00' }}</p>
+          <p>下班时间：{{ ruleStatus.workEndTime || '18:00' }}</p>
+          <p>今日状态：{{ ruleStatus.message || todayStatus }}</p>
         </div>
         <div class="checkin-buttons">
           <el-button 
-            v-if="!hasCheckIn" 
+            v-if="!ruleStatus.hasCheckIn" 
             type="primary" 
             size="large" 
+            :disabled="!ruleStatus.canCheckIn"
             @click="handleCheckIn"
           >
             <el-icon><Check /></el-icon>
-            上班打卡
+            {{ ruleStatus.canCheckIn ? '上班打卡' : '不在规定时间，无法打卡' }}
           </el-button>
           <el-button 
-            v-else-if="!hasCheckOut" 
+            v-else-if="!ruleStatus.hasCheckOut" 
             type="success" 
             size="large" 
+            :disabled="!ruleStatus.canCheckOut"
             @click="handleCheckOut"
           >
             <el-icon><Check /></el-icon>
-            下班打卡
+            {{ ruleStatus.canCheckOut ? '下班打卡' : '未到下班时间' }}
           </el-button>
           <el-button 
             v-else 
@@ -115,12 +119,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Check } from '@element-plus/icons-vue'
-import {checkInOut, getMonthlyAttendance, getTodayAttendance} from "@/api/attendance-api";
+import {getAttendanceRuleStatus, checkInOut, getMonthlyAttendance, getTodayAttendance} from "@/api/attendance-api";
 
 const currentTime = ref('')
 const todayStatus = ref('未打卡')
-const hasCheckIn = ref(false)
-const hasCheckOut = ref(false)
 const selectedMonth = ref(new Date())
 const attendanceRecords = ref([])
 const stats = ref({
@@ -130,41 +132,62 @@ const stats = ref({
   absent: 0
 })
 
+const ruleStatus = ref({
+  workStartTime: '',
+  workEndTime: '',
+  lateTolerance: 10,
+  earlyLeaveTolerance: 10,
+  canCheckIn: false,
+  canCheckOut: false,
+  message: '',
+  hasCheckIn: false,
+  hasCheckOut: false
+})
+
 const updateCurrentTime = () => {
   currentTime.value = new Date().toLocaleString('zh-CN')
 }
 
+const loadRuleStatus = async () => {
+  try {
+    const response = await getAttendanceRuleStatus()
+    if (response.code === 200 && response.data) {
+      ruleStatus.value = { ...ruleStatus.value, ...response.data }
+    }
+  } catch (error) {
+    console.error('获取考勤规则失败:', error)
+  }
+}
+
 const handleCheckIn = async () => {
   try {
-    // 调用打卡API
     const response = await checkInOut('in')
     if (response.code === 200) {
       ElMessage.success('上班打卡成功')
-      hasCheckIn.value = true
       todayStatus.value = '已打卡上班'
+      loadRuleStatus()
       getAttendanceRecords()
     } else {
-      ElMessage.error('打卡失败，请重试')
+      ElMessage.error(response.message || '打卡失败')
     }
-  } catch (error) {
-    ElMessage.error('打卡失败，请重试')
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.message || '打卡失败，请重试')
   }
 }
 
 const handleCheckOut = async () => {
   try {
-    // 调用打卡API
     const response = await checkInOut('out')
     if (response.code === 200) {
       ElMessage.success('下班打卡成功')
-      hasCheckOut.value = true
       todayStatus.value = '已完成今日打卡'
+      loadRuleStatus()
       getAttendanceRecords()
     } else {
-      ElMessage.error('打卡失败，请重试')
+      ElMessage.error(response.message || '打卡失败')
     }
-  } catch (error) {
-    ElMessage.error('打卡失败，请重试')
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.message || '打卡失败，请重试')
   }
 }
 
@@ -185,24 +208,7 @@ const getAttendanceRecords = async () => {
 }
 
 const getTodayAttendanceStatus = async () => {
-  try {
-    const response = await getTodayAttendance()
-    if (response.code === 200 && response.data) {
-      const record = response.data
-      hasCheckIn.value = !!record.checkInTime
-      hasCheckOut.value = !!record.checkOutTime
-      
-      if (record.checkInTime && record.checkOutTime) {
-        todayStatus.value = '已完成今日打卡'
-      } else if (record.checkInTime) {
-        todayStatus.value = '已打卡上班'
-      } else {
-        todayStatus.value = '未打卡'
-      }
-    }
-  } catch (error) {
-    console.error('获取今日考勤状态失败:', error)
-  }
+  await loadRuleStatus()
 }
 
 const calculateStats = () => {

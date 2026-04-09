@@ -15,7 +15,7 @@ export const getTodayAttendance = () => {
 }
 
 export const getApprovalLeaveCount = () => {
-  return request.get('/employee/leave/approval-list')
+  return request.get('/employee/leave/pending-count')
 }
 
 export const getSalaryByMonth = (year: number, month: number) => {

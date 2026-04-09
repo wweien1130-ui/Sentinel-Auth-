@@ -66,9 +66,21 @@ public class LeaveApplicationServiceImpl extends ServiceImpl<LeaveApplicationMap
         // 例如：审批人是部门负责人，需要审批部门内员工的请假申请
         return list(new LambdaQueryWrapper<LeaveApplication>()
                 .eq(LeaveApplication::getUserId, userId)
-
                 .eq(LeaveApplication::getStatus, "待审批")
                 .orderByDesc(LeaveApplication::getCreatedAt));
+    }
+
+    @Override
+    public List<LeaveApplication> getDepartmentLeaveApplications(Long departmentId, String status) {
+        LambdaQueryWrapper<LeaveApplication> queryWrapper = new LambdaQueryWrapper<LeaveApplication>()
+                .eq(LeaveApplication::getDepartmentId, departmentId)
+                .orderByDesc(LeaveApplication::getCreatedAt);
+
+        if (status != null && !status.isEmpty()) {
+            queryWrapper.eq(LeaveApplication::getStatus, status);
+        }
+
+        return list(queryWrapper);
     }
 
     @Override

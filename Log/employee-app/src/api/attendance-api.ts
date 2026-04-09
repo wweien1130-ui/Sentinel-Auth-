@@ -1,6 +1,13 @@
 import request from './request'
 
 /**
+ * 获取考勤规则和打卡状态
+ * **/
+export const getAttendanceRuleStatus = () => {
+    return request.get('/employee/attendance/rule-status')
+}
+
+/**
  *  "员工上下班打卡"
  * **/
 export const checkInOut = (checkType:string) =>{

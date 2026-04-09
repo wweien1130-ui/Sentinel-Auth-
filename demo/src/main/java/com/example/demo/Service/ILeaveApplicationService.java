@@ -47,6 +47,14 @@ public interface ILeaveApplicationService extends IService<LeaveApplication> {
      */
     List<LeaveApplication> getApprovalApplications(Long userId);
 
+    /**
+     * 获取部门员工的请假申请列表（用于部门负责人审批）
+     * @param departmentId 部门ID
+     * @param status 状态（可选）
+     * @return 请假申请列表
+     */
+    List<LeaveApplication> getDepartmentLeaveApplications(Long departmentId, String status);
+
     Integer getLeaveCount();
 
 }
