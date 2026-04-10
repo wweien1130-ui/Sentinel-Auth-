@@ -31,7 +31,7 @@ import java.util.*;
  * @since 2026-03-05
  */
 @RestController
-@RequestMapping("/admin/security-log")
+@RequestMapping("/admin/security")
 @Tag(name = "安全日志管理", description = "安全日志相关的密码修改、登录记录、设备管理等功能")
 public class SecurityLogController {
 

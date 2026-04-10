@@ -36,7 +36,7 @@ import java.util.Map;
  */
 @Tag(name = "用户管理", description = "用户信息的增删改查及头像上传管理")
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/user/list")
 public class UsersController {
 
     @Autowired

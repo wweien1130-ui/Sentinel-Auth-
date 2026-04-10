@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
  */
 @Tag(name = "部门管理", description = "部门信息的增删改查管理")
 @RestController
-@RequestMapping("/department")
+@RequestMapping("/org/department")
 public class DepartmentsController {
 
     @Autowired

@@ -36,7 +36,7 @@ import java.util.Map;
  */
 @Tag(name = "系统设置管理", description = "系统基础设置、备份设置、日志管理等功能")
 @RestController
-@RequestMapping("/admin/system")
+@RequestMapping("/system/basic")
 @Slf4j
 public class SystemSettingsController {
 

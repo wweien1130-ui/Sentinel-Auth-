@@ -20,7 +20,7 @@ import java.util.List;
  * @since 2026-03-13
  */
 @RestController
-@RequestMapping("/position")
+@RequestMapping("/org/position")
 public class PositionsController {
 
 

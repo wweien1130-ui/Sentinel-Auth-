@@ -31,7 +31,7 @@ import java.util.Map;
  */
 @Tag(name = "角色管理", description = "角色信息的增删改查及权限分配管理")
 @RestController
-@RequestMapping("/roles")
+@RequestMapping("/user/role")
 public class RolesController {
 
 

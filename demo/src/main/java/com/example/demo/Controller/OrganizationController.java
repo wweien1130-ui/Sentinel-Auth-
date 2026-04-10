@@ -27,7 +27,7 @@ import java.util.List;
  */
 @Tag(name = "组织管理", description = "组织信息的增删改查及树形结构管理")
 @RestController
-@RequestMapping("/organization")
+@RequestMapping("/org/organization")
 public class OrganizationController {
 
 

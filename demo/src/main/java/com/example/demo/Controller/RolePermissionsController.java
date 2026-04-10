@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @since 2026-03-11
  */
 @RestController
-@RequestMapping("/role-permissions")
+@RequestMapping("/user/permission")
 public class RolePermissionsController {
 
 }

@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Tag(name = "权限管理", description = "权限信息的增删改查及树形结构管理")
 @RestController
-@RequestMapping("/permissions")
+@RequestMapping("/user/permission-manage")
 public class PermissionsController {
 
     @Autowired

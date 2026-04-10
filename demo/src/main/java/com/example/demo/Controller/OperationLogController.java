@@ -21,7 +21,7 @@ import java.util.List;
 
 @RestController
 @Tag(name = "操作日志管理", description = "操作日志的查询、删除及导出管理")
-@RequestMapping("/log")
+@RequestMapping("/admin/log")
 @Slf4j
 public class OperationLogController {
 

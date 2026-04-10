@@ -1,9 +1,9 @@
 我当前的首页的url为：/index
 
 组织管理包括（组织架构，部门管理，职位管理）
-组织架构的url为：/organization
-部门管理的url为: /department
-职位管理的utl为：/position
+组织架构的url为：/org/organization
+部门管理的url为: /org/department
+职位管理的utl为：/org/position
 
 用户管理包括（用户列表，角色管理，权限设置，权限管理）
 用户列表 的url为：/user/list
@@ -19,7 +19,7 @@
 
 系统设置包括（基础设置，数据备份，系统日志）
 基础设置的url为：/system/basic
-数据备份的url为：/system/backup
-系统日志的url为：/system/log
+数据备份的url为：/system/basic（与基础设置同一Controller，通过方法区分）
+系统日志的url为：/system/basic（与基础设置同一Controller，通过方法区分）
 
 数据统计的url为：/statistics
