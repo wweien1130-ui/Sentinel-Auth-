@@ -7,7 +7,7 @@ export const securityApi = {
      * @returns
      * * */
     changePassword: (param :any)=>{
-        return post('/admin/security-log/changePassword',param)
+        return post('/admin/security/changePassword',param)
     },
 
 
@@ -20,7 +20,7 @@ export const securityApi = {
      * @returns
      * * */
     getLoginLogs:(pageNum:number,pageSize:number)=>{
-        return get('/admin/security-log/loginLogs', {
+        return get('/admin/security/loginLogs', {
             pageNum,
             pageSize
         })
@@ -34,7 +34,7 @@ export const securityApi = {
      * @returns
      * * */
     getAllLoginDevices:(pageNum:number,pageSize:number)=>{
-        return get('/admin/security-log/allLoginDevices', {
+        return get('/admin/security/allLoginDevices', {
             pageNum,
             pageSize
         })
@@ -46,6 +46,6 @@ export const securityApi = {
      * @returns
      * * */
     forceLogout:(params: {deviceInfo?: string, ipAddress?: string, token?: string})=>{
-        return post('/admin/security-log/forceLogout', params)
+        return post('/admin/security/forceLogout', params)
     }
 }

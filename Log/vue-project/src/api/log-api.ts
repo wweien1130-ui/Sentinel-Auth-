@@ -10,7 +10,7 @@ export const logApi = {
      * **/
 
     queryPageList: (queryForm: any,pageNum:number,pageSize:number)=> {
-        return get('log/queryPageList',{
+        return get('admin/log/queryPageList',{
             ... queryForm,
             pageNum:pageNum,
             pageSize:pageSize
@@ -24,7 +24,7 @@ export const logApi = {
     */
 
     delete:(id:number)=>{
-        return del(`log/delete/${id}`)
+        return del(`admin/log/delete/${id}`)
     },
 
     /**
@@ -34,7 +34,7 @@ export const logApi = {
      * **/
 
     batchDelete:(ids:number[])=>{
-        return del('log/batchDelete',{ids})
+        return del('admin/log/batchDelete',{ids})
     },
 
     /**
@@ -43,7 +43,7 @@ export const logApi = {
      * * */
 
     clearAll:()=>{
-        return del('log/clearAll')
+        return del('admin/log/clearAll')
     },
 
     /**
@@ -53,11 +53,25 @@ export const logApi = {
      * * */
 
     exportLogs:(queryForm:any)=>{
-        return post('log/export',queryForm,{
+        return post('admin/log/export',queryForm,{
             responseType:'blob'
         })
+    },
+
+    /**
+     * 获取最近操作日志
+     * @returns
+     * */
+    getRecentLogs:()=>{
+        return get('admin/log/recent',{})
+    },
+
+    /**
+     * 获取日志详情
+     * @param id 日志id
+     * @returns
+     */
+    getLogDetail:(id:number)=>{
+        return get(`admin/log/detail/${id}`,{})
     }
-
-
-
 }

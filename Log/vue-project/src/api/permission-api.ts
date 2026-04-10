@@ -6,7 +6,7 @@ export const permissionApi = {
    * @returns R<List<PermissionVO>>
    */
   queryTreeList: () => {
-    return get('permissions/tree', {})
+    return get('user/permission-manage/tree', {})
   },
 
   /**
@@ -14,7 +14,7 @@ export const permissionApi = {
    * @returns R<List<Permission>>
    */
   queryAllList: () => {
-    return get('permissions/all', {})
+    return get('user/permission-manage/all', {})
   },
 
   /**
@@ -23,7 +23,7 @@ export const permissionApi = {
    * @returns R<>
    */
   add: (params: any) => {
-    return post('permissions/add', params)
+    return post('user/permission-manage/add', params)
   },
 
   /**
@@ -32,7 +32,7 @@ export const permissionApi = {
    * @returns R<>
    */
   update: (params: any) => {
-    return post('permissions/update', params)
+    return post('user/permission-manage/update', params)
   },
 
   /**
@@ -41,7 +41,7 @@ export const permissionApi = {
    * @returns R<>
    */
   delete: (id: number) => {
-    return del(`permissions/delete/${id}`, {})
+    return del(`user/permission-manage/delete/${id}`, {})
   },
 
   /**
@@ -50,6 +50,6 @@ export const permissionApi = {
    * @returns R<>
    */
   batchDelete: (ids: number[]) => {
-    return del('permissions/batchDelete', ids)
+    return del('user/permission-manage/batchDelete', ids)
   }
 }

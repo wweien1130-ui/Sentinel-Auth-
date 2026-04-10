@@ -6,7 +6,7 @@ export const organizationApi = {
    * @returns R<List<Organization>>
    */
   getTree: () => {
-    return get('/organization/tree', {})
+    return get('/org/organization/tree', {})
   },
 
   /**
@@ -17,7 +17,7 @@ export const organizationApi = {
    * @returns R<PageInfo<List<Organization>>>
    */
   queryPageList: (params: any, pageNum: number, pageSize: number) => {
-    return post(`/organization/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+    return post(`/org/organization/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
 
@@ -26,7 +26,7 @@ export const organizationApi = {
    * @returns R<List<Organization>>
    */
   queryAllList:()=>{
-    return get('/organization/list', {})
+    return get('/org/organization/list', {})
   },
 
   /**
@@ -35,7 +35,7 @@ export const organizationApi = {
    * @returns R<>
    */
   add: (params: any) => {
-    return post('/organization/add', params)
+    return post('/org/organization/add', params)
   },
 
   /**
@@ -44,7 +44,7 @@ export const organizationApi = {
    * @returns R<>
    */
   update: (params: any) => {
-    return post('/organization/update', params)
+    return post('/org/organization/update', params)
   },
 
   /**
@@ -53,7 +53,7 @@ export const organizationApi = {
    * @returns R<>
    */
   delete: (id: number) => {
-    return del(`organization/delete/${id}`, {})
+    return del(`org/organization/delete/${id}`, {})
   },
 
   /**
@@ -62,7 +62,7 @@ export const organizationApi = {
    * @returns R<Organization>
    */
   getById: (id: number) => {
-    return get(`/organization/${id}`, {})
+    return get(`/org/organization/${id}`, {})
   },
 
   /**
@@ -70,6 +70,6 @@ export const organizationApi = {
    * @param expand 是否展开
    */
   expandTree: (expand: boolean) => {
-    return post('/organization/expand', { expand })
+    return post('/org/organization/expand', { expand })
   }
 }

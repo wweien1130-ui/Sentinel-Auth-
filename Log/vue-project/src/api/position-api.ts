@@ -9,7 +9,7 @@ export const positionApi = {
    * @returns R<PageInfo<List<Position>>>
    */
   queryPageList: (params: any, pageNum: number, pageSize: number) => {
-    return post(`/position/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+    return post(`/org/position/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
   /**
@@ -17,7 +17,7 @@ export const positionApi = {
    * @returns R<List<Position>>
    */
   getAllPositions: () => {
-    return get('/position/all', {})
+    return get('/org/position/all', {})
   },
 
   /**
@@ -26,7 +26,7 @@ export const positionApi = {
    * @returns R<>
    */
   add: (params: any) => {
-    return post('/position/add', params)
+    return post('/org/position/add', params)
   },
 
   /**
@@ -35,7 +35,7 @@ export const positionApi = {
    * @returns R<>
    */
   update: (params: any) => {
-    return post('/position/update', params)
+    return post('/org/position/update', params)
   },
 
   /**
@@ -44,7 +44,7 @@ export const positionApi = {
    * @returns R<>
    */
   delete: (id: number) => {
-    return del(`position/delete/${id}`, {})
+    return del(`org/position/delete/${id}`, {})
   },
 
   /**
@@ -53,7 +53,7 @@ export const positionApi = {
    * @returns R<>
    */
   batchDelete: (ids: number[]) => {
-    return del('position/batchDelete', ids)
+    return del('org/position/batchDelete', ids)
   },
 
   /**
@@ -62,6 +62,6 @@ export const positionApi = {
    * @returns R<Position>
    */
   getById: (id: number) => {
-    return get(`/position/${id}`, {})
+    return get(`/org/position/${id}`, {})
   }
 }

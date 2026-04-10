@@ -9,7 +9,7 @@ export const departmentApi = {
    * @returns R<PageInfo<List<Department>>>
    */
   queryPageList: (params: any, pageNum: number, pageSize: number) => {
-    return post(`/department/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+    return post(`/org/department/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
   /**
@@ -17,7 +17,7 @@ export const departmentApi = {
    * @returns R<List<Department>>
    */
   getAllDepartments: () => {
-    return get('/department/all', {})
+    return get('/org/department/all', {})
   },
 
   /**
@@ -26,7 +26,7 @@ export const departmentApi = {
    * @returns R<>
    */
   add: (params: any) => {
-    return post('/department/add', params)
+    return post('/org/department/add', params)
   },
 
   /**
@@ -35,7 +35,7 @@ export const departmentApi = {
    * @returns R<>
    */
   update: (params: any) => {
-    return post('/department/update', params)
+    return post('/org/department/update', params)
   },
 
   /**
@@ -44,7 +44,7 @@ export const departmentApi = {
    * @returns R<>
    */
   delete: (id: number) => {
-    return del(`department/delete/${id}`, {})
+    return del(`org/department/delete/${id}`, {})
   },
 
   /**
@@ -53,7 +53,7 @@ export const departmentApi = {
    * @returns R<>
    */
   batchDelete: (ids: number[]) => {
-    return del('department/batchDelete', ids)
+    return del(`org/department/batchDelete`, { data: ids })
   },
 
   /**
@@ -62,6 +62,14 @@ export const departmentApi = {
    * @returns R<Department>
    */
   getById: (id: number) => {
-    return get(`/department/${id}`, {})
+    return get(`/org/department/${id}`, {})
+  },
+
+  /**
+   * 获取部门人员分布
+   * @returns R<List<any>>
+   */
+  getDistribution: () => {
+    return get('/org/department/distribution', {})
   }
 }

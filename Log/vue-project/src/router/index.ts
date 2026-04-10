@@ -87,17 +87,17 @@ const router = createRouter({
 
         // 组织管理路由
         {
-          path: '/organization',
+          path: '/org/organization',
           name: 'Organization',
           component: () => import('../views/organization/Organization.vue')
         },
         {
-          path: '/department',
+          path: '/org/department',
           name: 'Department',
           component: () => import('../views/organization/Department.vue')
         },
         {
-          path: '/position',
+          path: '/org/position',
           name: 'Position',
           component: () => import('../views/organization/Position.vue')
         },

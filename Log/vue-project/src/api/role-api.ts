@@ -9,7 +9,7 @@ export const roleApi = {
    * @returns R<PageInfo<List<Role>>>
    */
   queryPageList: (params: any, pageNum: number, pageSize: number) => {
-    return post(`/roles/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+    return post(`/user/role/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
   /**
@@ -17,7 +17,7 @@ export const roleApi = {
    * @returns R<List<Role>>
    */
   queryAllList: () => {
-    return get('roles/all', {})
+    return get('user/role/all', {})
   },
 
   /**
@@ -26,7 +26,7 @@ export const roleApi = {
    * @returns R<>
    */
   add: (params: any) => {
-    return post('roles/add', params)
+    return post('user/role/add', params)
   },
 
   /**
@@ -35,7 +35,7 @@ export const roleApi = {
    * @returns R<>
    */
   update: (params: any) => {
-    return post('roles/update', params)
+    return post('user/role/update', params)
   },
 
   /**
@@ -44,7 +44,7 @@ export const roleApi = {
    * @returns R<>
    */
   delete: (id: number) => {
-    return del(`roles/delete/${id}`, {})
+    return del(`user/role/delete/${id}`, {})
   },
 
   /**
@@ -53,7 +53,7 @@ export const roleApi = {
    * @returns R<>
    */
   batchDelete: (ids: number[]) => {
-    return del('roles/batchDelete', ids)
+    return del('user/role/batchDelete', ids)
   },
 
   /**
@@ -62,7 +62,7 @@ export const roleApi = {
    * @returns R<List<number>>
    */
   getRolePermissions: (roleId: number) => {
-    return get(`roles/permissions/${roleId}`, {})
+    return get(`user/role/permissions/${roleId}`, {})
   },
 
   /**
@@ -72,7 +72,7 @@ export const roleApi = {
    * @returns R<>
    */
   assignPermissions: (roleId: number, permissionIds: number[]) => {
-    return post('roles/assignPermissions', {
+    return post('user/role/assignPermissions', {
       roleId,
       permissionIds
     })

@@ -6,7 +6,7 @@ export const systemApi = {
      * @returns
      * * */
     getBasicSettings: () => {
-        return get('/admin/system/basicSettings', {})
+        return get('/system/basic/basicSettings', {})
     },
 
     /**
@@ -15,7 +15,7 @@ export const systemApi = {
      * @returns
      * * */
     saveBasicSettings: (params: any) => {
-        return post('/admin/system/saveBasicSettings', params)
+        return post('/system/basic/saveBasicSettings', params)
     },
 
     /**
@@ -23,7 +23,7 @@ export const systemApi = {
      * @returns
      * * */
     getBackupSettings: () => {
-        return get('/admin/system/backupSettings', {})
+        return get('/system/basic/backupSettings', {})
     },
 
     /**
@@ -32,7 +32,7 @@ export const systemApi = {
      * @returns
      * * */
     saveBackupSettings: (params: any) => {
-        return post('/admin/system/saveBackupSettings', params)
+        return post('/system/basic/saveBackupSettings', params)
     },
 
     /**
@@ -41,7 +41,7 @@ export const systemApi = {
      * @returns
      * * */
     createBackup: (backupSetting: any) => {
-        return post('/admin/system/createBackup', backupSetting)
+        return post('/system/basic/createBackup', backupSetting)
     },
 
     /**
@@ -50,7 +50,7 @@ export const systemApi = {
      * @returns
      * * */
     restoreBackup: (fileName: string) => {
-        return post('/admin/system/restoreBackup', { fileName })
+        return post('/system/basic/restoreBackup', { fileName })
     },
 
     /**
@@ -59,7 +59,7 @@ export const systemApi = {
      * @returns
      * * */
     deleteBackup: (fileName: string) => {
-        return post('/admin/system/deleteBackup', { fileName })
+        return post('/system/basic/deleteBackup', { fileName })
     },
 
     /**
@@ -67,7 +67,7 @@ export const systemApi = {
      * @returns
      * * */
     cleanBackups: () => {
-        return post('/admin/system/cleanBackups', {})
+        return post('/system/basic/cleanBackups', {})
     },
 
     /**
@@ -75,7 +75,7 @@ export const systemApi = {
      * @returns
      * * */
     getBackupList: () => {
-        return get('/admin/system/backupList', {})
+        return get('/system/basic/backupList', {})
     },
 
     /**
@@ -85,7 +85,7 @@ export const systemApi = {
      * @returns
      * * */
     getLogs: (pageNum: number, pageSize: number) => {
-        return get('/admin/system/logs', {
+        return get('/system/basic/logs', {
             pageNum,
             pageSize
         })
@@ -98,7 +98,7 @@ export const systemApi = {
      * @returns
      * * */
     getSystemLogs: (pageNum: number, pageSize: number) => {
-        return get('/admin/system/systemLogs', {
+        return get('/system/basic/systemLogs', {
             pageNum,
             pageSize
         })
@@ -112,7 +112,7 @@ export const systemApi = {
      * @returns
      * * */
     searchLogs: (params: any, pageNum: number, pageSize: number) => {
-        return post('/admin/system/searchLogs', {
+        return post('/system/basic/searchLogs', {
             ...params,
             pageNum,
             pageSize
@@ -127,7 +127,7 @@ export const systemApi = {
      * @returns
      * * */
     searchSystemLogs: (params: any, pageNum: number, pageSize: number) => {
-        return post('/admin/system/searchSystemLogs', {
+        return post('/system/basic/searchSystemLogs', {
             ...params,
             pageNum,
             pageSize
@@ -140,7 +140,7 @@ export const systemApi = {
      * @returns
      * * */
     exportLogs: (params: any) => {
-        return post('/admin/system/exportLogs', params, {
+        return post('/system/basic/exportLogs', params, {
             responseType: 'blob'
         })
     },
@@ -151,7 +151,7 @@ export const systemApi = {
      * @returns
      * * */
     exportSystemLogs: (params: any) => {
-        return post('/admin/system/exportSystemLogs', params, {
+        return post('/system/basic/exportSystemLogs', params, {
             responseType: 'blob'
         })
     },
@@ -161,7 +161,7 @@ export const systemApi = {
      * @returns
      * * */
     cleanLogs: () => {
-        return post('/admin/system/cleanLogs', {})
+        return post('/system/basic/cleanLogs', {})
     },
 
     /**
@@ -170,7 +170,7 @@ export const systemApi = {
      * @returns
      * * */
     cleanSystemLogs: (days: number) => {
-        return post('/admin/system/cleanSystemLogs', {}, {
+        return post('/system/basic/cleanSystemLogs', {}, {
             params: { days }
         })
     }

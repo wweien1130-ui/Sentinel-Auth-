@@ -29,15 +29,15 @@
           <el-icon><OfficeBuilding /></el-icon>
           <span>组织管理</span>
         </template>
-        <el-menu-item index="2-1" route="/organization">
+        <el-menu-item index="2-1" route="/org/organization">
           <el-icon><User /></el-icon>
           <span>组织架构</span>
         </el-menu-item>
-        <el-menu-item index="2-2" route="/department">
+        <el-menu-item index="2-2" route="/org/department">
           <el-icon><Suitcase /></el-icon>
           <span>部门管理</span>
         </el-menu-item>
-        <el-menu-item index="2-3" route="/position">
+        <el-menu-item index="2-3" route="/org/position">
           <el-icon><Position /></el-icon>
           <span>职位管理</span>
         </el-menu-item>

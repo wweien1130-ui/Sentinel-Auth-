@@ -9,7 +9,7 @@ export const userApi = {
    * @returns R<PageInfo<List<users>>>
    */
   queryPageList: (params: any, pageNum: number, pageSize: number) => {
-    return post(`/users/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
+    return post(`/user/list/list?pageNum=${pageNum}&pageSize=${pageSize}`, params)
   },
 
   /**
@@ -24,7 +24,7 @@ export const userApi = {
     if (file) {
       formData.append('file', file)
     }
-    return post('users/addWithAvatar', formData)
+    return post('user/list/addWithAvatar', formData)
   },
 
   /**
@@ -39,7 +39,7 @@ export const userApi = {
     if (file) {
       formData.append('file', file)
     }
-    return post('users/updateWithAvatar', formData)
+    return post('user/list/updateWithAvatar', formData)
   },
 
   /**
@@ -48,7 +48,7 @@ export const userApi = {
    * @returns R<>
    */
   delete: (id: any) => {
-    return del(`users/delete/${id}`, {})
+    return del(`user/list/delete/${id}`, {})
   },
 
   /**
@@ -57,7 +57,7 @@ export const userApi = {
    * @returns R<>
    */
   batchDelete: (ids: number[]) => {
-    return del('users/batchDelete', ids)
+    return del('user/list/batchDelete', ids)
   },
 
   /**
@@ -66,7 +66,7 @@ export const userApi = {
    * @returns R<List<role>>
    */
   queryUserRoles: (userId: number) => {
-    return get(`users/queryUserRoles/${userId}`, {})
+    return get(`user/list/queryUserRoles/${userId}`, {})
   },
 
 
@@ -77,7 +77,7 @@ export const userApi = {
    * @returns R<>
    */
   assignRoles: (userId: number, roleIds: number[]) => {
-    return post(`users/assignRoles/${userId}`, roleIds)
+    return post(`user/list/assignRoles/${userId}`, roleIds)
   },
 
   /**
@@ -85,7 +85,15 @@ export const userApi = {
    * @returns R<UserStatisticsDTO>
    */
   getUserStatistics: () => {
-    return get('users/statistics', {})
+    return get('user/list/statistics', {})
+  },
+
+  /**
+   * 获取当前登录用户信息
+   * @returns R<users>
+   */
+  getCurrentUser: () => {
+    return get('user/list/info', {})
   }
 
 }
