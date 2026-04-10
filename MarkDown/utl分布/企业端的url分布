@@ -1,0 +1,11 @@
+我当前的首页的url为：/home
+
+企业管理包括（员工管理，部门管理，考勤规则，薪资模板）
+员工管理的url为：/home/employees
+部门管理的url为：/home/departments
+考勤规则的url为：/home/attendance-rule
+薪资模板的url为：/home/salary-template
+
+系统设置包括（企业设置，数据统计）
+企业设置的url为：/home/settings
+数据统计的url为：/home/dashboard
