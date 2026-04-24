@@ -5,15 +5,18 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.DTO.LoginDTO;
 import com.example.demo.Entity.Admin;
 import com.example.demo.Entity.SecurityLog;
+import com.example.demo.Entity.Roles;
 import com.example.demo.exception.BussinessException;
 import com.example.demo.response.R;
 import com.example.demo.response.ResponseCode;
 import com.example.demo.Service.AdminService;
 import com.example.demo.Service.ISecurityLogService;
+import com.example.demo.Service.IPermissionAuthService;
+import com.example.demo.Service.IUsersService;
 import com.example.demo.Service.LoginService;
+import com.example.demo.VO.LoginResultVO;
 import com.example.demo.util.CaptchCache;
 import com.example.demo.util.ClientInfoUtil;
-//import com.example.demo.util.IpUtil;
 import com.example.demo.util.PasswordUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +24,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class LoginServiceImpl implements LoginService {
@@ -40,27 +45,26 @@ public class LoginServiceImpl implements LoginService {
     @Autowired
     private ClientInfoUtil clientInfoUtil;
 
+    @Autowired
+    private IPermissionAuthService permissionAuthService;
+
+    @Autowired
+    private IUsersService usersService;
 
 
     @Override
-    public String login(LoginDTO loginDTO) {
+    public LoginResultVO login(LoginDTO loginDTO) {
         if(StringUtils.isBlank(loginDTO.getCaptureId()) || StringUtils.isBlank(loginDTO.getCaptcha()) ){
-            throw new BussinessException(ResponseCode.CAPTURE_ERROR);
+            throw new BussinessException(ResponseCode.CAPTCHA_ERROR);
         }
 
 
         boolean flag = captchCache.validateCaptcha(loginDTO.getCaptureId(),loginDTO.getCaptcha());
         if(!flag){
-            throw new BussinessException(ResponseCode.CAPTURE_ERROR);
+            throw new BussinessException(ResponseCode.CAPTCHA_ERROR);
         }
 
-//        LambdaQueryWrapper<Admin> queryWrapper = new LambdaQueryWrapper<>();
-//        queryWrapper.eq(Admin::getUsername,loginDTO.getUsername());
-//        queryWrapper.eq(Admin::getUserpwd,loginDTO.getUserpwd());
-//        Admin admin = adminService.getOne(queryWrapper);
 
-
-        // 使用limit 1确保只返回一条记录
         Admin admin = adminService.getOne(new LambdaQueryWrapper<Admin>()
                 .eq(Admin::getUsername, loginDTO.getUsername())
                 .last("LIMIT 1"));
@@ -70,17 +74,15 @@ public class LoginServiceImpl implements LoginService {
             throw new BussinessException(ResponseCode.USERNAME_NOT_EXIST);
         }
 
-        // 使用密码工具类验证密码
         if (!passwordUtil.validatePassword(loginDTO.getUserpwd(), admin.getUserpwd())) {
-            throw new BussinessException(ResponseCode.USERNAME_NOT_EXIST); // 为安全起见，返回相同错误
+            throw new BussinessException(ResponseCode.USERNAME_NOT_EXIST);
         }
 
 
-        StpUtil.login(admin.getId());//自动将生成的token保存到Redis中
+        StpUtil.login(admin.getId());
         
         String tokenValue = StpUtil.getTokenValue();
         
-        // 记录登录安全日志
         com.example.demo.Entity.ClientInfo clientInfo = clientInfoUtil.getClientInfo();
         SecurityLog securityLog = new SecurityLog();
         securityLog.setAdminId(admin.getId());
@@ -91,14 +93,25 @@ public class LoginServiceImpl implements LoginService {
         securityLog.setDeviceInfo(clientInfo.getUserAgent());
         securityLog.setResult("success");
         securityLog.setActionTime(LocalDateTime.now());
-        securityLog.setToken(tokenValue); // 保存token用于强制下线
+        securityLog.setToken(tokenValue);
         
         securityLogService.save(securityLog);
         
-        /**
-         * 这里是直接根据用户id创建一个token，前缀为
-         * **/
-        return tokenValue;
+        LoginResultVO loginResult = new LoginResultVO();
+        loginResult.setToken(tokenValue);
+        loginResult.setUsername(admin.getUsername());
+        loginResult.setUserId(admin.getId());
+
+        List<String> permissions = permissionAuthService.getUserPermissions(admin.getId());
+        loginResult.setPermissions(permissions);
+
+        List<Roles> roles = usersService.queryUserRoles(Math.toIntExact(admin.getId()));
+        List<String> roleNames = roles.stream()
+                .map(Roles::getRoleName)
+                .collect(Collectors.toList());
+        loginResult.setRoles(roleNames);
+
+        return loginResult;
 
     }
 }

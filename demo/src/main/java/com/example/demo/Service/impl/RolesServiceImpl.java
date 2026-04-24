@@ -102,6 +102,10 @@ public class RolesServiceImpl extends ServiceImpl<RolesMapper, Roles> implements
 
     @Override
     public void assignPermissions(Long roleId, List<Long> permissionIds) {
+        // 先删除该角色的所有旧权限
+        deleteAllPermissionsByRoleId(roleId);
+
+        // 再添加新权限
         if(permissionIds != null && !permissionIds.isEmpty()){
             for (Long permissionId : permissionIds) {
                 RolePermissions rolePermissions = new RolePermissions();
@@ -115,4 +119,3 @@ public class RolesServiceImpl extends ServiceImpl<RolesMapper, Roles> implements
 
 
 }
-

@@ -16,6 +16,7 @@ public enum ResponseCode {
     CAPTURE_ERROR(2002,"验证码错误"),
     NOT_LOGIN(4003,"未登录"),
     CREATE_CAPTURE_ERROR(1001,"创建验证码失败"),
+    CAPTCHA_ERROR(2003,"验证码错误"),
 
 
     FILE_UPLOAD_NULL(1002,"文件上传为空"),
