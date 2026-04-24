@@ -23,29 +23,29 @@
         <template #title>首页</template>
       </el-menu-item>
 
-      <!-- 用户管理 -->
-      <el-sub-menu index="3" v-if="hasAnyPermission(['user:view', 'user:add', 'user:edit', 'user:delete', 'role:view', 'role:add', 'role:edit', 'permission:edit', 'role:assignPermissions'])">
+      <!-- 用户设置 -->
+      <el-sub-menu index="3" v-if="hasAnyPermission(['USER_SETTINGS', 'USER_LIST', 'USER_MANAGE', 'user:view', 'role:view', 'role:assignPermissions', 'PERMISSION_MANAGE', 'permission:edit'])">
         <template #title>
           <el-icon><UserFilled /></el-icon>
-          <span>用户管理</span>
+          <span>用户设置</span>
         </template>
         <!-- 用户列表 -->
-        <el-menu-item index="3-1" route="/user/list" v-if="hasPermission('user:view')">
+        <el-menu-item index="3-1" route="/user/list" v-if="hasAnyPermission(['USER_LIST', 'USER_MANAGE', 'user:view'])">
           <el-icon><List /></el-icon>
           <span>用户列表</span>
         </el-menu-item>
         <!-- 角色管理 -->
-        <el-menu-item index="3-3" route="/user/role" v-if="hasPermission('role:view')">
+        <el-menu-item index="3-2" route="/user/role" v-if="hasAnyPermission(['ROLE_MANAGE', 'role:view'])">
           <el-icon><Lock /></el-icon>
           <span>角色管理</span>
         </el-menu-item>
         <!-- 权限设置 -->
-        <el-menu-item index="3-4" route="/user/permission" v-if="hasPermission('role:assignPermissions')">
+        <el-menu-item index="3-3" route="/user/permission" v-if="hasPermission('role:assignPermissions')">
           <el-icon><Key /></el-icon>
           <span>权限设置</span>
         </el-menu-item>
         <!-- 权限管理 -->
-        <el-menu-item index="3-5" route="/user/permission-manage" v-if="hasPermission('permission:edit')">
+        <el-menu-item index="3-4" route="/user/permission-manage" v-if="hasAnyPermission(['PERMISSION_MANAGE', 'permission:edit'])">
           <el-icon><Setting /></el-icon>
           <span>权限管理</span>
         </el-menu-item>

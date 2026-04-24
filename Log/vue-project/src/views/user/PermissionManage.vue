@@ -26,7 +26,7 @@
             <el-icon><Refresh /></el-icon>
             重置
           </el-button>
-          <el-button type="primary" @click="handleAdd">
+          <el-button type="primary" @click="handleAdd" v-permission="'permission:add'">
             <el-icon><Plus /></el-icon>
             新增权限
           </el-button>
@@ -69,10 +69,10 @@
 
         <el-table-column label="操作" align="center" header-align="center" width="200">
           <template #default="scope">
-            <el-button type="primary" size="small" @click="handleEdit(scope.row)">
+            <el-button type="primary" size="small" @click="handleEdit(scope.row)" v-permission="'permission:edit'">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="handleDelete(scope.row)">
+            <el-button type="danger" size="small" @click="handleDelete(scope.row)" v-permission="'permission:delete'">
               删除
             </el-button>
           </template>
@@ -263,12 +263,12 @@ const getTypeTag = (type: string) => {
 const loadData = async () => {
   try {
     listLoading.value = true
-    
+
     const response = await permissionApi.queryAllList()
     if (response.data) {
       permissionList.value = response.data
       // 过滤出顶级权限和一级权限作为父级选项
-      parentPermissionList.value = response.data.filter((item: Permission) => 
+      parentPermissionList.value = response.data.filter((item: Permission) =>
         item.parentId === 0 || item.level === 1
       )
     } else {
@@ -349,7 +349,7 @@ const handleSubmit = async () => {
       await permissionApi.add(permissionForm)
       ElMessage.success('新增成功')
     }
-    
+
     dialogVisible.value = false
     loadData()
   } catch (error) {
