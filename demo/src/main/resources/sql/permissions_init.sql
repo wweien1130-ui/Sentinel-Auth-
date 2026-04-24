@@ -5,9 +5,16 @@
 
 -- 字段顺序: id, label, name, code, type, parent_id, level, path, component, icon, order_num, status, created_by, updated_by, created_at, updated_at
 
--- ==================== 一、用户管理（补充） ====================
+-- ==================== 一、用户管理 ====================
+-- 用户管理父级 (parent_id=0)
+INSERT INTO permissions (id, label, name, code, type, parent_id, level, path, component, icon, order_num, status, created_by, updated_by, created_at, updated_at) VALUES
+(1, '用户管理', 'USER_MANAGE', 'USER_MANAGE', 'MENU', 0, 1, NULL, NULL, 'User', 1, 1, NULL, NULL, NOW(), NOW());
+
 -- 用户管理按钮权限 (parent_id=1)
 INSERT INTO permissions (id, label, name, code, type, parent_id, level, path, component, icon, order_num, status, created_by, updated_by, created_at, updated_at) VALUES
+(101, '用户列表', 'USER_LIST', 'USER_LIST', 'MENU', 1, 2, '/user/list', 'user/index', 'List', 0, 1, NULL, NULL, NOW(), NOW()),
+(102, '角色管理', 'ROLE_MANAGE', 'ROLE_MANAGE', 'MENU', 1, 2, '/user/role', 'role/index', 'UserFilled', 1, 1, NULL, NULL, NOW(), NOW()),
+(103, '权限设置', 'PERMISSION_MANAGE', 'PERMISSION_MANAGE', 'MENU', 1, 2, '/user/permission-manage', 'permission/index', 'Key', 2, 1, NULL, NULL, NOW(), NOW()),
 (112, '新增', 'user:add', 'user:add', 'BUTTON', 1, 3, NULL, NULL, 'Plus', 1, 1, NULL, NULL, NOW(), NOW()),
 (113, '修改', 'user:edit', 'user:edit', 'BUTTON', 1, 3, NULL, NULL, 'Edit', 2, 1, NULL, NULL, NOW(), NOW()),
 (114, '删除', 'user:delete', 'user:delete', 'BUTTON', 1, 3, NULL, NULL, 'Delete', 3, 1, NULL, NULL, NOW(), NOW()),

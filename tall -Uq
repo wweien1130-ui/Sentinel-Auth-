@@ -1,0 +1,327 @@
+[33mcommit a964d2f33f14e8195687b36af53c1953f9ddbcd9[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: LIANG <m15260655179@163.com>
+Date:   Fri Apr 10 16:41:11 2026 +0800
+
+    往权限表中添加了所有功能对应的权限设置
+
+[33mcommit b3925a929ac8de0a7d47614b7809d17e68c0b5a4[m
+Author: LIANG <m15260655179@163.com>
+Date:   Fri Apr 10 15:28:56 2026 +0800
+
+    统一前后端路径设置
+
+[33mcommit 76db91caf1452d53e4021c57953110836d94c083[m
+Author: LIANG <m15260655179@163.com>
+Date:   Fri Apr 10 14:44:39 2026 +0800
+
+    url分布
+
+[33mcommit 732abe570b297e8243c97e0506918aaa58645d50[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Apr 9 19:12:01 2026 +0800
+
+    enterprise down
+
+[33mcommit 80e60c5274397676520b4863e580238c8b552b39[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Apr 9 17:17:23 2026 +0800
+
+    4.9 3
+
+[33mcommit 799c12427acfc477d2b0bd7613f9cf29c4955eb3[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Apr 9 16:01:23 2026 +0800
+
+    4.9 2
+
+[33mcommit 9567b53b4866f83ad1ddf3225b821c00805ddd0f[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Apr 9 14:48:05 2026 +0800
+
+    4.9
+
+[33mcommit 6cb583ecfb036a4760e9f6468d942935ddc85a51[m
+Author: LIANG <m15260655179@163.com>
+Date:   Wed Apr 8 21:14:39 2026 +0800
+
+    员工端请假批注待完善
+
+[33mcommit aa82ee9e22fa085157882e3b46c43dbde7fd655b[m
+Author: LIANG <m15260655179@163.com>
+Date:   Wed Apr 8 14:06:29 2026 +0800
+
+    text
+
+[33mcommit 0817964e8e089b5592b1c82e36a42fde2e55059e[m
+Author: LIANG <m15260655179@163.com>
+Date:   Wed Apr 8 09:54:55 2026 +0800
+
+    ready employee
+
+[33mcommit 7bc5c5c77ee93b53912f893e86c5414a4dca003b[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Apr 5 23:24:24 2026 +0800
+
+    3
+
+[33mcommit 2d4f04459f18fb9690c463d6221f456ecc2e6f28[m
+Author: LIANG <m15260655179@163.com>
+Date:   Fri Apr 3 16:33:46 2026 +0800
+
+    1
+
+[33mcommit 1232777997fe7d9e96d1ea62d8c964b5f94ea772[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 28 22:58:19 2026 +0800
+
+    statistics down
+
+[33mcommit 142ddb05bd21a35e96fc4818fa8b14ca47e6f5f4[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 28 22:32:08 2026 +0800
+
+    成功回显并正常添加用户的角色信息
+
+[33mcommit f20a7323ace8ee33ac020112bfc630aea78bbc11[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 28 18:39:50 2026 +0800
+
+    用户管理编辑模式下角色回显异常
+
+[33mcommit 11cf94682acb6550d2bbaca01b5a4deca8252fdf[m
+Author: wojiushidasheng3 <m15260655179@163.com>
+Date:   Thu Mar 19 16:03:26 2026 +0800
+
+    需要添加权限日志
+
+[33mcommit 4f4b57347c595895fe1c5c38cc8053951953d5ba[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 17 15:15:26 2026 +0800
+
+    Position down
+
+[33mcommit 0fb4f99aa0c2164c2a1b05e1e298387f5f1287be[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Mar 15 19:35:44 2026 +0800
+
+    fix Organize status
+
+[33mcommit 0ec595711c9e23d70e8caf5414b1c3e03e591a6f[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 14 19:41:01 2026 +0800
+
+    department down
+
+[33mcommit 010cfff0458cd23c8e2523547b6e192805cc206b[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 14 18:51:30 2026 +0800
+
+    暂存
+
+[33mcommit c72c5a47650a60a653735e3a53439e938755557e[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 14 17:07:50 2026 +0800
+
+    暂存
+
+[33mcommit 6515f44c23cdf946f12cb122f2d1ad4a6f27d212[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Mar 12 21:28:18 2026 +0800
+
+    Manager/Permission Down
+
+[33mcommit 200054fb94d3c0c02a163ed42209704995009aa3[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Mar 12 13:28:32 2026 +0800
+
+    role manager success
+
+[33mcommit 3646fdad8a7d1493f52380db365fd59ac16c1df4[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 10 21:35:53 2026 +0800
+
+    完成用户管理前两个
+
+[33mcommit c7590974c7a94066e50f7c51c592f3196c14502b[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 10 15:58:20 2026 +0800
+
+    file Upload MultipartErrir
+
+[33mcommit a22d0465be527c03fdc0eab929e54f2759fd5d7a[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 10 11:53:24 2026 +0800
+
+    修复了SecurityLog和SystemLog的Operator NUll等等异常
+
+[33mcommit 686a13403b7674b4db285e0233e943856c8bf2b2[m
+Author: LIANG <m15260655179@163.com>
+Date:   Mon Mar 9 19:36:05 2026 +0800
+
+    ready user & organize
+
+[33mcommit 547c9061022cd2b537905dc9a560aafb6784355c[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Mar 8 16:51:48 2026 +0800
+
+    complete SystemSetting (Waiting Optimize)
+
+[33mcommit 8faaccd831e24ac0822cfdcd4b891875c427fb84[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Mar 8 14:23:42 2026 +0800
+
+    ready modify Log
+
+[33mcommit cbcbc501f1d354048171ceaa048639d6300e1337[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 7 21:37:57 2026 +0800
+
+    备份删除异常
+
+[33mcommit 0f96024e42dbccc1887ca25f998109699169405e[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sat Mar 7 17:44:06 2026 +0800
+
+    eat dinner
+
+[33mcommit 6daf0cffff3ea0604c457b9a130f91833c5dd374[m
+Author: LIANG <m15260655179@163.com>
+Date:   Fri Mar 6 16:01:00 2026 +0800
+
+    Organize
+
+[33mcommit bc6539fe3aa65d0183864cde916fa8bb73dca16b[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Mar 5 22:19:23 2026 +0800
+
+    小改
+
+[33mcommit e4686eae038f466d712fee6ca40ca74455c3cb7d[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Mar 5 20:53:21 2026 +0800
+
+    管理员信息完工
+
+[33mcommit 59bd66d6cc9a03eea03cff47494b2f3d827f6ad2[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 3 23:40:45 2026 +0800
+
+    预备提交
+
+[33mcommit 6c4f7154ff0819630ee6d99c9b3894e7284ef2a1[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 3 20:37:03 2026 +0800
+
+    完整实现操作日志
+
+[33mcommit dfbb6602ce08a5a036d304f82c8a4de5724b721e[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Mar 3 00:39:59 2026 +0800
+
+    添加操作日志功能
+
+[33mcommit dfe926161cf313d3719fa6f1e396879b2e7c2d16[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 22 16:50:04 2026 +0800
+
+    2.22 13:33 初步实现大致功能
+
+[33mcommit dad593c9bff858da457ad5f9de24f02f0e39e879[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 22 13:33:48 2026 +0800
+
+    2.22 13:33 成功修复页面添加失败
+
+[33mcommit d13898e4401dce8c6e8f97cb4192a48f0d293737[m
+Author: LIANG <m15260655179@163.com>
+Date:   Fri Feb 20 07:12:18 2026 -0300
+
+    2.20 19:11 原文件（添加功能未完善）
+
+[33mcommit 4c1919bcb64836de8a63b4762d7c2a3d2f056982[m
+Author: LIANG <m15260655179@163.com>
+Date:   Thu Feb 19 23:10:20 2026 +0800
+
+    2-19 11:07 修复"request+index"环境变量类型声明，采取"pinia"将用户状态集中管理"userStore"
+
+[33mcommit 84539ba8fd6004204af1b85e9372707e8b4cfbe0[m
+Author: LIANG <m15260655179@163.com>
+Date:   Wed Feb 18 10:40:27 2026 +0800
+
+    添加登录问题总结文档
+
+[33mcommit 8643ff9cf5da53ef9bf7e800ca7ef0a4df552ec3[m
+Author: LIANG <m15260655179@163.com>
+Date:   Wed Feb 18 10:36:55 2026 +0800
+
+    2-18 10:36
+
+[33mcommit 8994c2d455c8be1dec08704ffae5569e7a7378d5[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Feb 17 19:52:33 2026 +0800
+
+    2-17 19:52
+
+[33mcommit 32ae1a3527b3a4a6f4682fb5bb6d2bdac4e21457[m
+Author: LIANG <m15260655179@163.com>
+Date:   Tue Feb 17 16:31:23 2026 +0800
+
+    2.17
+
+[33mcommit be3be6c1a1fb31c1fafbd9a339807eaa9bf6efbd[m
+Author: LIANG <m15260655179@163.com>
+Date:   Mon Feb 16 23:35:50 2026 +0800
+
+    加入redis
+
+[33mcommit 1ca1d4b807f4b79c11981fdf3b6fd7a07fd1fc77[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 18:46:57 2026 +0800
+
+    Red
+
+[33mcommit 39420652bc933cea386113ba6975bf3d34372357[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 18:34:02 2026 +0800
+
+    second
+
+[33mcommit f24cd1bca84e0d97a18cc936a35f5950f08d65f9[m
+Merge: befc43a e355506
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 17:25:47 2026 +0800
+
+    Merge remote-tracking branch 'origin/main'
+    
+    # Conflicts:
+    #       README.md
+
+[33mcommit befc43a1c3b54b48f1fa3925c327dd9a6641e48c[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 17:11:35 2026 +0800
+
+    readme
+
+[33mcommit e3555063e95096782b7e268bfdea225826670cfd[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 17:11:35 2026 +0800
+
+    readme
+
+[33mcommit d36cdbc91cf6cf1d814ffd07195c6663810dd1d6[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 17:09:37 2026 +0800
+
+    readme
+
+[33mcommit dfe3d5648ad362adb2a549c41402486db7b1f141[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 16:35:22 2026 +0800
+
+    Initial commit
+
+[33mcommit 6c648baf8799e841bf589dd310bea71955cbb548[m
+Author: LIANG <m15260655179@163.com>
+Date:   Sun Feb 15 16:10:56 2026 +0800
+
+    1

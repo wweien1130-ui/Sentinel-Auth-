@@ -94,6 +94,18 @@ request.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      // 权限不足 (403状态码)
+      if (res.code === 403) {
+        ElMessage.closeAll();
+        ElMessage.error(res.message || '您没有权限访问此功能');
+        // 创建标准错误对象，保持与axios错误格式一致
+        const error: any = new Error(res.message || '无权限访问');
+        error.response = response;
+        error.data = res;
+        error.isPermissionError = true; // 标记为权限错误
+        return Promise.reject(error);
+      }
+
       // 长时间未操作系统，需要重新登录
       if (res.code === 30001) {
         ElMessageBox.confirm('您需要重新登陆', '确认退出登录', {

@@ -36,20 +36,36 @@ public class PermissionAuthServiceImpl implements IPermissionAuthService {
         // 获取用户的角色ID列表
         List<Long> roleIds = getUserRoleIds(userId);
         
+        System.out.println("===== PermissionAuthService 调试 =====");
+        System.out.println("userId: " + userId);
+        System.out.println("获取到的角色ID列表: " + roleIds);
+        
+        if (roleIds == null || roleIds.isEmpty()) {
+            System.out.println("用户没有任何角色!");
+            return List.of();
+        }
+        
         // 获取角色对应的权限ID列表
         List<Long> permissionIds = roleIds.stream()
                 .flatMap(roleId -> getPermissionIdsByRoleId(roleId).stream())
                 .distinct()
                 .collect(Collectors.toList());
         
+        System.out.println("获取到的权限ID列表: " + permissionIds);
+        
         // 获取权限码列表
-        return permissionIds.stream()
+        List<String> permissions = permissionIds.stream()
                 .map(permissionId -> {
                     Permissions permission = permissionsMapper.selectById(permissionId);
                     return permission != null ? permission.getCode() : null;
                 })
                 .filter(code -> code != null)
                 .collect(Collectors.toList());
+        
+        System.out.println("最终权限码列表: " + permissions);
+        System.out.println("========================================");
+        
+        return permissions;
     }
 
     @Override

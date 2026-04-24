@@ -64,7 +64,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
                 "/login", "/logout", "/captcha", "/common", "/upload",
                 "/doc.html", "/v3/api-docs", "/swagger-ui", "/webjars",
                 "/department/distribution", "/log/recent",
-                "/employee/"
+                "/employee/",
+                "/user/role/assignPermissions", "/user/role/permissions"
         };
 
         for (String path : publicPaths) {
@@ -77,10 +78,15 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
     /**
      * 检查当前URI是否需要权限验证
-     * 默认只对 /admin/** 和 /api/** 路径进行权限验证
+     * 需要对管理端的所有接口进行权限验证
      */
     private boolean needsPermissionCheck(String uri) {
-        return uri.startsWith("/admin/") || uri.startsWith("/api/");
+        // 拦截所有管理端接口：/admin/, /api/, /org/, /user/
+        return uri.startsWith("/admin/") || 
+               uri.startsWith("/api/") || 
+               uri.startsWith("/org/") || 
+               uri.startsWith("/user/") ||
+               uri.startsWith("/system/");
     }
 
     /**
@@ -88,23 +94,43 @@ public class PermissionInterceptor implements HandlerInterceptor {
      */
     private List<String> getUserPermissions(Long userId) {
         // 使用权限认证服务获取用户权限
-        return permissionAuthService.getUserPermissions(userId);
+        List<String> permissions = permissionAuthService.getUserPermissions(userId);
+        
+        // 调试日志
+        System.out.println("========== 权限拦截器调试 ==========");
+        System.out.println("用户ID: " + userId);
+        System.out.println("获取到的权限数量: " + (permissions != null ? permissions.size() : 0));
+        System.out.println("权限列表: " + permissions);
+        System.out.println("=====================================");
+        
+        return permissions;
     }
 
     /**
      * 检查用户是否有访问指定URI的权限
      */
     private boolean checkPermission(String requestUri, List<String> userPermissions) {
+        // 如果用户没有任何权限，直接拒绝
+        if (userPermissions == null || userPermissions.isEmpty()) {
+            System.out.println("用户没有任何权限，拒绝访问");
+            return false;
+        }
+        
+        System.out.println("检查权限: URI=" + requestUri + ", 权限列表=" + userPermissions);
+        
         // 尝试匹配精确权限码
         for (String permission : userPermissions) {
             if (requestUri.contains(permission.replace(":", "/"))) {
+                System.out.println("精确匹配成功: " + permission);
                 return true;
             }
         }
 
-        // 如果没有找到精确匹配，可以尝试其他匹配策略
-        // 例如：基于路径模式匹配
-        return hasPathBasedPermission(requestUri, userPermissions);
+        // 如果没有找到精确匹配，尝试其他匹配策略
+        boolean hasPathPermission = hasPathBasedPermission(requestUri, userPermissions);
+        System.out.println("路径匹配结果: " + hasPathPermission);
+        
+        return hasPathPermission;
     }
 
     /**
@@ -146,7 +172,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
         response.setContentType("application/json;charset=UTF-8");
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 
-        R<String> result = R.data(message);
+        R<String> result = R.fail(403, message);
         ObjectMapper objectMapper = new ObjectMapper();
         String jsonResult = objectMapper.writeValueAsString(result);
 

@@ -83,7 +83,7 @@ export const adminApi = {
    * @returns
    * **/
   getUserRoles: (userId: number) => {
-    return get(`users/queryUserRoles/${userId}`, {})
+    return get(`user/list/queryUserRoles/${userId}`, {})
   },
 
 
