@@ -102,13 +102,21 @@ public class LoginServiceImpl implements LoginService {
         loginResult.setUsername(admin.getUsername());
         loginResult.setUserId(admin.getId());
 
+        System.out.println("===== 登录调试 =====");
+        System.out.println("用户ID: " + admin.getId());
+        System.out.println("用户名: " + admin.getUsername());
+
         List<String> permissions = permissionAuthService.getUserPermissions(admin.getId());
+        System.out.println("获取到的权限: " + permissions);
         loginResult.setPermissions(permissions);
 
         List<Roles> roles = usersService.queryUserRoles(Math.toIntExact(admin.getId()));
+        System.out.println("获取到的角色: " + roles);
         List<String> roleNames = roles.stream()
                 .map(Roles::getRoleName)
                 .collect(Collectors.toList());
+        System.out.println("角色名称: " + roleNames);
+        System.out.println("===================");
         loginResult.setRoles(roleNames);
 
         return loginResult;

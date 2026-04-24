@@ -72,7 +72,7 @@
             </el-tree>
 
             <div class="tree-footer">
-              <el-button type="primary" @click="handleAddOrg" style="width: 100%">
+              <el-button type="primary" @click="handleAddOrg" style="width: 100%" v-permission="'org:add'">
                 <el-icon><Plus /></el-icon>
                 新增组织
               </el-button>
@@ -87,10 +87,10 @@
               <div class="card-header">
                 <span>组织详情</span>
                 <div class="header-actions">
-                  <el-button type="primary" size="small" @click="handleEditOrg">
+                  <el-button type="primary" size="small" @click="handleEditOrg" v-permission="'org:edit'">
                     编辑
                   </el-button>
-                  <el-button type="danger" size="small" @click="handleDeleteOrg">
+                  <el-button type="danger" size="small" @click="handleDeleteOrg" v-permission="'org:delete'">
                     删除
                   </el-button>
                 </div>

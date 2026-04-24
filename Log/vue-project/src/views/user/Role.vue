@@ -38,7 +38,7 @@
             <el-icon><Refresh /></el-icon>
             重置
           </el-button>
-          <el-button type="primary" @click="handleAdd">
+          <el-button type="primary" @click="handleAdd" v-permission="'role:add'">
             <el-icon><Plus /></el-icon>
             新增角色
           </el-button>
@@ -73,13 +73,13 @@
 
         <el-table-column label="操作" align="center" header-align="center" width="250">
           <template #default="scope">
-            <el-button type="primary" size="small" @click="handleEdit(scope.row)">
+            <el-button type="primary" size="small" @click="handleEdit(scope.row)" v-permission="'role:edit'">
               编辑
             </el-button>
-            <el-button type="warning" size="small" @click="handlePermission(scope.row)">
+            <el-button type="warning" size="small" @click="handlePermission(scope.row)" v-permission="'role:assignPermissions'">
               权限设置
             </el-button>
-            <el-button type="danger" size="small" @click="handleDelete(scope.row)">
+            <el-button type="danger" size="small" @click="handleDelete(scope.row)" v-permission="'role:delete'">
               删除
             </el-button>
           </template>
@@ -167,7 +167,7 @@
           <span class="label">当前角色：</span>
           <span class="value">{{ currentRole?.roleName }}</span>
         </div>
-        
+
         <div class="permission-tree-container">
           <el-tree
             ref="permissionTreeRef"
@@ -289,7 +289,7 @@ const dialogTitle = computed(() => {
 const loadData = async () => {
   try {
     listLoading.value = true
-    
+
     const params = {
       roleName: queryForm.roleName.trim(),
       status: queryForm.status
@@ -452,7 +452,7 @@ const handleSubmit = async () => {
       await roleApi.add(roleForm)
       ElMessage.success('新增成功')
     }
-    
+
     dialogVisible.value = false
     loadData()
   } catch (error) {

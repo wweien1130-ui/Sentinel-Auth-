@@ -56,7 +56,7 @@
             <el-icon><Refresh /></el-icon>
             重置
           </el-button>
-          <el-button type="danger" @click="handleAdd">
+          <el-button type="danger" @click="handleAdd" v-permission="'user:add'">
             <el-icon><Plus /></el-icon>
             新增
           </el-button>
@@ -64,6 +64,7 @@
             type="danger"
             @click="handleBatchDelete"
             :disabled="selectedRows.length === 0"
+            v-permission="'user:batchDelete'"
           >
             <el-icon><Delete /></el-icon>
             批量删除
@@ -128,10 +129,10 @@
 
         <el-table-column label="操作" align="center" header-align="center" width="200">
           <template #default="scope">
-            <el-button type="primary" size="small" @click="handleEdit(scope.row)">
+            <el-button type="primary" size="small" @click="handleEdit(scope.row)" v-permission="'user:edit'">
               编辑
             </el-button>
-            <el-button type="danger" size="small" @click="handleDelete(scope.row.id)">
+            <el-button type="danger" size="small" @click="handleDelete(scope.row.id)" v-permission="'user:delete'">
               删除
             </el-button>
           </template>

@@ -160,19 +160,20 @@ import { useUserStore } from '@/stores/userStore'
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
 
+  // 初始化用户信息（从 localStorage 恢复）
+  userStore.initUser()
+
   // 检查是否是登录页面
   if (to.path === '/login') {
-    next() // 如果是登录页面，直接放行
+    next()
     return
   }
-  // 检查本地存储中是否有token
+
   const token = getLocalStorage(Constants.TOKEN_STORAGE_KEY)
 
   if (token) {
-    // 如果有token，允许访问
     next()
   } else {
-    // 如果没有token，重定向到登录页面
     next('/login')
   }
 })

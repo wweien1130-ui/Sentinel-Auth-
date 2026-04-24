@@ -166,14 +166,14 @@ const handleLogin = async () => {
     // setTimeout(() => {
     if (response.code === 200 && response.data) {
 
-      // // 登录成功，保存token
-      // saveLocalStorage(Constants.TOKEN_STORAGE_KEY, response.data)
-      //
-      // // 保存用户名到localStorage
-      // saveLocalStorage('currentUsername', loginForm.username)
-
-      // 使用Pinia store保存用户信息
-      userStore.setUser(loginForm.username, response.data)
+      // 使用Pinia store保存用户信息（包含token、权限、角色等）
+      userStore.setUser({
+        token: response.data.token,
+        username: response.data.username,
+        userId: response.data.userId,
+        permissions: response.data.permissions || [],
+        roles: response.data.roles || []
+      })
 
 
       loading.value = false
